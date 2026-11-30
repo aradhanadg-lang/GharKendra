@@ -1,12 +1,12 @@
 {
-  "name": "Apna Ghar",
-  "short_name": "Apna Ghar",
-  "description": "Money, health, family, home and apartment helper for middle-class families",
+  "name": "GharKendra",
+  "short_name": "GharKendra",
+  "description": "AI helper for every home: money, health, family, routine and apartment",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4e9d8",
-  "theme_color": "#0f4c4a",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
   "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
