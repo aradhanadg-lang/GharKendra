@@ -1,23 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="110" fill="#000000"/>
+  <defs>
+    <radialGradient id="night" cx="50%" cy="40%" r="75%">
+      <stop offset="0%" stop-color="#0f3d3b"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="55%" r="45%">
+      <stop offset="0%" stop-color="#e0a526" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#e0a526" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e0a526"/>
+    </linearGradient>
+  </defs>
 
-  <!-- Crescent moon -->
-  <path d="M300 110 A150 150 0 1 0 402 360 A120 120 0 1 1 300 110 Z"
-        fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Background -->
+  <rect width="512" height="512" rx="110" fill="url(#night)"/>
 
-  <!-- Moon surface lines -->
-  <path d="M250 300 Q270 330 300 325 M230 340 Q255 360 285 352"
-        fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <!-- Warm glow behind the home -->
+  <circle cx="256" cy="290" r="150" fill="url(#halo)"/>
 
-  <!-- House -->
-  <path d="M200 262 L256 214 L312 262 M212 252 L212 316 L300 316 L300 252"
-        fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-  <rect x="244" y="276" width="24" height="40" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <!-- Crescent moon (outer arc and inner arc) -->
+  <path d="M312 92 A170 170 0 1 0 420 344 A138 138 0 1 1 312 92 Z"
+        fill="none" stroke="url(#line)" stroke-width="6" stroke-linejoin="round"/>
 
-  <!-- Stars -->
-  <g fill="none" stroke="#ffffff" stroke-width="3">
-    <circle cx="200" cy="170" r="5"/>
-    <circle cx="232" cy="150" r="4"/>
-    <circle cx="262" cy="176" r="3.5"/>
+  <!-- Craters on the moon -->
+  <circle cx="158" cy="330" r="9" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.6"/>
+  <circle cx="176" cy="368" r="5" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.6"/>
+
+  <!-- House: roof, walls, door, window -->
+  <path d="M200 296 L256 244 L312 296 L312 370 L200 370 Z"
+        fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M244 370 L244 326 Q256 312 268 326 L268 370"
+        fill="none" stroke="#e0a526" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="222" y="314" width="16" height="16" fill="#e0a526" opacity="0.9"/>
+  <rect x="274" y="314" width="16" height="16" fill="#e0a526" opacity="0.9"/>
+
+  <!-- Chimney -->
+  <path d="M282 262 L282 240 L296 240 L296 274" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- Rising star above the roof -->
+  <path d="M256 92 L266 116 L292 118 L272 134 L280 160 L256 144 L232 160 L240 134 L220 118 L246 116 Z"
+        fill="#e0a526"/>
+
+  <!-- Small stars -->
+  <g fill="#ffffff">
+    <circle cx="112" cy="130" r="4"/>
+    <circle cx="410" cy="200" r="3.5"/>
+    <circle cx="380" cy="440" r="4"/>
+    <circle cx="140" cy="430" r="3"/>
+    <circle cx="430" cy="110" r="3"/>
   </g>
 </svg>
