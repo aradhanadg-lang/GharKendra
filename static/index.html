@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GharKendra – Everything for your home</title>
+<title>GharKendra – AI Helper For Every Home</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0f4c4a">
@@ -36,6 +36,7 @@
       radial-gradient(ellipse at top, rgba(255, 250, 241, 0.9), rgba(244, 233, 216, 0) 70%);
     background-size: 28px 28px, 100% 100%;
   }
+ <div id="splash"><img src="/logo.png" alt="GharKendra"></div>
   header {
     background: var(--teal);
     color: var(--paper);
@@ -136,6 +137,18 @@
     header h1 { font-size: 1.3rem; }
     .tabs { top: 0; }
   }
+ #splash {
+  position: fixed; inset: 0; z-index: 999;
+  background: #0a0f1c; display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.8s ease, visibility 0.8s;
+}
+#splash.hide { opacity: 0; visibility: hidden; }
+#splash img { width: min(70vw, 360px); animation: pop 1.6s ease forwards; }
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
 </style>
 </head>
 <body>
@@ -671,6 +684,7 @@ renderHistory();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));
 }
+ setTimeout(() => document.getElementById("splash").classList.add("hide"), 2200);
 </script>
 </body>
 </html>
