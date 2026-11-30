@@ -1,54 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
   <defs>
-    <radialGradient id="night" cx="50%" cy="40%" r="75%">
-      <stop offset="0%" stop-color="#0f3d3b"/>
-      <stop offset="100%" stop-color="#000000"/>
-    </radialGradient>
-    <radialGradient id="halo" cx="50%" cy="55%" r="45%">
-      <stop offset="0%" stop-color="#e0a526" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#e0a526" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="line" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#e0a526"/>
+    
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+
+    
+    <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+
+    
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#EA580C" />
     </linearGradient>
   </defs>
 
-  <!-- Background -->
-  <rect width="512" height="512" rx="110" fill="url(#night)"/>
+  
+  <rect x="12" y="12" width="216" height="216" rx="48" fill="url(#bgGrad)" stroke="#334155" stroke-width="2" />
 
-  <!-- Warm glow behind the home -->
-  <circle cx="256" cy="290" r="150" fill="url(#halo)"/>
+  
+  <circle cx="120" cy="126" r="64" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 6" />
 
-  <!-- Crescent moon (outer arc and inner arc) -->
-  <path d="M312 92 A170 170 0 1 0 420 344 A138 138 0 1 1 312 92 Z"
-        fill="none" stroke="url(#line)" stroke-width="6" stroke-linejoin="round"/>
+  
+  <path d="M 56 106 L 120 50 L 184 106" fill="none" stroke="url(#brandGrad)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
 
-  <!-- Craters on the moon -->
-  <circle cx="158" cy="330" r="9" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.6"/>
-  <circle cx="176" cy="368" r="5" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.6"/>
+  
+  <path d="M 72 104 L 72 164 C 72 173 79 180 88 180 L 152 180 C 161 180 168 173 168 164 L 168 104" fill="none" stroke="url(#brandGrad)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
 
-  <!-- House: roof, walls, door, window -->
-  <path d="M200 296 L256 244 L312 296 L312 370 L200 370 Z"
-        fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M244 370 L244 326 Q256 312 268 326 L268 370"
-        fill="none" stroke="#e0a526" stroke-width="6" stroke-linejoin="round"/>
-  <rect x="222" y="314" width="16" height="16" fill="#e0a526" opacity="0.9"/>
-  <rect x="274" y="314" width="16" height="16" fill="#e0a526" opacity="0.9"/>
+  
+  <line x1="98" y1="112" x2="142" y2="156" stroke="#475569" stroke-width="2.5" />
+  <line x1="142" y1="112" x2="98" y2="156" stroke="#475569" stroke-width="2.5" />
 
-  <!-- Chimney -->
-  <path d="M282 262 L282 240 L296 240 L296 274" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+  
+  
+  <circle cx="96" cy="110" r="7" fill="url(#goldGrad)" />
+  
+  <circle cx="144" cy="110" r="7" fill="#10B981" />
+  
+  <circle cx="96" cy="158" r="7" fill="#06B6D4" />
+  
+  <circle cx="144" cy="158" r="7" fill="#818CF8" />
 
-  <!-- Rising star above the roof -->
-  <path d="M256 92 L266 116 L292 118 L272 134 L280 160 L256 144 L232 160 L240 134 L220 118 L246 116 Z"
-        fill="#e0a526"/>
-
-  <!-- Small stars -->
-  <g fill="#ffffff">
-    <circle cx="112" cy="130" r="4"/>
-    <circle cx="410" cy="200" r="3.5"/>
-    <circle cx="380" cy="440" r="4"/>
-    <circle cx="140" cy="430" r="3"/>
-    <circle cx="430" cy="110" r="3"/>
-  </g>
+  
+  <circle cx="120" cy="134" r="14" fill="#0F172A" stroke="url(#goldGrad)" stroke-width="4" />
+  <circle cx="120" cy="134" r="5" fill="#FFFFFF" />
 </svg>
+
