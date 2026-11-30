@@ -3,688 +3,577 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GharKendra – AI Helper For Every Home</title>
+<title>GharKendra – AI Helper for Every Home</title>
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0f4c4a">
+<link rel="icon" href="/logo.png" type="image/png">
+<meta name="theme-color" content="#0b1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Apna Ghar">
-<meta name="description" content="Apna Ghar: money, health, family, home and apartment help for middle-class families.">
+<meta name="apple-mobile-web-app-title" content="GharKendra">
 <style>
+  [hidden] { display: none !important; }
   * { box-sizing: border-box; }
   :root {
-    --sand: #f4e9d8;
-    --paper: #fffaf1;
-    --teal: #0f4c4a;
-    --teal-soft: #d7e8e4;
-    --terra: #b5532c;
-    --marigold: #e0a526;
-    --ink: #2b2118;
-    --muted: #7a6a58;
-    --line: #e2d3bb;
-    --red: #9b2c1f;
-    --green: #2f6b3a;
+    --navy: #0b1220; --navy2: #15223a; --cyan: #22b8e8; --gold: #e8b233;
+    --green: #2fbf8f; --ink: #1b2535; --muted: #6b7a90; --line: #dfe6ef;
+    --bg: #f4f7fb; --red: #b42318;
   }
-  body {
-    margin: 0;
-    font-family: Georgia, "Noto Serif", "Times New Roman", serif;
-    color: var(--ink);
-    min-height: 100vh;
-    background-color: var(--sand);
-    background-image:
-      radial-gradient(circle at 1px 1px, rgba(181, 83, 44, 0.12) 1px, transparent 0),
-      radial-gradient(ellipse at top, rgba(255, 250, 241, 0.9), rgba(244, 233, 216, 0) 70%);
-    background-size: 28px 28px, 100% 100%;
-  }
- <div id="splash"><img src="/logo.png" alt="GharKendra"></div>
-  header {
-    background: var(--teal);
-    color: var(--paper);
-    padding: 18px 22px;
-    border-bottom: 5px solid var(--marigold);
-  }
-  header h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.02em; }
-  header p { margin: 4px 0 0; font-size: 0.95rem; opacity: 0.9; }
-  main { max-width: 900px; margin: 18px auto; padding: 0 14px 40px; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); background: var(--bg); height: 100vh; height: 100dvh; overflow: hidden; }
 
-  .tabs {
-    display: flex; flex-wrap: wrap; gap: 8px;
-    background: var(--paper); border: 1px solid var(--line);
-    border-radius: 14px; padding: 10px; margin-bottom: 14px;
-    position: sticky; top: 0; z-index: 10;
-  }
-  .tab {
-    flex: 1 1 150px; padding: 10px 12px; border-radius: 10px;
-    border: 1px solid var(--line); background: #fff; color: var(--ink);
-    font-family: inherit; font-size: 0.92rem; cursor: pointer; text-align: left;
-    min-height: 44px;
-  }
-  .tab small { display: block; color: var(--muted); font-size: 0.75rem; margin-top: 2px; }
-  .tab.active { background: var(--teal); color: var(--paper); border-color: var(--teal); }
-  .tab.active small { color: var(--teal-soft); }
+  /* Splash: logo transition on start */
+  #splash { position: fixed; inset: 0; z-index: 99; background: var(--navy); display: flex; align-items: center; justify-content: center; transition: opacity .8s ease, visibility .8s; }
+  #splash.hide { opacity: 0; visibility: hidden; }
+  #splash img { width: min(72vw, 340px); animation: pop 1.8s ease both; }
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.04); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 
-  .card {
-    background: var(--paper); border: 1px solid var(--line);
-    border-radius: 14px; padding: 18px; margin-bottom: 14px;
-    box-shadow: 0 2px 0 rgba(15, 76, 74, 0.06);
-    scroll-margin-top: 90px;
-  }
-  .card h2 { margin: 0 0 6px; font-size: 1.2rem; color: var(--teal); }
-  .hint { color: var(--muted); font-size: 0.9rem; margin: 4px 0 10px; }
-  label { display: block; font-size: 0.9rem; margin: 10px 0 4px; }
-  input, select, textarea {
-    width: 100%; padding: 9px; border: 1px solid var(--line); border-radius: 8px;
-    font-family: inherit; font-size: 16px; background: #fff; color: var(--ink);
-    min-height: 44px;
-  }
-  textarea { min-height: 110px; }
-  .row { display: grid; gap: 6px; margin-bottom: 6px; align-items: center; }
-  .row.debt { grid-template-columns: 2fr 1fr 1fr 1fr auto; }
-  .row.three { grid-template-columns: 2fr 1fr 1fr auto; }
-  .row.complaint { grid-template-columns: 3fr 1fr 1fr auto; }
+  .app { display: flex; height: 100%; }
 
-  button {
-    padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line);
-    background: #fff; color: var(--ink); font-family: inherit; cursor: pointer;
-    min-height: 44px;
-  }
-  button:disabled { opacity: 0.6; cursor: wait; }
-  button.primary {
-    background: var(--terra); color: #fff; border: none;
-    padding: 10px 16px; margin-top: 10px; font-size: 0.95rem;
-  }
-  button.small { padding: 6px 10px; font-size: 0.85rem; min-height: 38px; }
+  /* Sidebar */
+  .sidebar { width: 280px; flex-shrink: 0; background: var(--navy); color: #e6eef8; display: flex; flex-direction: column; gap: 10px; padding: 14px; overflow: hidden; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+  .brand img { width: 38px; height: 38px; border-radius: 8px; }
+  .newbtn { background: var(--cyan); color: #06202b; border: none; border-radius: 10px; padding: 10px; font-weight: 700; cursor: pointer; font-size: .95rem; }
+  .label { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: #8ea3bf; margin-top: 6px; }
+  .tool-btn { display: block; width: 100%; text-align: left; background: transparent; color: #e6eef8; border: 1px solid #243554; border-radius: 10px; padding: 9px 10px; margin-bottom: 6px; cursor: pointer; font-size: .92rem; }
+  .tool-btn:hover { background: var(--navy2); }
+  .tool-btn.on { background: var(--navy2); border-color: var(--cyan); color: var(--cyan); }
+  #search { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #243554; background: var(--navy2); color: #e6eef8; font-size: 14px; }
+  #historyList { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .hitem { display: flex; align-items: center; border-radius: 10px; }
+  .hitem.on { background: var(--navy2); }
+  .hsel { flex: 1; min-width: 0; text-align: left; background: transparent; border: none; color: inherit; padding: 8px 10px; cursor: pointer; }
+  .hsel span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .9rem; }
+  .hsel small { color: #8ea3bf; font-size: .72rem; }
+  .hdel { background: transparent; border: none; color: #8ea3bf; cursor: pointer; padding: 6px 8px; }
+  .hint { color: var(--muted); font-size: .88rem; }
+  .clear { background: transparent; border: 1px solid #243554; color: #8ea3bf; border-radius: 8px; padding: 7px; cursor: pointer; }
+
+  /* Main */
+  main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 1.05rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .menu { display: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 1.1rem; cursor: pointer; }
+  select, input, textarea { font: inherit; font-size: 15px; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: #fff; color: var(--ink); }
+  #lang { padding: 7px 8px; }
+
+  #chatView { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #messages { flex: 1; overflow-y: auto; padding: 18px 16px; }
+  .welcome { text-align: center; max-width: 520px; margin: 40px auto; }
+  .welcome h2 { color: var(--navy2); margin: 0 0 8px; }
+  .msg { display: flex; margin: 10px 0; }
+  .msg.user { justify-content: flex-end; }
+  .bubble { max-width: 80%; padding: 11px 14px; border-radius: 16px; line-height: 1.55; background: #fff; border: 1px solid var(--line); overflow-wrap: anywhere; }
+  .msg.user .bubble { background: var(--cyan); color: #06202b; border: none; border-bottom-right-radius: 4px; }
+  .msg.ai .bubble { border-bottom-left-radius: 4px; }
+  .typing { color: var(--muted); font-style: italic; }
+  .composer { display: flex; gap: 8px; padding: 12px; background: #fff; border-top: 1px solid var(--line); }
+  #input { flex: 1; resize: none; min-height: 44px; max-height: 140px; }
+  #send { background: var(--navy2); color: #fff; border: none; border-radius: 10px; padding: 0 18px; font-weight: 700; cursor: pointer; }
+
+  #toolView { flex: 1; overflow-y: auto; padding: 16px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 6px; font-size: 1.1rem; color: var(--navy2); }
+  button { font: inherit; border-radius: 9px; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 9px 13px; cursor: pointer; }
+  button.primary { background: var(--cyan); color: #06202b; border: none; font-weight: 700; margin-top: 10px; }
+  button.small { padding: 6px 10px; font-size: .85rem; }
   button.danger { color: var(--red); }
-
+  button:disabled { opacity: .6; cursor: wait; }
+  .row3, .row4 { display: grid; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .row3 { grid-template-columns: 2fr 1fr auto; }
+  .row4 { grid-template-columns: 2fr 1fr 1fr 1fr; }
+  .row3 > span, .row4 > span { min-width: 0; }
+  label { display: block; font-size: .9rem; margin: 10px 0 4px; }
   .result { margin-top: 12px; line-height: 1.6; }
   .warn { color: var(--red); }
-  .ok { color: var(--green); }
-  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: bold; }
-  .tag.red { background: #f7dcd6; color: var(--red); }
-  .tag.amber { background: #f8e9b8; color: #7a5a00; }
-  .tag.green { background: #dcebdc; color: var(--green); }
-
-  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .ok { color: #17724f; }
+  .aireply { white-space: pre-wrap; background: #f1f8fc; border-left: 4px solid var(--cyan); padding: 12px; border-radius: 10px; margin-top: 10px; }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+  .tag.red { background: #fde3e0; color: var(--red); }
+  .tag.amber { background: #fff1c2; color: #7a5a00; }
+  .tag.green { background: #d8f5ea; color: #17724f; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
   th, td { border: 1px solid var(--line); padding: 6px; text-align: center; }
-  th { background: var(--teal-soft); color: var(--teal); }
-  td.gap { background: #f7dcd6; color: var(--red); font-weight: bold; }
-  td.cover { background: #e6f1e6; }
+  th { background: #e4f6fb; color: var(--navy2); }
+  td.gap { background: #fde3e0; color: var(--red); font-weight: 700; }
+  td.cover { background: #e6f7f0; }
 
-  /* Chat-style history */
-  .history-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .history-head h2 { margin: 0; }
-  .history { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; max-height: 480px; overflow-y: auto; padding-right: 4px; }
-  .bubble {
-    border: 1px solid var(--line); border-left: 6px solid var(--marigold);
-    background: #fff; border-radius: 12px; padding: 10px 12px; font-size: 0.92rem; line-height: 1.5;
+  @media (max-width: 860px) {
+    .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; transform: translateX(-100%); transition: transform .2s; }
+    .sidebar.open { transform: none; }
+    .menu { display: inline-block; }
   }
-  .bubble.Finance { border-left-color: var(--teal); }
-  .bubble.Health { border-left-color: var(--terra); }
-  .bubble.Family { border-left-color: var(--marigold); }
-  .bubble.Routine { border-left-color: #6b8e4e; }
-  .bubble.Apartment { border-left-color: #8a5a8a; }
-  .bubble-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-  .bubble-title { font-weight: bold; color: var(--ink); }
-  .bubble-body { white-space: pre-line; }
-  .bubble button { float: right; margin-left: 8px; }
-  .empty { color: var(--muted); font-style: italic; padding: 10px 0; }
-
-  /* Easy access: larger text on phones */
-  html { font-size: 17px; }
-
-  @media (max-width: 600px) {
-    .row.debt, .row.three, .row.complaint { grid-template-columns: 1fr 1fr; }
-    header h1 { font-size: 1.3rem; }
-    .tabs { top: 0; }
+  @media (max-width: 560px) {
+    .row4 { grid-template-columns: 1fr 1fr; }
+    .bubble { max-width: 92%; }
   }
- #splash {
-  position: fixed; inset: 0; z-index: 999;
-  background: #0a0f1c; display: flex; align-items: center; justify-content: center;
-  transition: opacity 0.8s ease, visibility 0.8s;
-}
-#splash.hide { opacity: 0; visibility: hidden; }
-#splash img { width: min(70vw, 360px); animation: pop 1.6s ease forwards; }
-@keyframes pop {
-  0% { transform: scale(0.6); opacity: 0; }
-  60% { transform: scale(1.05); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
-}
 </style>
 </head>
 <body>
-<header>
-  <h1>Apna Ghar</h1>
-  <p>Everything for your home: money, health, family, routine and neighbours, in one place.</p>
-</header>
+<div id="splash"><img src="/logo.png" alt="GharKendra"></div>
 
-<main>
-  <!-- Five module tabs, shown above the history -->
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="debt">Finance<small>Debt & EMI planner</small></button>
-    <button class="tab" data-tab="bill">Healthcare<small>Hospital bill check (AI)</small></button>
-    <button class="tab" data-tab="family">Family<small>Care rota</small></button>
-    <button class="tab" data-tab="routine">Routine<small>Home safety checklist</small></button>
-    <button class="tab" data-tab="apartment">Apartment<small>Complaints tracker</small></button>
-  </nav>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><img src="/logo.png" alt="">GharKendra</div>
+    <button class="newbtn" id="newChat">+ New chat</button>
 
-  <!-- ===== FINANCE ===== -->
-  <section id="debt" class="card">
-    <h2>Debt & EMI planner</h2>
-    <p class="hint">Enter each loan or card. Minimums are paid on everything, and extra money goes to the highest-rate debt first.</p>
-    <div id="debtRows"></div>
-    <button class="small" id="addDebtBtn">+ Add debt</button>
-    <label>Extra money you can pay each month (₹)</label>
-    <input id="extraPay" type="number" value="0" min="0">
-    <button class="primary" id="planBtn">Make my plan</button>
-    <div id="debtResult" class="result"></div>
-  </section>
+    <div class="label">Tools</div>
+    <button class="tool-btn" data-tool="debt">Finance · Debt & EMI</button>
+    <button class="tool-btn" data-tool="bill">Healthcare · Bill check</button>
+    <button class="tool-btn" data-tool="family">Family · Care rota</button>
+    <button class="tool-btn" data-tool="routine">Routine · Home checklist</button>
+    <button class="tool-btn" data-tool="apartment">Apartment · Complaints</button>
 
-  <!-- ===== HEALTHCARE ===== -->
-  <section id="bill" class="card" hidden>
-    <h2>Hospital bill checker</h2>
-    <p class="hint">One charge per line, as <b>Item | Amount</b>. The AI reviews the bill and suggests questions to ask. The benchmark rates below are placeholders. Replace them with rates for your city or insurer before presenting.</p>
-    <textarea id="billText" placeholder="Room rent per day | 4500&#10;Paracetamol strip | 180&#10;CT scan | 9000&#10;Consultation fee | 800"></textarea>
-    <button class="primary" id="billBtn">Check my bill</button>
-    <div id="billResult" class="result"></div>
-  </section>
+    <div class="label">History</div>
+    <input id="search" type="search" placeholder="Search history">
+    <div id="historyList"></div>
+    <button class="clear" id="clearHist">Clear history</button>
+  </aside>
 
-  <!-- ===== FAMILY ===== -->
-  <section id="family" class="card" hidden>
-    <h2>Family care rota</h2>
-    <p class="hint">Add people and relatives, then add duties and who covers them. Empty slots show in red.</p>
-    <label>Add a person</label>
-    <div class="row three">
-      <input id="memberName" placeholder="Name (e.g. Ravi, Dadi)">
-      <span></span><span></span>
-      <button class="small" id="addMember">Add</button>
-    </div>
-    <p id="memberList" class="hint"></p>
-    <label>Add a duty</label>
-    <div class="row three">
-      <input id="dutyName" placeholder="Duty (e.g. School pickup)">
-      <select id="dutyDay"></select>
-      <select id="dutyWho"></select>
-      <button class="small" id="addDuty">Add</button>
-    </div>
-    <div id="dutyList"></div>
-    <div id="rotaOut"></div>
-    <div id="gapOut" class="result"></div>
-  </section>
-
-  <!-- ===== ROUTINE ===== -->
-  <section id="routine" class="card" hidden>
-    <h2>Home service & safety checklist</h2>
-    <p class="hint">Press "Done today" after each job. Overdue tasks appear first.</p>
-    <div id="taskList"></div>
-    <label>Add a task</label>
-    <div class="row three">
-      <input id="taskName" placeholder="Task (e.g. Pest control)">
-      <input id="taskDays" type="number" min="1" placeholder="Every how many days">
-      <span></span>
-      <button class="small" id="addTask">Add</button>
-    </div>
-  </section>
-
-  <!-- ===== APARTMENT ===== -->
-  <section id="apartment" class="card" hidden>
-    <h2>Apartment complaints & maintenance</h2>
-    <p class="hint">Anything open for more than 7 days is marked for escalation.</p>
-    <div class="row complaint">
-      <input id="complaintText" placeholder="Issue (e.g. Lift stuck on 3rd floor)">
-      <select id="complaintCat">
-        <option>Lift</option><option>Water</option><option>Electricity</option>
-        <option>Parking</option><option>Cleaning</option><option>Security</option><option>Other</option>
+  <main>
+    <header>
+      <button class="menu" id="menuBtn" aria-label="Menu">☰</button>
+      <h1 id="title">GharKendra</h1>
+      <select id="lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="gu">ગુજરાતી</option>
+        <option value="ta">தமிழ்</option>
+        <option value="ml">മലയാളം</option>
+        <option value="te">తెలుగు</option>
+        <option value="kn">ಕನ್ನಡ</option>
       </select>
-      <span></span>
-      <button class="small" id="addComplaint">Log</button>
-    </div>
-    <div id="complaintSummary" class="result"></div>
-    <div id="complaintList"></div>
-  </section>
+    </header>
 
-  <!-- ===== CHAT-STYLE HISTORY ===== -->
-  <section class="card">
-    <div class="history-head">
-      <h2 style="margin:0;color:var(--teal);font-size:1.2rem">Family history</h2>
-      <button class="small danger" id="clearHistory">Clear history</button>
-    </div>
-    <p class="hint">Every plan, check and update you make is saved here, newest first.</p>
-    <div id="historyList" class="history"></div>
-  </section>
-</main>
+    <section id="chatView">
+      <div id="messages"></div>
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="Ask anything…"></textarea>
+        <button id="send">Send</button>
+      </div>
+    </section>
+
+    <section id="toolView" hidden>
+      <button class="small" id="backChat" style="margin-bottom:12px">← Back to chat</button>
+      <div id="toolBody"></div>
+    </section>
+  </main>
+</div>
 
 <script>
-// ---------- Shared helpers ----------
-const fmt = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (s) => esc(s).replace(/\n/g, "<br>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
 const today = () => new Date().toISOString().slice(0, 10);
-const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const load = (key, fallback) => {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
-};
-const store = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+const dBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const on = (sel, fn) => document.querySelectorAll(sel).forEach((el) => (el.onclick = () => fn(el)));
 
-// ---------- Tabs ----------
-document.querySelectorAll(".tab").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-    document.querySelectorAll("main > section.card").forEach((s) => {
-      if (s.id) s.hidden = true;
+const BENCH = [
+  { keys: ["room rent", "room per day", "ward"], typical: 3000, label: "room rent per day" },
+  { keys: ["icu"], typical: 12000, label: "ICU per day" },
+  { keys: ["ct scan"], typical: 3500, label: "CT scan" },
+  { keys: ["mri"], typical: 6000, label: "MRI" },
+  { keys: ["consultation", "doctor"], typical: 800, label: "doctor consultation" },
+  { keys: ["paracetamol"], typical: 40, label: "paracetamol strip" },
+  { keys: ["x-ray", "xray"], typical: 500, label: "X-ray" },
+];
+
+// ---------- Saved data ----------
+let S = Object.assign({
+  sessions: [], cur: null, lang: "en", extra: 0,
+  debts: [
+    { name: "Credit card", balance: 60000, rate: 36, minPay: 3000 },
+    { name: "Car loan", balance: 250000, rate: 9.5, minPay: 6000 },
+  ],
+  members: ["Parent A", "Parent B", "Grandparent"],
+  duties: [{ name: "School pickup", day: "Mon", who: "Parent A" }],
+  tasks: [
+    { name: "Water tank cleaning", every: 180, last: null },
+    { name: "Fire extinguisher check", every: 365, last: null },
+    { name: "Pest control", every: 90, last: null },
+  ],
+  complaints: [],
+}, JSON.parse(localStorage.getItem("gharkendra") || "{}"));
+
+const save = () => localStorage.setItem("gharkendra", JSON.stringify(S));
+let tool = null;   // null = chat view, otherwise a tool name
+let busy = false;
+
+// ---------- AI call ----------
+async function ask(task, messages) {
+  try {
+    const r = await fetch("/api/ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ task, lang: S.lang, messages }),
     });
-    btn.classList.add("active");
-    document.getElementById(btn.dataset.tab).hidden = false;
-  });
-});
-
-// ---------- Chat-style history ----------
-const HISTORY_KEY = "apnaghar_history";
-let history = load(HISTORY_KEY, []);
-
-function addHistory(module, title, body) {
-  history.unshift({
-    id: "h_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    module,
-    title,
-    body,
-    at: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }),
-  });
-  history = history.slice(0, 200);
-  store(HISTORY_KEY, history);
-  renderHistory();
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return { ok: false, error: d.error || "The AI could not answer. Please try again." };
+    return { ok: true, text: d.reply };
+  } catch (e) {
+    return { ok: false, error: "No internet connection. Check your network and try again." };
+  }
 }
 
-function renderHistory() {
-  const list = document.getElementById("historyList");
-  list.innerHTML = history.length
-    ? history.map((h) => `
-        <div class="bubble ${esc(h.module)}">
-          <button class="small danger" data-hdel="${h.id}">✕</button>
-          <div class="bubble-meta"><span>${esc(h.module)}</span><span>${esc(h.at)}</span></div>
-          <div class="bubble-title">${esc(h.title)}</div>
-          <div class="bubble-body">${esc(h.body)}</div>
+// ---------- Chat ----------
+const curSess = () => S.sessions.find((s) => s.id === S.cur);
+
+function newChat() {
+  const s = { id: "c" + Date.now().toString(36), title: "New chat", module: "Chat", messages: [] };
+  S.sessions.unshift(s);
+  S.cur = s.id;
+  tool = null;
+  save();
+  renderAll();
+  $("input").focus();
+}
+
+async function sendChat() {
+  const text = $("input").value.trim();
+  if (!text || busy) return;
+  if (!curSess()) newChat();
+  const s = curSess();
+  $("input").value = "";
+  s.messages.push({ role: "user", text });
+  if (s.title === "New chat") s.title = text.slice(0, 40);
+  busy = true;
+  renderAll();
+  const r = await ask("general", s.messages);
+  busy = false;
+  s.messages.push({ role: "model", text: r.ok ? r.text : "⚠️ " + r.error });
+  save();
+  renderAll();
+}
+
+function renderMessages() {
+  const s = curSess();
+  const list = s ? s.messages : [];
+  let html = list.length ? "" : `
+    <div class="welcome">
+      <h2>Namaste 🙏</h2>
+      <p>Ask me anything: school work, money, health, home or a quick question. I reply in the language you select above.</p>
+      <p class="hint">Use the tools on the left for debt planning, bill checks, family rota, home checklists and apartment complaints.</p>
+    </div>`;
+  html += list.map((m) => `<div class="msg ${m.role === "user" ? "user" : "ai"}"><div class="bubble">${fmt(m.text)}</div></div>`).join("");
+  if (busy) html += `<div class="msg ai"><div class="bubble typing">GharKendra is thinking…</div></div>`;
+  $("messages").innerHTML = html;
+  $("messages").scrollTop = $("messages").scrollHeight;
+  $("title").textContent = s ? s.title : "GharKendra";
+}
+
+// ---------- Sidebar history ----------
+function logActivity(module, title, body) {
+  S.sessions.unshift({ id: "a" + Date.now().toString(36), title, module, messages: [{ role: "model", text: body }] });
+  S.sessions = S.sessions.slice(0, 100);
+  save();
+  renderSidebar();
+}
+
+function renderSidebar() {
+  const q = $("search").value.trim().toLowerCase();
+  const items = S.sessions.filter((s) => !q || s.title.toLowerCase().includes(q));
+  $("historyList").innerHTML = items.length
+    ? items.map((s) => `
+        <div class="hitem ${s.id === S.cur && !tool ? "on" : ""}">
+          <button class="hsel" data-id="${s.id}"><span>${esc(s.title)}</span><small>${esc(s.module)}</small></button>
+          <button class="hdel" data-del="${s.id}" aria-label="Delete">✕</button>
         </div>`).join("")
-    : `<p class="empty">No history yet. Your first plan or check will appear here.</p>`;
+    : `<p class="hint" style="color:#8ea3bf">No history yet.</p>`;
 
-  list.querySelectorAll("[data-hdel]").forEach((b) => (b.onclick = () => {
-    history = history.filter((h) => h.id !== b.dataset.hdel);
-    store(HISTORY_KEY, history);
-    renderHistory();
+  document.querySelectorAll(".hsel").forEach((b) => (b.onclick = () => {
+    S.cur = b.dataset.id; tool = null; save(); closeSidebar(); renderAll();
   }));
+  document.querySelectorAll(".hdel").forEach((b) => (b.onclick = (e) => {
+    e.stopPropagation();
+    S.sessions = S.sessions.filter((s) => s.id !== b.dataset.del);
+    if (S.cur === b.dataset.del) S.cur = null;
+    save(); renderAll();
+  }));
+  document.querySelectorAll(".tool-btn").forEach((b) => b.classList.toggle("on", b.dataset.tool === tool));
 }
 
-document.getElementById("clearHistory").onclick = () => {
-  if (!confirm("Clear all history?")) return;
-  history = [];
-  store(HISTORY_KEY, history);
-  renderHistory();
-};
-
-// ==================== FINANCE: DEBT ====================
-function addDebtRow(d = {}) {
-  const div = document.createElement("div");
-  div.className = "row debt";
-  div.innerHTML = `
-    <input placeholder="Name (e.g. Car loan)" value="${esc(d.name || "")}" class="d-name">
-    <input placeholder="Balance ₹" type="number" value="${d.balance ?? ""}" class="d-bal">
-    <input placeholder="Rate % a year" type="number" step="0.1" value="${d.rate ?? ""}" class="d-rate">
-    <input placeholder="Min pay ₹/month" type="number" value="${d.minPay ?? ""}" class="d-min">
-    <button class="small danger" type="button">✕</button>`;
-  div.querySelector("button").onclick = () => div.remove();
-  document.getElementById("debtRows").appendChild(div);
-}
-
-function readDebts() {
-  return [...document.querySelectorAll("#debtRows .row")].map((r) => ({
-    name: r.querySelector(".d-name").value.trim() || "Debt",
-    balance: +r.querySelector(".d-bal").value || 0,
-    rate: +r.querySelector(".d-rate").value || 0,
-    minPay: +r.querySelector(".d-min").value || 0,
-  })).filter((d) => d.balance > 0);
-}
-
-// Avalanche method: minimums on all debts, extra money goes to the highest rate first.
+// ---------- Tools ----------
 function planDebts(debts, extra) {
   const items = debts.map((d) => ({ ...d, interest: 0 }));
   let month = 0;
   while (items.some((d) => d.balance > 0.5) && month < 600) {
     month++;
     let budget = extra + items.reduce((s, d) => s + (d.balance > 0.5 ? d.minPay : 0), 0);
-    items.forEach((d) => {
-      if (d.balance <= 0.5) return;
-      const interest = d.balance * (d.rate / 100 / 12);
-      d.balance += interest;
-      d.interest += interest;
-    });
-    items.forEach((d) => {
-      if (d.balance <= 0.5) return;
-      const pay = Math.min(d.minPay, d.balance);
-      d.balance -= pay;
-      budget -= pay;
-    });
+    items.forEach((d) => { if (d.balance > 0.5) { const i = d.balance * d.rate / 1200; d.balance += i; d.interest += i; } });
+    items.forEach((d) => { if (d.balance > 0.5) { const p = Math.min(d.minPay, d.balance); d.balance -= p; budget -= p; } });
     [...items].sort((a, b) => b.rate - a.rate).forEach((d) => {
-      if (d.balance <= 0.5 || budget <= 0) return;
-      const pay = Math.min(budget, d.balance);
-      d.balance -= pay;
-      budget -= pay;
+      if (d.balance > 0.5 && budget > 0) { const p = Math.min(budget, d.balance); d.balance -= p; budget -= p; }
     });
   }
-  return { totalMonths: month, totalInterest: items.reduce((s, d) => s + d.interest, 0) };
+  return { months: month, interest: items.reduce((s, d) => s + d.interest, 0) };
 }
 
-document.getElementById("addDebtBtn").onclick = () => addDebtRow();
-document.getElementById("planBtn").onclick = () => {
-  const out = document.getElementById("debtResult");
-  const debts = readDebts();
-  const extra = +document.getElementById("extraPay").value || 0;
-  if (!debts.length) { out.innerHTML = `<span class="warn">Add at least one debt.</span>`; return; }
+const TOOLS = {
+  debt: {
+    label: "Finance: Debt & EMI planner",
+    render() {
+      $("toolBody").innerHTML = `
+        <div class="card">
+          <h2>Debt & EMI planner</h2>
+          <p class="hint">Change any value. Minimums are paid on everything; extra money goes to the highest rate first.</p>
+          ${S.debts.map((d, i) => `
+            <div class="row4">
+              <input data-i="${i}" data-k="name" value="${esc(d.name)}">
+              <input type="number" data-i="${i}" data-k="balance" value="${d.balance}" placeholder="Balance ₹">
+              <input type="number" step="0.1" data-i="${i}" data-k="rate" value="${d.rate}" placeholder="Rate % a year">
+              <input type="number" data-i="${i}" data-k="minPay" value="${d.minPay}" placeholder="Min ₹/month">
+            </div>`).join("")}
+          <p class="hint">Columns: name · balance ₹ · rate % a year · minimum ₹ a month</p>
+          <label>Extra money you can pay each month (₹)</label>
+          <input id="extra" type="number" value="${S.extra}">
+          <button class="primary" id="planBtn">Make my plan</button>
+          <div id="debtOut" class="result"></div>
+        </div>`;
+      document.querySelectorAll("[data-i]").forEach((inp) => (inp.onchange = () => {
+        const d = S.debts[+inp.dataset.i];
+        d[inp.dataset.k] = inp.dataset.k === "name" ? inp.value : +inp.value;
+        save();
+      }));
+      $("planBtn").onclick = () => {
+        const out = $("debtOut");
+        const debts = S.debts.filter((d) => d.balance > 0);
+        S.extra = +$("extra").value || 0; save();
+        if (!debts.length) { out.innerHTML = `<span class="warn">Add at least one debt.</span>`; return; }
+        const stuck = debts.find((d) => d.minPay <= d.balance * d.rate / 1200);
+        if (stuck) { out.innerHTML = `<span class="warn">${esc(stuck.name)}: the minimum does not cover monthly interest. Raise it.</span>`; return; }
+        const r = planDebts(debts, S.extra);
+        const order = [...debts].sort((a, b) => b.rate - a.rate).map((d) => d.name);
+        out.innerHTML = `
+          <p><b>Pay in this order (highest rate first):</b> ${order.map(esc).join(" → ")}</p>
+          <p><b>Debt-free in:</b> ${r.months} months</p>
+          <p><b>Total interest:</b> ${inr(r.interest)}</p>
+          <p class="hint">An estimate. Check against your statements.</p>`;
+        logActivity("Finance", "Debt plan", `Debt-free in ${r.months} months. Total interest ${inr(r.interest)}. Order: ${order.join(" → ")}.`);
+      };
+    },
+  },
 
-  const stuck = debts.find((d) => d.minPay <= d.balance * (d.rate / 100 / 12));
-  if (stuck) {
-    out.innerHTML = `<span class="warn">${esc(stuck.name)}: the minimum does not cover monthly interest, so it will never clear. Raise the minimum.</span>`;
-    return;
-  }
+  bill: {
+    label: "Healthcare: Hospital bill check",
+    render() {
+      $("toolBody").innerHTML = `
+        <div class="card">
+          <h2>Hospital bill checker (AI)</h2>
+          <p class="hint">One charge per line as <b>Item | Amount</b>. Local benchmark rates are placeholders; replace them with your city's rates.</p>
+          <textarea id="billText" rows="6" style="width:100%" placeholder="Room rent per day | 4500&#10;CT scan | 9000&#10;Consultation | 800"></textarea>
+          <button class="primary" id="billBtn">Check my bill</button>
+          <div id="billOut" class="result"></div>
+        </div>`;
+      $("billBtn").onclick = checkBill;
+    },
+  },
 
-  const plan = planDebts(debts, extra);
-  const order = [...debts].sort((a, b) => b.rate - a.rate).map((d) => d.name);
-  const summary = `Order: ${order.join(" → ")}. Debt-free in ${plan.totalMonths} months. Interest: ${fmt(plan.totalInterest)}.`;
-  out.innerHTML = `
-    <p><b>Repayment order (highest rate first):</b> ${order.map(esc).join(" → ")}</p>
-    <p><b>Debt-free in:</b> ${plan.totalMonths} months</p>
-    <p><b>Total interest you will pay:</b> ${fmt(plan.totalInterest)}</p>
-    <p class="hint">An estimate. Check it against your loan statements.</p>`;
-  addHistory("Finance", "Debt plan made", summary);
+  family: {
+    label: "Family: Care rota",
+    render() {
+      const names = [...new Set(S.duties.map((d) => d.name))];
+      const gaps = [];
+      let table = `<p class="hint">Add duties to see the rota.</p>`;
+      if (names.length) {
+        table = `<table><tr><th>Duty</th>${DAYS.map((d) => `<th>${d}</th>`).join("")}</tr>` +
+          names.map((n) => `<tr><td>${esc(n)}</td>` + DAYS.map((day) => {
+            const h = S.duties.find((d) => d.name === n && d.day === day);
+            if (!h) { gaps.push(`${day}: ${n}`); return `<td class="gap">—</td>`; }
+            return `<td class="cover">${esc(h.who)}</td>`;
+          }).join("") + `</tr>`).join("") + `</table>`;
+      }
+      const gapHtml = gaps.length
+        ? `<p class="warn">Empty slots (${gaps.length}): ${gaps.map(esc).join("; ")}</p>`
+        : (names.length ? `<p class="ok">Every duty is covered every day.</p>` : "");
+
+      $("toolBody").innerHTML = `
+        <div class="card">
+          <h2>Family care rota</h2>
+          <p class="hint">People: ${S.members.map(esc).join(", ")}</p>
+          <div class="row3"><input id="mName" placeholder="Add a person (e.g. Dadi)"><span></span><button class="small" id="mAdd">Add</button></div>
+          <div class="row3">
+            <input id="dName" placeholder="Duty (e.g. Tuition pickup)">
+            <select id="dDay">${DAYS.map((d) => `<option>${d}</option>`).join("")}</select>
+            <select id="dWho">${S.members.map((m) => `<option>${esc(m)}</option>`).join("")}</select>
+          </div>
+          <button class="small" id="dAdd">Add duty</button>
+          <div style="margin-top:12px">${S.duties.map((d, i) => `
+            <div class="row3"><span>${d.day}: ${esc(d.name)}</span><span>${esc(d.who)}</span><button class="small danger" data-rmd="${i}">Remove</button></div>`).join("")}</div>
+          <div style="margin-top:12px">${table}</div>
+          ${gapHtml}
+        </div>`;
+
+      $("mAdd").onclick = () => {
+        const n = $("mName").value.trim();
+        if (!n || S.members.includes(n)) return;
+        S.members.push(n); save(); renderAll();
+      };
+      $("dAdd").onclick = () => {
+        const name = $("dName").value.trim();
+        if (!name) return;
+        S.duties.push({ name, day: $("dDay").value, who: $("dWho").value });
+        save(); logActivity("Family", "Duty added", `${$("dDay").value}: ${name}`); renderAll();
+      };
+      on("[data-rmd]", (el) => { S.duties.splice(+el.dataset.rmd, 1); save(); renderAll(); });
+    },
+  },
+
+  routine: {
+    label: "Routine: Home checklist",
+    render() {
+      const rows = S.tasks.map((t, i) => {
+        const due = t.last ? new Date(new Date(t.last).getTime() + t.every * 864e5).toISOString().slice(0, 10) : null;
+        const left = due ? dBetween(today(), due) : null;
+        let st, tag;
+        if (left === null) { st = "Never done"; tag = "red"; }
+        else if (left < 0) { st = `Overdue by ${-left} days`; tag = "red"; }
+        else if (left <= 14) { st = `Due in ${left} days`; tag = "amber"; }
+        else { st = `Due ${due}`; tag = "green"; }
+        return { t, i, st, tag, rank: left === null ? -1e6 : left };
+      }).sort((a, b) => a.rank - b.rank);
+
+      $("toolBody").innerHTML = `
+        <div class="card">
+          <h2>Home service & safety checklist</h2>
+          <p class="hint">Press "Done today" after each job. Overdue tasks come first.</p>
+          ${rows.map((r) => `
+            <div class="row3">
+              <span><b>${esc(r.t.name)}</b><br><small>Every ${r.t.every} days</small></span>
+              <span><span class="tag ${r.tag}">${r.st}</span></span>
+              <span><button class="small" data-done="${r.i}">Done today</button> <button class="small danger" data-rmt="${r.i}">✕</button></span>
+            </div>`).join("")}
+          <div class="row3" style="margin-top:12px">
+            <input id="tName" placeholder="New task (e.g. Pest control)">
+            <input id="tDays" type="number" min="1" placeholder="Every … days">
+            <button class="small" id="tAdd">Add</button>
+          </div>
+        </div>`;
+
+      on("[data-done]", (el) => {
+        const t = S.tasks[+el.dataset.done];
+        t.last = today(); save();
+        logActivity("Routine", "Task done", `${t.name}. Next due in ${t.every} days.`);
+        renderAll();
+      });
+      on("[data-rmt]", (el) => { S.tasks.splice(+el.dataset.rmt, 1); save(); renderAll(); });
+      $("tAdd").onclick = () => {
+        const name = $("tName").value.trim();
+        const every = +$("tDays").value;
+        if (!name || every < 1) return;
+        S.tasks.push({ name, every, last: null }); save(); renderAll();
+      };
+    },
+  },
+
+  apartment: {
+    label: "Apartment: Complaints",
+    render() {
+      const now = today();
+      const open = S.complaints.filter((c) => c.status !== "Resolved");
+      const late = open.filter((c) => dBetween(c.reported, now) > 7).length;
+      const done = S.complaints.filter((c) => c.resolvedOn);
+      const avg = done.length ? (done.reduce((s, c) => s + dBetween(c.reported, c.resolvedOn), 0) / done.length).toFixed(1) : "none yet";
+
+      $("toolBody").innerHTML = `
+        <div class="card">
+          <h2>Apartment complaints</h2>
+          <p class="hint">Issues open for more than 7 days are marked for escalation.</p>
+          <p>Open: <b>${open.length}</b> · Escalate: <b class="${late ? "warn" : "ok"}">${late}</b> · Average days to resolve: <b>${avg}</b></p>
+          <div class="row3">
+            <input id="cText" placeholder="Issue (e.g. Lift stuck on 3rd floor)">
+            <select id="cCat">${["Lift", "Water", "Electricity", "Parking", "Cleaning", "Security", "Other"].map((c) => `<option>${c}</option>`).join("")}</select>
+            <button class="small" id="cAdd">Log</button>
+          </div>
+          <div style="margin-top:12px">${S.complaints.map((c, i) => `
+            <div class="row3">
+              <span>${esc(c.text)}<br><small>${esc(c.cat)} · reported ${c.reported}</small></span>
+              <select data-st="${i}">${["Reported", "In progress", "Resolved"].map((s) => `<option ${s === c.status ? "selected" : ""}>${s}</option>`).join("")}</select>
+              <button class="small danger" data-rmc="${i}">✕</button>
+            </div>`).join("") || `<p class="hint">No complaints logged yet.</p>`}</div>
+        </div>`;
+
+      $("cAdd").onclick = () => {
+        const text = $("cText").value.trim();
+        if (!text) return;
+        const cat = $("cCat").value;
+        S.complaints.push({ text, cat, reported: today(), status: "Reported", resolvedOn: null });
+        save(); logActivity("Apartment", "Complaint logged", `${cat}: ${text}`); renderAll();
+      };
+      document.querySelectorAll("[data-st]").forEach((sel) => (sel.onchange = () => {
+        const c = S.complaints[+sel.dataset.st];
+        c.status = sel.value;
+        c.resolvedOn = sel.value === "Resolved" ? today() : null;
+        save(); renderAll();
+      }));
+      on("[data-rmc]", (el) => { S.complaints.splice(+el.dataset.rmc, 1); save(); renderAll(); });
+    },
+  },
 };
 
-// ==================== HEALTHCARE: BILL CHECK (AI + benchmarks) ====================
-// Placeholder benchmarks. Replace with current local or insurer rates before presenting.
-const BENCHMARKS = [
-  { keys: ["room rent", "room per day", "ward"], typical: 3000, label: "room rent per day" },
-  { keys: ["icu"], typical: 12000, label: "ICU per day" },
-  { keys: ["ct scan"], typical: 3500, label: "CT scan" },
-  { keys: ["mri"], typical: 6000, label: "MRI" },
-  { keys: ["consultation", "doctor visit"], typical: 800, label: "doctor consultation" },
-  { keys: ["paracetamol"], typical: 40, label: "paracetamol strip" },
-  { keys: ["x-ray", "xray"], typical: 500, label: "X-ray" },
-];
-
-async function askAI(task, text) {
-  const res = await fetch("/api/ai", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ task, text }),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "AI request failed.");
-  return data.reply;
-}
-
-document.getElementById("billBtn").onclick = async () => {
-  const out = document.getElementById("billResult");
-  const btn = document.getElementById("billBtn");
-  const raw = document.getElementById("billText").value.trim();
+async function checkBill() {
+  const raw = $("billText").value.trim();
+  const out = $("billOut");
   if (!raw) { out.innerHTML = `<span class="warn">Paste at least one charge.</span>`; return; }
 
-  const lines = raw.split("\n").map((l) => l.trim()).filter(Boolean);
-  const parsed = lines.map((l) => {
-    const [item, amt] = l.split("|").map((x) => (x || "").trim());
-    return { item: item || l, amount: +String(amt || "").replace(/[^0-9.]/g, "") || 0 };
-  });
-  const total = parsed.reduce((s, p) => s + p.amount, 0);
-
-  // Local benchmark check: always runs, even if the AI is unavailable.
+  let total = 0;
   const flags = [];
-  parsed.forEach((p) => {
-    const name = p.item.toLowerCase();
-    const bench = BENCHMARKS.find((b) => b.keys.some((k) => name.includes(k)));
-    if (bench && p.amount > bench.typical * 1.5) {
-      flags.push(`${p.item}: ${fmt(p.amount)} vs typical ${fmt(bench.typical)}`);
-    }
+  raw.split("\n").map((l) => l.trim()).filter(Boolean).forEach((l) => {
+    const [item, amt] = l.split("|").map((x) => (x || "").trim());
+    const a = +String(amt || "").replace(/[^0-9.]/g, "") || 0;
+    total += a;
+    const b = BENCH.find((x) => x.keys.some((k) => (item || "").toLowerCase().includes(k)));
+    if (b && a > b.typical * 1.5) flags.push(`${item}: ${inr(a)} vs typical ${inr(b.typical)}`);
   });
 
-  btn.disabled = true;
-  btn.textContent = "Checking with AI...";
-  out.innerHTML = `<p class="hint">Reading your bill...</p>`;
+  const head = `
+    <p><b>Total of the bill:</b> ${inr(total)}</p>
+    ${flags.length ? `<p class="warn"><b>Check these:</b> ${flags.map(esc).join("; ")}</p>` : `<p class="ok">No charge far above the benchmarks.</p>`}`;
+  out.innerHTML = head + `<p class="hint">GharKendra AI is reviewing the bill…</p>`;
 
-  let aiText = "";
-  let aiError = "";
-  try {
-    aiText = await askAI("bill", raw);
-  } catch (err) {
-    aiError = err.message || "The AI is unavailable right now.";
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Check my bill";
+  const r = await ask("bill", [{ role: "user", text: raw }]);
+  out.innerHTML = head + (r.ok
+    ? `<div class="aireply">${fmt(r.text)}</div>`
+    : `<p class="warn">${esc(r.error)}</p>`);
+  logActivity("Healthcare", "Bill checked", `Total ${inr(total)}. ${flags.length} flag(s).\n\n${r.ok ? r.text : "AI unavailable: " + r.error}`);
+}
+
+// ---------- Rendering ----------
+function renderAll() {
+  renderSidebar();
+  $("chatView").hidden = !!tool;
+  $("toolView").hidden = !tool;
+  if (tool) {
+    TOOLS[tool].render();
+    $("title").textContent = TOOLS[tool].label;
+  } else {
+    renderMessages();
   }
-
-  out.innerHTML = `
-    <p><b>Total of the bill:</b> ${fmt(total)}</p>
-    ${flags.length
-      ? `<p class="warn"><b>Benchmark flags (${flags.length}):</b></p><ul>${flags.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>`
-      : `<p class="ok">No charge was far above the placeholder benchmarks.</p>`}
-    ${aiError
-      ? `<p class="warn">${esc(aiError)}</p>`
-      : `<p><b>AI review:</b></p><div style="white-space:pre-wrap">${esc(aiText)}</div>`}
-    <p class="hint">A checklist, not medical or legal advice.</p>`;
-
-  addHistory("Health", "Hospital bill checked",
-    `Total ${fmt(total)}. ${flags.length ? flags.length + " benchmark flag(s)." : "No benchmark flags."}` +
-    (aiText ? "\n\nAI review:\n" + aiText : aiError ? "\n\nAI unavailable: " + aiError : ""));
-};
-
-// ==================== FAMILY: CARE ROTA ====================
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const FAMILY_KEY = "apnaghar_family";
-let family = load(FAMILY_KEY, null) || {
-  members: ["Parent A", "Parent B", "Grandparent"],
-  duties: [
-    { name: "School pickup", day: "Mon", who: "Parent A" },
-    { name: "School pickup", day: "Tue", who: "Parent B" },
-    { name: "Medicine reminder (Dadi)", day: "Sun", who: "Grandparent" },
-  ],
-};
-const saveFamily = () => store(FAMILY_KEY, family);
-
-function renderFamily() {
-  document.getElementById("dutyDay").innerHTML = DAYS.map((d) => `<option>${d}</option>`).join("");
-  document.getElementById("dutyWho").innerHTML = family.members.map((m) => `<option>${esc(m)}</option>`).join("");
-  document.getElementById("memberList").textContent =
-    family.members.length ? "People: " + family.members.join(", ") : "No people added yet.";
-
-  const list = document.getElementById("dutyList");
-  list.innerHTML = family.duties.length
-    ? family.duties.map((d, i) => `
-        <div class="row three">
-          <span>${d.day}: ${esc(d.name)}</span><span>${esc(d.who)}</span><span></span>
-          <button class="small danger" data-i="${i}">Remove</button>
-        </div>`).join("")
-    : `<p class="hint">No duties yet.</p>`;
-  list.querySelectorAll("button").forEach((b) => (b.onclick = () => {
-    family.duties.splice(+b.dataset.i, 1); saveFamily(); renderFamily();
-  }));
-
-  const names = [...new Set(family.duties.map((d) => d.name))];
-  if (!names.length) {
-    document.getElementById("rotaOut").innerHTML = "";
-    document.getElementById("gapOut").textContent = "";
-    return;
-  }
-  let html = "<table><tr><th>Duty</th>" + DAYS.map((d) => `<th>${d}</th>`).join("") + "</tr>";
-  const gaps = [];
-  names.forEach((name) => {
-    html += `<tr><td>${esc(name)}</td>`;
-    DAYS.forEach((day) => {
-      const hit = family.duties.find((d) => d.name === name && d.day === day);
-      if (hit) html += `<td class="cover">${esc(hit.who)}</td>`;
-      else { html += `<td class="gap">—</td>`; gaps.push(`${day}: ${name}`); }
-    });
-    html += "</tr>";
-  });
-  html += "</table>";
-  document.getElementById("rotaOut").innerHTML = html;
-  document.getElementById("gapOut").innerHTML = gaps.length
-    ? `<span class="warn">Empty slots (${gaps.length}): ${gaps.map(esc).join("; ")}. Assign someone to each.</span>`
-    : `<span class="ok">Every duty is covered every day.</span>`;
 }
 
-document.getElementById("addMember").onclick = () => {
-  const n = document.getElementById("memberName").value.trim();
-  if (!n || family.members.includes(n)) return;
-  family.members.push(n);
-  document.getElementById("memberName").value = "";
-  saveFamily(); renderFamily();
-  addHistory("Family", "Person added", n);
+function closeSidebar() { $("sidebar").classList.remove("open"); }
+
+// ---------- Events ----------
+$("newChat").onclick = () => { tool = null; newChat(); closeSidebar(); };
+$("send").onclick = sendChat;
+$("input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
+});
+document.querySelectorAll(".tool-btn").forEach((b) => (b.onclick = () => {
+  tool = b.dataset.tool; closeSidebar(); renderAll();
+}));
+$("backChat").onclick = () => { tool = null; renderAll(); };
+$("search").oninput = renderSidebar;
+$("clearHist").onclick = () => {
+  if (!confirm("Clear all chat and activity history?")) return;
+  S.sessions = []; S.cur = null; save(); renderAll();
 };
-
-document.getElementById("addDuty").onclick = () => {
-  const name = document.getElementById("dutyName").value.trim();
-  const day = document.getElementById("dutyDay").value;
-  const who = document.getElementById("dutyWho").value;
-  if (!name || !who) return;
-  family.duties.push({ name, day, who });
-  document.getElementById("dutyName").value = "";
-  saveFamily(); renderFamily();
-  addHistory("Family", "Duty added", `${day}: ${name}, covered by ${who}`);
-};
-
-// ==================== ROUTINE: HOME CHECKLIST ====================
-const ROUTINE_KEY = "apnaghar_routine";
-let tasks = load(ROUTINE_KEY, null) || [
-  { name: "Water tank cleaning", every: 180, last: null },
-  { name: "RO filter change", every: 180, last: null },
-  { name: "Fire extinguisher check", every: 365, last: null },
-  { name: "Gas regulator and pipe check", every: 365, last: null },
-  { name: "Pest control", every: 90, last: null },
-  { name: "Monsoon gutter and drain cleaning", every: 365, last: null },
-];
-const saveTasks = () => store(ROUTINE_KEY, tasks);
-
-function taskDue(t) {
-  if (!t.last) return null;
-  return new Date(new Date(t.last).getTime() + t.every * 86400000).toISOString().slice(0, 10);
-}
-
-function renderRoutine() {
-  const now = today();
-  const rows = tasks.map((t, i) => {
-    const due = taskDue(t);
-    let status = "Never done", tag = "red", rank = -100000;
-    if (due) {
-      const left = daysBetween(now, due);
-      rank = left;
-      if (left < 0) { status = `Overdue by ${-left} days`; tag = "red"; }
-      else if (left <= 14) { status = `Due in ${left} days`; tag = "amber"; }
-      else { status = `Due ${due}`; tag = "green"; }
-    }
-    return { t, i, status, tag, rank };
-  }).sort((a, b) => a.rank - b.rank);
-
-  document.getElementById("taskList").innerHTML = rows.map(({ t, i, status, tag }) => `
-    <div class="row three">
-      <span><b>${esc(t.name)}</b><br><small>Every ${t.every} days</small></span>
-      <span><span class="tag ${tag}">${status}</span></span>
-      <span></span>
-      <span>
-        <button class="small" data-done="${i}">Done today</button>
-        <button class="small danger" data-del="${i}">✕</button>
-      </span>
-    </div>`).join("") || `<p class="hint">No tasks yet.</p>`;
-
-  document.querySelectorAll("[data-done]").forEach((b) => (b.onclick = () => {
-    const t = tasks[+b.dataset.done];
-    t.last = today(); saveTasks(); renderRoutine();
-    addHistory("Routine", "Task done", `${t.name}. Next due in ${t.every} days.`);
-  }));
-  document.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => {
-    tasks.splice(+b.dataset.del, 1); saveTasks(); renderRoutine();
-  }));
-}
-
-document.getElementById("addTask").onclick = () => {
-  const name = document.getElementById("taskName").value.trim();
-  const every = +document.getElementById("taskDays").value;
-  if (!name || !every || every < 1) return;
-  tasks.push({ name, every, last: null });
-  document.getElementById("taskName").value = "";
-  document.getElementById("taskDays").value = "";
-  saveTasks(); renderRoutine();
-};
-
-// ==================== APARTMENT: COMPLAINTS ====================
-const APT_KEY = "apnaghar_apartment";
-let complaints = load(APT_KEY, []);
-const saveApt = () => store(APT_KEY, complaints);
-
-function renderApartment() {
-  const now = today();
-  const resolved = complaints.filter((c) => c.status === "Resolved" && c.resolvedOn);
-  const avg = resolved.length
-    ? resolved.reduce((s, c) => s + daysBetween(c.reported, c.resolvedOn), 0) / resolved.length
-    : null;
-  const open = complaints.filter((c) => c.status !== "Resolved");
-  const escalate = open.filter((c) => daysBetween(c.reported, now) > 7);
-
-  document.getElementById("complaintSummary").innerHTML = `
-    <p><b>Open:</b> ${open.length} &nbsp; <b>Needs escalation:</b> <span class="${escalate.length ? "warn" : "ok"}">${escalate.length}</span>
-    &nbsp; <b>Average days to resolve:</b> ${avg === null ? "none resolved yet" : avg.toFixed(1)}</p>`;
-
-  const sorted = [...complaints].sort((a, b) =>
-    (a.status === "Resolved") - (b.status === "Resolved") || a.reported.localeCompare(b.reported));
-  document.getElementById("complaintList").innerHTML = sorted.length
-    ? sorted.map((c) => {
-        const age = daysBetween(c.reported, c.resolvedOn || now);
-        const late = c.status !== "Resolved" && age > 7;
-        return `
-        <div class="row complaint">
-          <span>${esc(c.text)}<br><small>${esc(c.category)} · reported ${c.reported} · ${age} days ${c.status === "Resolved" ? "to resolve" : "open"}</small>
-            ${late ? ` <span class="tag red">Escalate</span>` : ""}</span>
-          <select data-id="${c.id}" class="status">
-            ${["Reported", "In progress", "Resolved"].map((s) => `<option ${s === c.status ? "selected" : ""}>${s}</option>`).join("")}
-          </select>
-          <span></span>
-          <button class="small danger" data-del="${c.id}">✕</button>
-        </div>`;
-      }).join("")
-    : `<p class="hint">No complaints logged yet.</p>`;
-
-  document.querySelectorAll("select.status").forEach((s) => (s.onchange = () => {
-    const c = complaints.find((x) => x.id === s.dataset.id);
-    c.status = s.value;
-    c.resolvedOn = s.value === "Resolved" ? today() : null;
-    saveApt(); renderApartment();
-    addHistory("Apartment", "Complaint status changed", `${c.text}: ${c.status}`);
-  }));
-  document.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => {
-    complaints = complaints.filter((c) => c.id !== b.dataset.del);
-    saveApt(); renderApartment();
-  }));
-}
-
-document.getElementById("addComplaint").onclick = () => {
-  const text = document.getElementById("complaintText").value.trim();
-  if (!text) return;
-  const category = document.getElementById("complaintCat").value;
-  complaints.push({
-    id: "c_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    text, category, reported: today(), status: "Reported", resolvedOn: null,
-  });
-  document.getElementById("complaintText").value = "";
-  saveApt(); renderApartment();
-  addHistory("Apartment", "Complaint logged", `${category}: ${text}`);
-};
+$("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
+$("lang").onchange = (e) => { S.lang = e.target.value; save(); };
 
 // ---------- Start ----------
-addDebtRow({ name: "Credit card", balance: 60000, rate: 36, minPay: 3000 });
-addDebtRow({ name: "Car loan", balance: 250000, rate: 9.5, minPay: 6000 });
-renderFamily();
-renderRoutine();
-renderApartment();
-renderHistory();
-
-// ---------- Offline support ----------
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));
-}
- setTimeout(() => document.getElementById("splash").classList.add("hide"), 2200);
+$("lang").value = S.lang;
+renderAll();
+setTimeout(() => $("splash").classList.add("hide"), 2200);
 </script>
 </body>
 </html>
