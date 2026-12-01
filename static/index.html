@@ -15,7 +15,7 @@
   :root {
     --void: #05060f;
     --glass: rgba(18, 24, 48, 0.58);
-    --glass-strong: rgba(14, 19, 40, 0.86);
+    --glass-strong: rgba(14, 19, 40, 0.88);
     --line: rgba(120, 200, 255, 0.18);
     --cyan: #3de0ff;
     --violet: #8b5cf6;
@@ -89,6 +89,22 @@
     0% { transform: scale(.9); opacity: .8; }
     100% { transform: scale(1.35); opacity: 0; }
   }
+
+  /* ---------- First-time setup modal ---------- */
+  .onboard-backdrop {
+    position: fixed; inset: 0; z-index: 90;
+    background: rgba(3, 4, 12, 0.78);
+    backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px;
+  }
+  .onboard-card {
+    width: 100%; max-width: 660px; max-height: 90vh; overflow-y: auto;
+    background: var(--glass-strong); border: 1px solid rgba(61,224,255,.32);
+    border-radius: 20px; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  }
+  .onboard-card h2 { margin: 0 0 6px; font-size: 1.3rem; }
+  .onboard-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
 
   /* ---------- App shell ---------- */
   .app {
@@ -228,8 +244,8 @@
   .hitem:hover { background: rgba(255,255,255,.05); }
   .hitem.on { background: rgba(139,92,246,.2); }
   .hsel { flex: 1; min-width: 0; text-align: left; background: transparent; border: none; color: inherit; padding: 6px 8px; cursor: pointer; }
+  .hsel small { display: block; color: var(--cyan); font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 1px; }
   .hsel span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .85rem; }
-  .hsel small { color: var(--muted); font-size: .68rem; }
   .hdel { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 5px 7px; }
   .hdel:hover { color: var(--red); }
   .side-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -338,8 +354,24 @@
   }
   .card:hover { border-color: rgba(61,224,255,.32); }
   .card h2 { margin: 0 0 6px; font-size: 1.15rem; }
+  .prof-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .prof-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .prof-item {
+    background: rgba(255,255,255,.03); border: 1px solid var(--line);
+    border-radius: 12px; padding: 11px 13px;
+  }
+  .prof-item small { display: block; color: var(--muted); font-size: .75rem; margin-bottom: 3px; }
+  .prof-item strong { font-size: .95rem; word-break: break-word; }
+  .prof-item.full { grid-column: 1 / -1; }
+
+  .mitra-box {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .mitra-row { display: flex; gap: 8px; align-items: center; }
   button { font: inherit; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--text); padding: 9px 13px; cursor: pointer; }
-  button.primary { background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #04101a; border: none; font-weight: 800; margin-top: 12px; }
+  button.primary { background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #04101a; border: none; font-weight: 800; }
   button.small { padding: 6px 10px; font-size: .85rem; }
   button.danger { color: var(--red); }
   button:disabled { opacity: .55; cursor: wait; }
@@ -358,11 +390,6 @@
   .tag.red { background: rgba(255,107,138,.15); color: var(--red); }
   .tag.amber { background: rgba(255,200,87,.15); color: var(--gold); }
   .tag.green { background: rgba(62,240,176,.15); color: var(--green); }
-  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
-  th, td { border: 1px solid var(--line); padding: 7px; text-align: center; }
-  th { background: rgba(61,224,255,.1); }
-  td.gap { background: rgba(255,107,138,.14); color: var(--red); font-weight: 700; }
-  td.cover { background: rgba(62,240,176,.1); }
 
   @media (max-width: 860px) {
     .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; transform: translateX(-100%); transition: transform .25s; }
@@ -372,7 +399,8 @@
     .hdr-badge { display: none; }
   }
   @media (max-width: 600px) {
-    .row4, .grid2 { grid-template-columns: 1fr; }
+    .row4, .grid2, .prof-list { grid-template-columns: 1fr; }
+    .mitra-row { flex-direction: column; align-items: stretch; }
   }
 </style>
 </head>
@@ -381,6 +409,46 @@
 <div class="aurora"></div>
 
 <div id="splash"><div class="logoWrap"><div class="ring"></div><img src="/logo.svg" alt="GharKendra"></div></div>
+
+<!-- First-time My Info setup prompt -->
+<div class="onboard-backdrop" id="onboardModal" hidden>
+  <div class="onboard-card">
+    <h2 id="obTitle">Welcome to GharKendra · My Info</h2>
+    <p class="hint" id="obHint">Enter your household details once when starting. They stay saved on this device and can be viewed or edited anytime under Profile.</p>
+    <div class="grid2">
+      <div>
+        <label id="obLblHome">Family / Household Name</label>
+        <input id="obHomeName" placeholder="e.g. Sharma Family">
+      </div>
+      <div>
+        <label id="obLblCity">City & State</label>
+        <input id="obCity" placeholder="e.g. Rajkot, Gujarat">
+      </div>
+      <div>
+        <label id="obLblIncome">Monthly Household Income (₹)</label>
+        <input id="obIncome" type="number" placeholder="e.g. 85000">
+      </div>
+      <div>
+        <label id="obLblFamily">Number of Family Members</label>
+        <input id="obFamilySize" type="number" placeholder="e.g. 4">
+      </div>
+      <div>
+        <label id="obLblSociety">Apartment / Society Name</label>
+        <input id="obSociety" placeholder="e.g. Shanti Niketan Residency">
+      </div>
+      <div>
+        <label id="obLblEmerg">Emergency Contact (Name & Phone)</label>
+        <input id="obEmergency" placeholder="e.g. Dr. Mehta · 9876543210">
+      </div>
+    </div>
+    <label id="obLblNotes">Important Home Notes (Allergies, Insurance, Tank size, etc.)</label>
+    <textarea id="obNotes" rows="2" placeholder="e.g. Health policy #4412, 1000L overhead tank"></textarea>
+    <div class="onboard-actions">
+      <button type="button" id="obSkip">Skip for now</button>
+      <button type="button" class="primary" id="obSave">Save & Start</button>
+    </div>
+  </div>
+</div>
 
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar">
@@ -421,12 +489,14 @@
     <div class="notif-status" id="notifStatus"></div>
 
     <div class="label" id="toolsLabel">Tools</div>
-    <button class="tool-btn" data-tool="info"><span id="tInfo">My Info</span><small id="tInfoSub">Household profile & saved details</small></button>
     <button class="tool-btn" data-tool="debt"><span id="tDebt">Finance</span><small id="tDebtSub">Debt & EMI planner</small></button>
     <button class="tool-btn" data-tool="bill"><span id="tBill">Healthcare</span><small id="tBillSub">Hospital bill check (AI)</small></button>
-    <button class="tool-btn" data-tool="family"><span id="tFamily">Family</span><small id="tFamilySub">Care rota</small></button>
+    <button class="tool-btn" data-tool="scam"><span id="tScam">Scam Shield</span><small id="tScamSub">SMS, UPI & link scam check</small></button>
     <button class="tool-btn" data-tool="routine"><span id="tRoutine">Routine</span><small id="tRoutineSub">Home safety checklist</small></button>
     <button class="tool-btn" data-tool="apartment"><span id="tApt">Apartment</span><small id="tAptSub">Complaints tracker</small></button>
+
+    <div class="label" id="acctLabel">Account</div>
+    <button class="tool-btn" data-tool="profile"><span id="tProfile">Profile</span><small id="tProfileSub">View & edit saved info</small></button>
   </aside>
 
   <main>
@@ -450,7 +520,7 @@
       <div id="messages"></div>
       <div class="composer">
         <div class="composer-inner">
-          <textarea id="input" rows="1" placeholder="Ask anything…"></textarea>
+          <textarea id="input" rows="1" placeholder="Ask Mitra anything…"></textarea>
           <button class="mic-btn" id="micBtn" type="button" title="Voice input">🎤</button>
           <button id="send">Send</button>
         </div>
@@ -506,7 +576,6 @@ const fmt = (s) => esc(s).replace(/\n/g, "<br>").replace(/\*\*(.+?)\*\*/g, "<b>$
 const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
 const today = () => new Date().toISOString().slice(0, 10);
 const dBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const on = (sel, fn) => document.querySelectorAll(sel).forEach((el) => (el.onclick = () => fn(el)));
 
 const BENCH = [
@@ -519,24 +588,24 @@ const BENCH = [
   { keys: ["x-ray", "xray"], typical: 500, label: "X-ray" },
 ];
 
+const SCAM_RULES = [
+  { re: /\b(otp|one time password|upi pin|cvv|pin)\b/i, reason: "Asks for OTP, UPI PIN, or card secret codes" },
+  { re: /\b(electricity|power|bill).*(disconnect|cut|off|tonight|9\s*pm|9:30)\b/i, reason: "Fake power-cut threat to create panic" },
+  { re: /\b(parcel|courier|customs|fedex|dhl|undelivered|kyc)\b/i, reason: "Fake parcel, customs, or KYC urgency hook" },
+  { re: /\b(lottery|prize|won|cashback|reward|refund)\b/i, reason: "Unverified reward or refund bait" },
+  { re: /(bit\.ly|tinyurl|t\.me|wa\.me|http:\/\/|apk)/i, reason: "Suspicious short link, messaging handle, or APK file" },
+];
+
 // ---------- Saved data ----------
 let S = Object.assign({
-  sessions: [], cur: null, lang: "en", extra: 0,
+  sessions: [], cur: null, lang: "en", extra: 0, onboardSeen: false,
   profile: {
-    homeName: "",
-    city: "",
-    income: "",
-    familySize: "",
-    society: "",
-    emergencyContact: "",
-    notes: "",
+    homeName: "", city: "", income: "", familySize: "", society: "", emergencyContact: "", notes: "",
   },
   debts: [
     { name: "Credit card", balance: 60000, rate: 36, minPay: 3000 },
     { name: "Car loan", balance: 250000, rate: 9.5, minPay: 6000 },
   ],
-  members: ["Parent A", "Parent B", "Grandparent"],
-  duties: [{ name: "School pickup", day: "Mon", who: "Parent A" }],
   tasks: [
     { name: "Water tank cleaning", every: 180, last: null },
     { name: "Fire extinguisher check", every: 365, last: null },
@@ -548,6 +617,7 @@ let S = Object.assign({
 const save = () => { localStorage.setItem("gharkendra", JSON.stringify(S)); updateReadiness(); };
 let tool = null;
 let busy = false;
+let editingProfile = false;
 
 // ---------- Translations (en, hi, gu, ta, ml, te, kn) ----------
 const I18N = {
@@ -561,40 +631,48 @@ const I18N = {
     notifGranted: "Notifications enabled",
     notifDenied: "Notifications blocked in browser",
     notifUnsupported: "Notifications not supported here",
-    tools: "Tools",
-    info: "My Info", infoSub: "Household profile & saved details", infoHeader: "My Info · Household Profile",
-    infoTitle: "My Household Details",
-    infoHint: "Fill in your home details once. Everything is saved automatically on this device and personalizes your reports and AI tips.",
+    tools: "Tools", acct: "Account",
+    profile: "Profile", profileSub: "View & edit saved info", profileHeader: "Profile · Saved Household Details",
+    profileTitle: "Saved Household Profile",
+    profileHint: "Here is your saved information. Click Edit Profile to change any detail anytime.",
+    editBtn: "Edit Profile", saveInfoBtn: "Save Changes", cancelEditBtn: "Cancel",
+    notSet: "Not set yet",
+    infoSavedMsg: "Profile updated and saved on this device!",
+    obTitle: "Welcome to GharKendra · My Info",
+    obHint: "Enter your household details once when starting. They stay saved on this device and can be viewed or edited anytime under Profile.",
+    obSkip: "Skip for now", obSave: "Save & Start",
     lblHomeName: "Family / Household Name", phHomeName: "e.g. Sharma Family",
     lblCity: "City & State", phCity: "e.g. Rajkot, Gujarat",
     lblIncome: "Monthly Household Income (₹)", phIncome: "e.g. 85000",
     lblFamilySize: "Number of Family Members", phFamilySize: "e.g. 4",
     lblSociety: "Apartment / Society Name", phSociety: "e.g. Shanti Niketan Residency",
     lblEmergency: "Emergency Contact (Name & Phone)", phEmergency: "e.g. Dr. Mehta · 9876543210",
-    lblNotes: "Important Home Notes (Allergies, Insurance, Tank size, etc.)", phNotes: "e.g. Star Health policy #4412, 1000L overhead tank",
-    saveInfoBtn: "Save Details",
-    infoSavedMsg: "All household details saved permanently on this device!",
+    lblNotes: "Important Home Notes (Allergies, Insurance, Tank size, etc.)", phNotes: "e.g. Health policy #4412, 1000L overhead tank",
     debt: "Finance", debtSub: "Debt & EMI planner", debtHeader: "Finance · Debt & EMI planner",
     bill: "Healthcare", billSub: "Hospital bill check (AI)", billHeader: "Healthcare · Hospital bill check",
-    family: "Family", familySub: "Care rota", familyHeader: "Family · Care rota",
+    scam: "Scam Shield", scamSub: "SMS, UPI & link scam check", scamHeader: "Scam Shield · Message & Link Check",
     routine: "Routine", routineSub: "Home safety checklist", routineHeader: "Routine · Home checklist",
     apt: "Apartment", aptSub: "Complaints tracker", aptHeader: "Apartment · Complaints",
     history: "History", search: "Search history", clearHist: "Clear history", noHist: "No history yet.",
-    placeholder: "Ask anything…", send: "Send", backChat: "← Back to chat",
+    placeholder: "Ask Mitra anything…", send: "Send", backChat: "← Back to chat",
     welcomeTitle: "Namaste 🙏",
-    welcomeBody: "Ask me anything: studies, money, health, home or a quick question. I reply in the language you choose above.",
+    welcomeBody: "I am Mitra, your home AI helper. Ask about studies, money, health, scams, or home care in your chosen language.",
     chip1: "Explain photosynthesis", chip1Q: "Explain photosynthesis simply",
     chip2: "Plan a household budget", chip2Q: "How should I plan a monthly household budget?",
     chip3: "Draft a landlord message", chip3Q: "Write a short polite message to my landlord about a repair",
-    thinking: "GharKendra is thinking",
-    aiErr: "The AI could not answer. Please try again.",
+    thinking: "Mitra is thinking",
+    aiErr: "Mitra could not answer. Please try again.",
     netErr: "No internet connection. Check your network and try again.",
+    mitraTitle: "Ask Mitra",
+    mitraHint: "Have a doubt about this feature? Ask Mitra directly—every question is saved in History under this feature's name.",
+    mitraPh: "Ask Mitra a doubt about this feature…",
+    mitraBtn: "Ask Mitra",
+    mitraEmptyWarn: "Type a question for Mitra first.",
     debtTitle: "Debt & EMI planner",
     debtHint: "Edit any value. Minimums are paid on everything; extra money goes to the highest rate first.",
     phBalance: "Balance ₹", phRate: "Rate % a year", phMin: "Min ₹/month",
     debtCols: "Columns: name · balance ₹ · rate % a year · minimum ₹ a month",
-    extraLabel: "Extra money you can pay each month (₹)",
-    makePlan: "Make my plan",
+    extraLabel: "Extra money you can pay each month (₹)", makePlan: "Make my plan",
     addDebtWarn: "Add at least one debt.",
     stuckWarn: (name) => `${name}: the minimum does not cover monthly interest. Raise it.`,
     payOrder: "Pay in this order (highest rate first):",
@@ -606,19 +684,20 @@ const I18N = {
     checkBillBtn: "Check my bill", pasteChargeWarn: "Paste at least one charge.",
     totalParsed: "Total parsed:", highChargeNotes: "High-charge notes:",
     highChargeLine: (item, amt, label, typ) => `${item} (${amt}) is higher than typical ${label} (~${typ}).`,
-    noSpikes: "No obvious benchmark spikes found.", checkingAi: "Checking with AI",
-    familyTitle: "Family care rota", peopleLabel: "People:",
-    addPersonPh: "Add a person (e.g. Dadi)", addBtn: "Add",
-    dutyPh: "Duty (e.g. Tuition pickup)", addDutyBtn: "Add duty", removeBtn: "Remove",
-    dutyCol: "Duty", addDutiesHint: "Add duties to see the rota.",
-    emptySlots: (n, list) => `Empty slots (${n}): ${list}`,
-    allCovered: "Every duty is covered every day.", dutyAddedTitle: "Duty added",
+    noSpikes: "No obvious benchmark spikes found.", checkingAi: "Checking with Mitra",
+    scamTitle: "Scam Shield (SMS, WhatsApp & UPI Check)",
+    scamHint: "Paste any suspicious text, payment request, electricity threat, or link. Mitra checks red flags and explains safely.",
+    scamPh: "Example: Dear customer, your electricity power will be disconnected tonight at 9:30 PM. Click bit.ly/pay-now or call...",
+    scamBtn: "Scan message", scamEmptyWarn: "Paste a suspicious message or link first.",
+    scamHighTag: "High Scam Risk", scamMedTag: "Check Carefully", scamLowTag: "Low Red Flags",
+    redFlagsLbl: "Red flags detected:", noRedFlags: "No obvious text red flags detected—still verify official sources.",
+    scamLoggedTitle: "Scam check",
     routineTitle: "Home service & safety checklist",
     routineHint: 'Press "Done today" after each job. Overdue tasks come first.',
     everyDays: (d) => `Every ${d} days`, neverDone: "Never done",
-    overdueBy: (d) => `Overdue by ${d} days`, dueIn: (d) => `Due in ${d} days`,
+    overdueBy: (d) => `${d} days overdue`, dueIn: (d) => `Due in ${d} days`,
     dueOn: (date) => `Due ${date}`, doneToday: "Done today",
-    newTaskPh: "New task (e.g. Pest control)", everyDaysPh: "Every … days",
+    newTaskPh: "New task (e.g. Pest control)", everyDaysPh: "Every … days", addBtn: "Add",
     taskDoneTitle: "Task done", taskDoneBody: (name, d) => `${name}. Next due in ${d} days.`,
     notifRoutineTitle: "GharKendra Routine", notifRoutineBody: (name, d) => `${name} — next due in ${d} days.`,
     aptTitle: "Apartment complaints",
@@ -627,7 +706,6 @@ const I18N = {
     issuePh: "Issue (e.g. Lift stuck on 3rd floor)", logBtn: "Log",
     reportedOn: (date) => `reported ${date}`, noComplaints: "No complaints logged yet.",
     complaintLoggedTitle: "Complaint logged", notifAptTitle: "GharKendra Apartment",
-    days: { Mon: "Mon", Tue: "Tue", Wed: "Wed", Thu: "Thu", Fri: "Fri", Sat: "Sat", Sun: "Sun" },
     cats: { Lift: "Lift", Water: "Water", Electricity: "Electricity", Parking: "Parking", Cleaning: "Cleaning", Security: "Security", Other: "Other" },
     statuses: { Reported: "Reported", "In progress": "In progress", Resolved: "Resolved" },
     speechLang: "en-IN",
@@ -642,34 +720,43 @@ const I18N = {
     notifGranted: "सूचनाएं चालू हैं",
     notifDenied: "ब्राउज़र में सूचनाएं बंद हैं",
     notifUnsupported: "यहां सूचनाएं समर्थित नहीं हैं",
-    tools: "टूल",
-    info: "मेरी जानकारी", infoSub: "घर की प्रोफ़ाइल और सहेजे गए विवरण", infoHeader: "मेरी जानकारी · घरेलू प्रोफ़ाइल",
-    infoTitle: "मेरे घर का विवरण",
-    infoHint: "अपने घर की जानकारी एक बार भरें। सब कुछ इस डिवाइस पर अपने आप सहेजा जाता है और आपकी रिपोर्ट व AI सुझावों को बेहतर बनाता है।",
+    tools: "टूल", acct: "खाता",
+    profile: "प्रोफ़ाइल", profileSub: "सहेजी जानकारी देखें व बदलें", profileHeader: "प्रोफ़ाइल · सहेजे गए घरेलू विवरण",
+    profileTitle: "सहेजी गई घर की प्रोफ़ाइल",
+    profileHint: "यहाँ आपके सहेजे गए विवरण हैं। बदलने के लिए प्रोफ़ाइल बदलें दबाएं।",
+    editBtn: "प्रोफ़ाइल बदलें", saveInfoBtn: "बदलाव सहेजें", cancelEditBtn: "रद्द करें",
+    notSet: "अभी दर्ज नहीं",
+    infoSavedMsg: "प्रोफ़ाइल अपडेट होकर इस डिवाइस पर सहेजी गई!",
+    obTitle: "घरकेंद्र में स्वागत है · मेरी जानकारी",
+    obHint: "शुरू करते समय अपने घर की जानकारी भरें। आप इसे कभी भी प्रोफ़ाइल में देख या बदल सकते हैं।",
+    obSkip: "अभी छोड़ें", obSave: "सहेजें और शुरू करें",
     lblHomeName: "परिवार / घर का नाम", phHomeName: "जैसे शर्मा परिवार",
     lblCity: "शहर और राज्य", phCity: "जैसे राजकोट, गुजरात",
     lblIncome: "मासिक घरेलू आय (₹)", phIncome: "जैसे 85000",
     lblFamilySize: "परिवार के सदस्यों की संख्या", phFamilySize: "जैसे 4",
     lblSociety: "अपार्टमेंट / सोसाइटी का नाम", phSociety: "जैसे शांति निकेतन रेजीडेंसी",
     lblEmergency: "आपातकालीन संपर्क (नाम और फ़ोन)", phEmergency: "जैसे डॉ. मेहता · 9876543210",
-    lblNotes: "महत्वपूर्ण घरेलू नोट्स (बीमा, एलर्जी, टंकी क्षमता आदि)", phNotes: "जैसे हेल्थ पॉलिसी #4412, 1000L पानी की टंकी",
-    saveInfoBtn: "जानकारी सहेजें",
-    infoSavedMsg: "घर की सभी जानकारी इस डिवाइस पर सहेज ली गई है!",
+    lblNotes: "महत्वपूर्ण घरेलू नोट्स", phNotes: "जैसे हेल्थ पॉलिसी #4412, 1000L टंकी",
     debt: "वित्त", debtSub: "कर्ज और EMI योजना", debtHeader: "वित्त · कर्ज और EMI योजना",
     bill: "स्वास्थ्य", billSub: "अस्पताल बिल जांच (AI)", billHeader: "स्वास्थ्य · अस्पताल बिल जांच",
-    family: "परिवार", familySub: "देखभाल सूची", familyHeader: "परिवार · देखभाल सूची",
+    scam: "स्कैम शील्ड", scamSub: "SMS, UPI और लिंक जांच", scamHeader: "स्कैम शील्ड · संदेश व लिंक जांच",
     routine: "दिनचर्या", routineSub: "घर सुरक्षा सूची", routineHeader: "दिनचर्या · घर सुरक्षा सूची",
     apt: "अपार्टमेंट", aptSub: "शिकायत ट्रैकर", aptHeader: "अपार्टमेंट · शिकायत ट्रैकर",
     history: "इतिहास", search: "इतिहास खोजें", clearHist: "इतिहास मिटाएं", noHist: "अभी कोई इतिहास नहीं है।",
-    placeholder: "कुछ भी पूछें…", send: "भेजें", backChat: "← चैट पर वापस जाएं",
+    placeholder: "मित्र से कुछ भी पूछें…", send: "भेजें", backChat: "← चैट पर वापस जाएं",
     welcomeTitle: "नमस्ते 🙏",
-    welcomeBody: "पढ़ाई, पैसे, स्वास्थ्य, घर या किसी भी सवाल के बारे में पूछें। मैं आपकी चुनी हुई भाषा में जवाब दूंगा।",
+    welcomeBody: "मैं मित्र हूं, आपका घरेलू AI सहायक। पढ़ाई, पैसे, स्वास्थ्य, स्कैम या घर के बारे में अपनी भाषा में पूछें।",
     chip1: "प्रकाश संश्लेषण समझाएं", chip1Q: "प्रकाश संश्लेषण को सरल शब्दों में समझाएं",
     chip2: "घरेलू बजट बनाएं", chip2Q: "मासिक घरेलू बजट कैसे बनाना चाहिए?",
     chip3: "मकान मालिक को संदेश लिखें", chip3Q: "मरम्मत के लिए मकान मालिक को छोटा विनम्र संदेश लिखें",
-    thinking: "घरकेंद्र सोच रहा है",
-    aiErr: "AI उत्तर नहीं दे सका। कृपया फिर प्रयास करें।",
+    thinking: "मित्र सोच रहा है",
+    aiErr: "मित्र उत्तर नहीं दे सका। कृपया फिर प्रयास करें।",
     netErr: "इंटरनेट कनेक्शन नहीं है। कृपया अपना नेटवर्क जांचें।",
+    mitraTitle: "मित्र से पूछें",
+    mitraHint: "इस फीचर को लेकर कोई शंका है? सीधे मित्र से पूछें—हर सवाल इस फीचर के नाम के साथ इतिहास में सहेजा जाएगा।",
+    mitraPh: "इस फीचर के बारे में मित्र से सवाल पूछें…",
+    mitraBtn: "मित्र से पूछें",
+    mitraEmptyWarn: "पहले मित्र के लिए कोई प्रश्न लिखें।",
     debtTitle: "कर्ज और EMI योजना",
     debtHint: "कोई भी मान बदलें। सभी पर न्यूनतम भुगतान होता है; अतिरिक्त राशि सबसे अधिक ब्याज दर वाले कर्ज में जाती है।",
     phBalance: "बकाया ₹", phRate: "वार्षिक दर %", phMin: "न्यूनतम ₹/माह",
@@ -686,19 +773,20 @@ const I18N = {
     checkBillBtn: "मेरा बिल जांचें", pasteChargeWarn: "कम से कम एक शुल्क दर्ज करें।",
     totalParsed: "कुल राशि:", highChargeNotes: "अधिक शुल्क नोट्स:",
     highChargeLine: (item, amt, label, typ) => `${item} (${amt}) सामान्य ${label} (~${typ}) से अधिक है।`,
-    noSpikes: "कोई स्पष्ट अधिक शुल्क नहीं मिला।", checkingAi: "AI से जांच हो रही है",
-    familyTitle: "पारिवारिक देखभाल सूची", peopleLabel: "लोग:",
-    addPersonPh: "व्यक्ति जोड़ें (जैसे दादी)", addBtn: "जोड़ें",
-    dutyPh: "काम (जैसे ट्यूशन से लाना)", addDutyBtn: "काम जोड़ें", removeBtn: "हटाएं",
-    dutyCol: "काम", addDutiesHint: "सूची देखने के लिए काम जोड़ें।",
-    emptySlots: (n, list) => `खाली स्लॉट (${n}): ${list}`,
-    allCovered: "हर दिन सभी काम तय हैं।", dutyAddedTitle: "काम जोड़ा गया",
+    noSpikes: "कोई स्पष्ट अधिक शुल्क नहीं मिला।", checkingAi: "मित्र से जांच हो रही है",
+    scamTitle: "स्कैम शील्ड (SMS, WhatsApp व UPI जांच)",
+    scamHint: "कोई भी संदिग्ध संदेश, बिजली कटौती धमकी या लिंक पेस्ट करें। मित्र खतरे और बचाव बताएगा।",
+    scamPh: "उदाहरण: आज रात 9:30 बजे आपकी बिजली कट जाएगी। लिंक bit.ly/pay पर क्लिक करें...",
+    scamBtn: "संदेश जांचें", scamEmptyWarn: "पहले कोई संदेश या लिंक पेस्ट करें।",
+    scamHighTag: "उच्च स्कैम खतरा", scamMedTag: "सावधानी से जांचें", scamLowTag: "कम खतरे के संकेत",
+    redFlagsLbl: "खतरे के संकेत:", noRedFlags: "कोई स्पष्ट खतरे का शब्द नहीं मिला—फिर भी आधिकारिक स्रोत जांचें।",
+    scamLoggedTitle: "स्कैम जांच",
     routineTitle: "घर सेवा और सुरक्षा सूची",
     routineHint: 'काम पूरा होने पर "आज पूरा किया" दबाएं। पुराने बकाया काम पहले दिखेंगे।',
     everyDays: (d) => `हर ${d} दिन में`, neverDone: "कभी नहीं किया",
     overdueBy: (d) => `${d} दिन से बकाया`, dueIn: (d) => `${d} दिन में बाकी`,
     dueOn: (date) => `देय तिथि ${date}`, doneToday: "आज पूरा किया",
-    newTaskPh: "नया काम (जैसे कीट नियंत्रण)", everyDaysPh: "हर … दिन में",
+    newTaskPh: "नया काम (जैसे कीट नियंत्रण)", everyDaysPh: "हर … दिन में", addBtn: "जोड़ें",
     taskDoneTitle: "काम पूरा हुआ", taskDoneBody: (name, d) => `${name}। अगला समय ${d} दिन बाद।`,
     notifRoutineTitle: "घरकेंद्र दिनचर्या", notifRoutineBody: (name, d) => `${name} — अगला समय ${d} दिन बाद।`,
     aptTitle: "अपार्टमेंट शिकायतें",
@@ -707,7 +795,6 @@ const I18N = {
     issuePh: "समस्या (जैसे तीसरी मंजिल पर लिफ्ट अटकी)", logBtn: "दर्ज करें",
     reportedOn: (date) => `दर्ज ${date}`, noComplaints: "अभी कोई शिकायत दर्ज नहीं है।",
     complaintLoggedTitle: "शिकायत दर्ज हुई", notifAptTitle: "घरकेंद्र अपार्टमेंट",
-    days: { Mon: "सोम", Tue: "मंगल", Wed: "बुध", Thu: "गुरु", Fri: "शुक्र", Sat: "शनि", Sun: "रवि" },
     cats: { Lift: "लिफ्ट", Water: "पानी", Electricity: "बिजली", Parking: "पार्किंग", Cleaning: "सफाई", Security: "सुरक्षा", Other: "अन्य" },
     statuses: { Reported: "दर्ज", "In progress": "प्रगति पर", Resolved: "हल हो गया" },
     speechLang: "hi-IN",
@@ -722,34 +809,43 @@ const I18N = {
     notifGranted: "સૂચનાઓ ચાલુ છે",
     notifDenied: "બ્રાઉઝરમાં સૂચનાઓ બંધ છે",
     notifUnsupported: "અહીં સૂચનાઓ ઉપલબ્ધ નથી",
-    tools: "સાધનો",
-    info: "મારી માહિતી", infoSub: "ઘરની પ્રોફાઇલ અને સાચવેલી વિગતો", infoHeader: "મારી માહિતી · ઘરેલુ પ્રોફાઇલ",
-    infoTitle: "મારા ઘરની વિગતો",
-    infoHint: "તમારા ઘરની વિગતો એકવાર ભરો. બધું આ ડિવાઇસ પર આપમેળે સાચવવામાં આવે છે અને તમારા રિપોર્ટ તથા AI સલાહને વધુ સચોટ બનાવે છે.",
+    tools: "સાધનો", acct: "ખાતું",
+    profile: "પ્રોફાઇલ", profileSub: "સાચવેલી વિગતો જુઓ અને બદલો", profileHeader: "પ્રોફાઇલ · સાચવેલી ઘરેલુ વિગતો",
+    profileTitle: "સાચવેલી ઘરની પ્રોફાઇલ",
+    profileHint: "અહીં તમારી સાચવેલી માહિતી છે. બદલવા માટે પ્રોફાઇલ બદલો દબાવો.",
+    editBtn: "પ્રોફાઇલ બદલો", saveInfoBtn: "ફેરફાર સાચવો", cancelEditBtn: "રદ કરો",
+    notSet: "હજી ભરેલ નથી",
+    infoSavedMsg: "પ્રોફાઇલ અપડેટ થઈને આ ડિવાઇસ પર સચવાઈ ગઈ છે!",
+    obTitle: "ઘરકેન્દ્રમાં સ્વાગત છે · મારી માહિતી",
+    obHint: "શરૂ કરતી વખતે તમારા ઘરની વિગતો ભરો. તમે પ્રોફાઇલમાં ગમે ત્યારે જોઈ અથવા બદલી શકો છો.",
+    obSkip: "હમણાં છોડો", obSave: "સાચવો અને શરૂ કરો",
     lblHomeName: "પરિવાર / ઘરનું નામ", phHomeName: "જેમ કે પટેલ પરિવાર",
     lblCity: "શહેર અને રાજ્ય", phCity: "જેમ કે રાજકોટ, ગુજરાત",
     lblIncome: "માસિક ઘરેલુ આવક (₹)", phIncome: "જેમ કે 85000",
     lblFamilySize: "પરિવારના સભ્યોની સંખ્યા", phFamilySize: "જેમ કે 4",
     lblSociety: "એપાર્ટમેન્ટ / સોસાયટીનું નામ", phSociety: "જેમ કે શાંતિ નિકેતન રેસિડેન્સી",
     lblEmergency: "ઇમરજન્સી સંપર્ક (નામ અને ફોન)", phEmergency: "જેમ કે ડૉ. મહેતા · 9876543210",
-    lblNotes: "મહત્વની ઘરેલુ નોંધ (વીમો, એલર્જી, ટાંકી ક્ષમતા વગેરે)", phNotes: "જેમ કે હેલ્થ પોલિસી #4412, 1000L ટાંકી",
-    saveInfoBtn: "વિગતો સાચવો",
-    infoSavedMsg: "ઘરની બધી વિગતો આ ડિવાઇસ પર સુરક્ષિત રીતે સાચવવામાં આવી છે!",
+    lblNotes: "મહત્વની ઘરેલુ નોંધ", phNotes: "જેમ કે હેલ્થ પોલિસી #4412, 1000L ટાંકી",
     debt: "નાણાં", debtSub: "કરજ અને EMI આયોજન", debtHeader: "નાણાં · કરજ અને EMI આયોજન",
     bill: "આરોગ્ય", billSub: "હોસ્પિટલ બિલ તપાસ (AI)", billHeader: "આરોગ્ય · હોસ્પિટલ બિલ તપાસ",
-    family: "કુટુંબ", familySub: "સંભાળ સમયપત્રક", familyHeader: "કુટુંબ · સંભાળ સમયપત્રક",
+    scam: "સ્કેમ શીલ્ડ", scamSub: "SMS, UPI અને લિંક તપાસ", scamHeader: "સ્કેમ શીલ્ડ · સંદેશ અને લિંક તપાસ",
     routine: "નિત્યક્રમ", routineSub: "ઘર સલામતી યાદી", routineHeader: "નિત્યક્રમ · ઘર સલામતી યાદી",
     apt: "એપાર્ટમેન્ટ", aptSub: "ફરિયાદ ટ્રેકર", aptHeader: "એપાર્ટમેન્ટ · ફરિયાદ ટ્રેકર",
     history: "ઇતિહાસ", search: "ઇતિહાસ શોધો", clearHist: "ઇતિહાસ સાફ કરો", noHist: "હજી સુધી કોઈ ઇતિહાસ નથી.",
-    placeholder: "કંઈ પણ પૂછો…", send: "મોકલો", backChat: "← ચેટ પર પાછા જાઓ",
+    placeholder: "મિત્રને કંઈ પણ પૂછો…", send: "મોકલો", backChat: "← ચેટ પર પાછા જાઓ",
     welcomeTitle: "નમસ્તે 🙏",
-    welcomeBody: "અભ્યાસ, નાણાં, આરોગ્ય, ઘર અથવા કોઈ પણ પ્રશ્ન પૂછો. હું તમે પસંદ કરેલી ભાષામાં જવાબ આપીશ.",
+    welcomeBody: "હું મિત્ર છું, તમારો ઘરેલુ AI મદદનીશ. અભ્યાસ, નાણાં, આરોગ્ય, સ્કેમ અથવા ઘર વિશે તમારી ભાષામાં પૂછો.",
     chip1: "પ્રકાશસંશ્લેષણ સમજાવો", chip1Q: "પ્રકાશસંશ્લેષણ સરળ રીતે સમજાવો",
     chip2: "ઘરનું બજેટ બનાવો", chip2Q: "માસિક ઘરેલુ બજેટ કેવી રીતે બનાવવું જોઈએ?",
     chip3: "મકાનમાલિકને સંદેશ લખો", chip3Q: "સમારકામ માટે મકાનમાલિકને ટૂંકો નમ્ર સંદેશ લખો",
-    thinking: "ઘરકેન્દ્ર વિચારી રહ્યું છે",
-    aiErr: "AI જવાબ આપી શક્યું નથી. કૃપા કરીને ફરી પ્રયાસ કરો.",
+    thinking: "મિત્ર વિચારી રહ્યું છે",
+    aiErr: "મિત્ર જવાબ આપી શક્યું નથી. કૃપા કરીને ફરી પ્રયાસ કરો.",
     netErr: "ઇન્ટરનેટ કનેક્શન નથી. તમારું નેટવર્ક તપાસો.",
+    mitraTitle: "મિત્રને પૂછો",
+    mitraHint: "આ સુવિધા વિશે કોઈ મૂંઝવણ છે? સીધું મિત્રને પૂછો—દરેક પ્રશ્ન આ વિભાગના નામ સાથે ઇતિહાસમાં સચવાશે.",
+    mitraPh: "આ સુવિધા વિશે મિત્રને પ્રશ્ન પૂછો…",
+    mitraBtn: "મિત્રને પૂછો",
+    mitraEmptyWarn: "પહેલા મિત્ર માટે પ્રશ્ન લખો.",
     debtTitle: "કરજ અને EMI આયોજન",
     debtHint: "કોઈ પણ રકમ બદલો. બધા પર લઘુત્તમ ચૂકવણી થાય છે; વધારાની રકમ સૌથી વધુ દરવાળા કરજમાં જાય છે.",
     phBalance: "બાકી ₹", phRate: "વાર્ષિક દર %", phMin: "લઘુત્તમ ₹/માસ",
@@ -766,19 +862,20 @@ const I18N = {
     checkBillBtn: "મારું બિલ તપાસો", pasteChargeWarn: "ઓછામાં ઓછો એક ખર્ચ લખો.",
     totalParsed: "કુલ રકમ:", highChargeNotes: "વધુ ખર્ચની નોંધ:",
     highChargeLine: (item, amt, label, typ) => `${item} (${amt}) સામાન્ય ${label} (~${typ}) કરતાં વધુ છે.`,
-    noSpikes: "કોઈ સ્પષ્ટ વધુ ખર્ચ મળ્યો નથી.", checkingAi: "AI દ્વારા તપાસ થઈ રહી છે",
-    familyTitle: "કુટુંબ સંભાળ સમયપત્રક", peopleLabel: "લોકો:",
-    addPersonPh: "વ્યક્તિ ઉમેરો (જેમ કે દાદી)", addBtn: "ઉમેરો",
-    dutyPh: "કામ (જેમ કે ટ્યુશનથી લાવવું)", addDutyBtn: "કામ ઉમેરો", removeBtn: "દૂર કરો",
-    dutyCol: "કામ", addDutiesHint: "સમયપત્રક જોવા કામ ઉમેરો.",
-    emptySlots: (n, list) => `ખાલી જગ્યા (${n}): ${list}`,
-    allCovered: "દરેક દિવસે દરેક કામ માટે વ્યવસ્થા છે.", dutyAddedTitle: "કામ ઉમેરાયું",
+    noSpikes: "કોઈ સ્પષ્ટ વધુ ખર્ચ મળ્યો નથી.", checkingAi: "મિત્ર દ્વારા તપાસ થઈ રહી છે",
+    scamTitle: "સ્કેમ શીલ્ડ (SMS, WhatsApp અને UPI તપાસ)",
+    scamHint: "કોઈ પણ શંકાસ્પદ મેસેજ, લાઇટ કપાવાની ધમકી અથવા લિંક પેસ્ટ કરો. મિત્ર સલાહ આપશે.",
+    scamPh: "ઉદાહરણ: આજે રાત્રે 9:30 વાગ્યે તમારું વીજ કનેક્શન કપાશે. લિંક bit.ly/pay પર ક્લિક કરો...",
+    scamBtn: "મેસેજ તપાસો", scamEmptyWarn: "પહેલા કોઈ મેસેજ અથવા લિંક પેસ્ટ કરો.",
+    scamHighTag: "ઉચ્ચ સ્કેમ જોખમ", scamMedTag: "સાવચેતીથી તપાસો", scamLowTag: "ઓછા જોખમના સંકેત",
+    redFlagsLbl: "જોખમના સંકેત:", noRedFlags: "કોઈ સ્પષ્ટ શંકાસ્પદ શબ્દ મળ્યો નથી—છતાં સત્તાવાર સ્ત્રોત ચકાસો.",
+    scamLoggedTitle: "સ્કેમ તપાસ",
     routineTitle: "ઘર સેવા અને સલામતી યાદી",
     routineHint: 'દરેક કામ પછી "આજે પૂર્ણ કર્યું" દબાવો. બાકી કામ પહેલા દેખાશે.',
     everyDays: (d) => `દર ${d} દિવસે`, neverDone: "ક્યારેય કર્યું નથી",
     overdueBy: (d) => `${d} દિવસથી બાકી`, dueIn: (d) => `${d} દિવસમાં બાકી`,
     dueOn: (date) => `તારીખ ${date}`, doneToday: "આજે પૂર્ણ કર્યું",
-    newTaskPh: "નવું કામ (જેમ કે પેસ્ટ કંટ્રોલ)", everyDaysPh: "દર … દિવસે",
+    newTaskPh: "નવું કામ (જેમ કે પેસ્ટ કંટ્રોલ)", everyDaysPh: "દર … દિવસે", addBtn: "ઉમેરો",
     taskDoneTitle: "કામ પૂર્ણ થયું", taskDoneBody: (name, d) => `${name}. હવે પછી ${d} દિવસે.`,
     notifRoutineTitle: "ઘરકેન્દ્ર નિત્યક્રમ", notifRoutineBody: (name, d) => `${name} — હવે પછી ${d} દિવસે.`,
     aptTitle: "એપાર્ટમેન્ટ ફરિયાદો",
@@ -787,7 +884,6 @@ const I18N = {
     issuePh: "સમસ્યા (જેમ કે 3જા માળે લિફ્ટ અટકી)", logBtn: "નોંધો",
     reportedOn: (date) => `નોંધ્યું ${date}`, noComplaints: "હજી કોઈ ફરિયાદ નોંધાઈ નથી.",
     complaintLoggedTitle: "ફરિયાદ નોંધાઈ", notifAptTitle: "ઘરકેન્દ્ર એપાર્ટમેન્ટ",
-    days: { Mon: "સોમ", Tue: "મંગળ", Wed: "બુધ", Thu: "ગુરુ", Fri: "શુક્ર", Sat: "શનિ", Sun: "રવિ" },
     cats: { Lift: "લિફ્ટ", Water: "પાણી", Electricity: "વીજળી", Parking: "પાર્કિંગ", Cleaning: "સફાઈ", Security: "સુરક્ષા", Other: "અન્ય" },
     statuses: { Reported: "નોંધાયેલ", "In progress": "પ્રગતિમાં", Resolved: "ઉકેલાયેલ" },
     speechLang: "gu-IN",
@@ -802,34 +898,43 @@ const I18N = {
     notifGranted: "அறிவிப்புகள் இயக்கப்பட்டுள்ளன",
     notifDenied: "உலாவியில் அறிவிப்புகள் தடுக்கப்பட்டுள்ளன",
     notifUnsupported: "இங்கு அறிவிப்புகள் ஆதரிக்கப்படவில்லை",
-    tools: "கருவிகள்",
-    info: "என் தகவல்", infoSub: "குடும்ப விவரங்கள் & சேமிப்பு", infoHeader: "என் தகவல் · குடும்ப சுயவிவரம்",
-    infoTitle: "என் வீட்டு விவரங்கள்",
-    infoHint: "உங்கள் வீட்டு விவரங்களை ஒருமுறை உள்ளிடவும். அனைத்தும் இந்த சாதனத்தில் தானாகவே சேமிக்கப்படும்.",
+    tools: "கருவிகள்", acct: "கணக்கு",
+    profile: "சுயவிவரம்", profileSub: "சேமித்த தகவலைப் பார் & மாற்று", profileHeader: "சுயவிவரம் · சேமித்த வீட்டு விவரங்கள்",
+    profileTitle: "சேமித்த வீட்டுச் சுயவிவரம்",
+    profileHint: "உங்கள் சேமித்த விவரங்கள் கீழே உள்ளன. மாற்ற சுயவிவரத்தைத் திருத்து என்பதை அழுத்தவும்.",
+    editBtn: "சுயவிவரத்தைத் திருத்து", saveInfoBtn: "மாற்றங்களைச் சேமி", cancelEditBtn: "ரத்து செய்",
+    notSet: "இன்னும் உள்ளிடவில்லை",
+    infoSavedMsg: "சுயவிவரம் புதுப்பிக்கப்பட்டு சேமிக்கப்பட்டது!",
+    obTitle: "கர்கேந்திராவிற்கு வரவேற்கிறோம் · என் தகவல்",
+    obHint: "தொடங்கும்போது வீட்டு விவரங்களை உள்ளிடவும். சுயவிவரத்தில் எப்போதும் பார்க்கலாம் அல்லது மாற்றலாம்.",
+    obSkip: "இப்போது தவிர்க்கவும்", obSave: "சேமித்து தொடங்கு",
     lblHomeName: "குடும்பம் / வீட்டின் பெயர்", phHomeName: "எ.கா. குமார் குடும்பம்",
     lblCity: "நகரம் & மாநிலம்", phCity: "எ.கா. சென்னை, தமிழ்நாடு",
     lblIncome: "மாதாந்திர குடும்ப வருமானம் (₹)", phIncome: "எ.கா. 85000",
     lblFamilySize: "குடும்ப உறுப்பினர்கள் எண்ணிக்கை", phFamilySize: "எ.கா. 4",
     lblSociety: "அடுக்குமாடி குடியிருப்பு பெயர்", phSociety: "எ.கா. சாந்தி நிகேதன்",
-    lblEmergency: "அவசர தொடர்பு (பெயர் & எண்)", phEmergency: "எ.கா. டாக்டர் மேத்தா · 9876543210",
-    lblNotes: "முக்கிய வீட்டு குறிப்புகள் (காப்பீடு, ஒவ்வாமை போன்றவை)", phNotes: "எ.கா. சுகாதார காப்பீடு #4412",
-    saveInfoBtn: "விவரங்களைச் சேமி",
-    infoSavedMsg: "அனைத்து வீட்டு விவரங்களும் இந்த சாதனத்தில் சேமிக்கப்பட்டன!",
+    lblEmergency: "அவசர தொடர்பு", phEmergency: "எ.கா. டாக்டர் மேத்தா · 9876543210",
+    lblNotes: "முக்கிய வீட்டு குறிப்புகள்", phNotes: "எ.கா. சுகாதார காப்பீடு #4412",
     debt: "நிதி", debtSub: "கடன் & EMI திட்டம்", debtHeader: "நிதி · கடன் & EMI திட்டம்",
     bill: "சுகாதாரம்", billSub: "மருத்துவமனை பில் சரிபார்ப்பு (AI)", billHeader: "சுகாதாரம் · மருத்துவமனை பில் சரிபார்ப்பு",
-    family: "குடும்பம்", familySub: "பராமரிப்பு அட்டவணை", familyHeader: "குடும்பம் · பராமரிப்பு அட்டவணை",
+    scam: "மோசடி கவசம்", scamSub: "SMS, UPI & இணைப்பு சரிபார்ப்பு", scamHeader: "மோசடி கவசம் · செய்தி சரிபார்ப்பு",
     routine: "வழக்கம்", routineSub: "வீட்டு பாதுகாப்பு பட்டியல்", routineHeader: "வழக்கம் · வீட்டு பாதுகாப்பு பட்டியல்",
     apt: "குடியிருப்பு", aptSub: "புகார் கண்காணிப்பு", aptHeader: "குடியிருப்பு · புகார் கண்காணிப்பு",
     history: "வரலாறு", search: "வரலாற்றில் தேடு", clearHist: "வரலாற்றை அழி", noHist: "இன்னும் வரலாறு இல்லை.",
-    placeholder: "எதையும் கேளுங்கள்…", send: "அனுப்பு", backChat: "← அரட்டைக்குத் திரும்புக",
+    placeholder: "மித்ராவிடம் எதையும் கேளுங்கள்…", send: "அனுப்பு", backChat: "← அரட்டைக்குத் திரும்புக",
     welcomeTitle: "வணக்கம் 🙏",
-    welcomeBody: "படிப்பு, பணம், ஆரோக்கியம், வீடு அல்லது எந்த கேள்வியும் கேளுங்கள். நீங்கள் தேர்ந்தெடுத்த மொழியில் பதிலளிப்பேன்.",
+    welcomeBody: "நான் மித்ரா, உங்கள் வீட்டு AI உதவியாளர். படிப்பு, பணம், ஆரோக்கியம், மோசடி அல்லது வீடு பற்றி கேளுங்கள்.",
     chip1: "ஒளிச்சேர்க்கையை விளக்கு", chip1Q: "ஒளிச்சேர்க்கையை எளிமையாக விளக்கு",
     chip2: "வீட்டு பட்ஜெட் திட்டமிடு", chip2Q: "மாதாந்திர குடும்ப பட்ஜெட்டை எப்படி திட்டமிடுவது?",
     chip3: "வீட்டு உரிமையாளருக்கு செய்தி வரைக", chip3Q: "பழுதுபார்ப்பு குறித்து வீட்டு உரிமையாளருக்கு சிறு மரியாதையான செய்தி எழுது",
-    thinking: "கர்கேந்திரா யோசிக்கிறது",
-    aiErr: "AI பதிலளிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
-    netErr: "இணைய இணைப்பு இல்லை. உங்கள் நெட்வொர்க்கைச் சரிபார்க்கவும்.",
+    thinking: "மித்ரா யோசிக்கிறது",
+    aiErr: "மித்ராவால் பதிலளிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+    netErr: "இணைய இணைப்பு இல்லை. நெட்வொர்க்கைச் சரிபார்க்கவும்.",
+    mitraTitle: "மித்ராவிடம் கேளுங்கள்",
+    mitraHint: "இந்த அம்சத்தில் சந்தேகமா? மித்ராவிடம் நேரடியாகக் கேளுங்கள்—வரலாற்றில் இந்தப் பிரிவின் பெயரில் சேமிக்கப்படும்.",
+    mitraPh: "மித்ராவிடம் சந்தேகத்தைக் கேளுங்கள்…",
+    mitraBtn: "மித்ராவிடம் கேள்",
+    mitraEmptyWarn: "முதலில் மித்ராவிடம் ஒரு கேள்வியை எழுதுங்கள்.",
     debtTitle: "கடன் & EMI திட்டம்",
     debtHint: "எந்த மதிப்பையும் மாற்றலாம். அனைத்திற்கும் குறைந்தபட்சம் செலுத்தப்படும்; கூடுதல் தொகை அதிக வட்டி கடனுக்குச் செல்லும்.",
     phBalance: "நிலுவை ₹", phRate: "ஆண்டு வட்டி %", phMin: "குறைந்தபட்சம் ₹/மாதம்",
@@ -846,19 +951,20 @@ const I18N = {
     checkBillBtn: "என் பில்லைச் சரிபார்", pasteChargeWarn: "குறைந்தது ஒரு கட்டணத்தையாவது உள்ளிடவும்.",
     totalParsed: "மொத்தத் தொகை:", highChargeNotes: "அதிக கட்டணக் குறிப்புகள்:",
     highChargeLine: (item, amt, label, typ) => `${item} (${amt}) சாதாரண ${label} (~${typ}) விட அதிகமாக உள்ளது.`,
-    noSpikes: "குறிப்பிடத்தக்க அதிக கட்டணங்கள் எதுவும் இல்லை.", checkingAi: "AI மூலம் சரிபார்க்கிறது",
-    familyTitle: "குடும்ப பராமரிப்பு அட்டவணை", peopleLabel: "நபர்கள்:",
-    addPersonPh: "நபரைச் சேர்க்கவும் (எ.கா. பாட்டி)", addBtn: "சேர்",
-    dutyPh: "பணி (எ.கா. டியூஷன் அழைப்பு)", addDutyBtn: "பணி சேர்", removeBtn: "நீக்கு",
-    dutyCol: "பணி", addDutiesHint: "அட்டவணையைக் காண பணிகளைச் சேர்க்கவும்.",
-    emptySlots: (n, list) => `காலி இடங்கள் (${n}): ${list}`,
-    allCovered: "ஒவ்வொரு நாளும் அனைத்து பணிகளும் நிரப்பப்பட்டுள்ளன.", dutyAddedTitle: "பணி சேர்க்கப்பட்டது",
+    noSpikes: "குறிப்பிடத்தக்க அதிக கட்டணங்கள் எதுவும் இல்லை.", checkingAi: "மித்ரா மூலம் சரிபார்க்கிறது",
+    scamTitle: "மோசடி கவசம் (SMS, WhatsApp & UPI சரிபார்ப்பு)",
+    scamHint: "சந்தேகத்திற்கிடமான செய்தி அல்லது இணைப்பை ஒட்டவும். மித்ரா பாதுகாப்பை விளக்கும்.",
+    scamPh: "உதாரணம்: இன்று இரவு மின்சாரம் துண்டிக்கப்படும். bit.ly/pay இணைப்பைக் கிளிக் செய்க...",
+    scamBtn: "செய்தியைச் சரிபார்", scamEmptyWarn: "முதலில் ஒரு செய்தியை ஒட்டவும்.",
+    scamHighTag: "அதிக மோசடி அபாயம்", scamMedTag: "கவனமாகச் சரிபார்க்கவும்", scamLowTag: "குறைந்த எச்சரிக்கை",
+    redFlagsLbl: "எச்சரிக்கை அறிகுறிகள்:", noRedFlags: "வெளிப்படையான எச்சரிக்கை இல்லை—அதிகாரப்பூர்வமாக உறுதிப்படுத்தவும்.",
+    scamLoggedTitle: "மோசடி சரிபார்ப்பு",
     routineTitle: "வீட்டு சேவை & பாதுகாப்பு பட்டியல்",
     routineHint: 'பணி முடிந்ததும் "இன்று முடிந்தது" அழுத்தவும். நிலுவைப் பணிகள் முதலில் வரும்.',
     everyDays: (d) => `ஒவ்வொரு ${d} நாட்களுக்கும்`, neverDone: "செய்யப்படவில்லை",
     overdueBy: (d) => `${d} நாட்கள் தாமதம்`, dueIn: (d) => `${d} நாட்களில் உரியது`,
     dueOn: (date) => `உரிய தேதி ${date}`, doneToday: "இன்று முடிந்தது",
-    newTaskPh: "புதிய பணி (எ.கா. பூச்சி கட்டுப்பாடு)", everyDaysPh: "ஒவ்வொரு … நாட்களுக்கும்",
+    newTaskPh: "புதிய பணி (எ.கா. பூச்சி கட்டுப்பாடு)", everyDaysPh: "ஒவ்வொரு … நாட்களுக்கும்", addBtn: "சேர்",
     taskDoneTitle: "பணி முடிந்தது", taskDoneBody: (name, d) => `${name}. அடுத்தது ${d} நாட்களில்.`,
     notifRoutineTitle: "கர்கேந்திரா வழக்கம்", notifRoutineBody: (name, d) => `${name} — அடுத்தது ${d} நாட்களில்.`,
     aptTitle: "குடியிருப்பு புகார்கள்",
@@ -867,7 +973,6 @@ const I18N = {
     issuePh: "பிரச்சனை (எ.கா. 3வது மாடியில் லிஃப்ட் நின்றது)", logBtn: "பதிவு செய்",
     reportedOn: (date) => `பதிவு ${date}`, noComplaints: "இன்னும் புகார்கள் எதுவும் பதிவு செய்யப்படவில்லை.",
     complaintLoggedTitle: "புகார் பதிவு செய்யப்பட்டது", notifAptTitle: "கர்கேந்திரா குடியிருப்பு",
-    days: { Mon: "திங்கள்", Tue: "செவ்வாய்", Wed: "புதன்", Thu: "வியாழன்", Fri: "வெள்ளி", Sat: "சனி", Sun: "ஞாயிறு" },
     cats: { Lift: "லிஃப்ட்", Water: "தண்ணீர்", Electricity: "மின்சாரம்", Parking: "வாகன நிறுத்தம்", Cleaning: "சுத்தம்", Security: "பாதுகாப்பு", Other: "மற்றவை" },
     statuses: { Reported: "பதிவு செய்யப்பட்டது", "In progress": "செயலில் உள்ளது", Resolved: "தீர்க்கப்பட்டது" },
     speechLang: "ta-IN",
@@ -882,34 +987,43 @@ const I18N = {
     notifGranted: "അറിയിപ്പുകൾ സജീവമാണ്",
     notifDenied: "ബ്രൗസറിൽ അറിയിപ്പുകൾ തടഞ്ഞിരിക്കുന്നു",
     notifUnsupported: "ഇവിടെ അറിയിപ്പുകൾ ലഭ്യമല്ല",
-    tools: "ടൂളുകൾ",
-    info: "എന്റെ വിവരങ്ങൾ", infoSub: "വീടിന്റെ പ്രൊഫൈൽ & വിവരങ്ങൾ", infoHeader: "എന്റെ വിവരങ്ങൾ · ഗാർഹിക പ്രൊഫൈൽ",
-    infoTitle: "എന്റെ വീടിന്റെ വിവരങ്ങൾ",
-    infoHint: "നിങ്ങളുടെ വീടിന്റെ വിവരങ്ങൾ ഒരിക്കൽ നൽകുക. എല്ലാം ഈ ഉപകരണത്തിൽ സ്വയമേവ സംരക്ഷിക്കപ്പെടും.",
+    tools: "ടൂളുകൾ", acct: "അക്കൗണ്ട്",
+    profile: "പ്രൊഫൈൽ", profileSub: "വിവരങ്ങൾ കാണുക & മാറ്റുക", profileHeader: "പ്രൊഫൈൽ · ഗാർഹിക വിവരങ്ങൾ",
+    profileTitle: "സേവ് ചെയ്ത പ്രൊഫൈൽ",
+    profileHint: "നിങ്ങളുടെ വിവരങ്ങൾ താഴെ കാണാം. മാറ്റാൻ പ്രൊഫൈൽ എഡിറ്റ് ചെയ്യുക അമർത്തുക.",
+    editBtn: "പ്രൊഫൈൽ എഡിറ്റ് ചെയ്യുക", saveInfoBtn: "മാറ്റങ്ങൾ സേവ് ചെയ്യുക", cancelEditBtn: "റദ്ദാക്കുക",
+    notSet: "നൽകിയിട്ടില്ല",
+    infoSavedMsg: "പ്രൊഫൈൽ അപ്ഡേറ്റ് ചെയ്തു സേവ് ചെയ്തു!",
+    obTitle: "ഘർകേന്ദ്രയിലേക്ക് സ്വാഗതം · എന്റെ വിവരങ്ങൾ",
+    obHint: "ആദ്യം ആരംഭിക്കുമ്പോൾ വീട്ടുവിവരങ്ങൾ നൽകുക. പ്രൊഫൈലിൽ എപ്പോൾ വേണമെങ്കിലും മാറ്റാം.",
+    obSkip: "ഇപ്പോൾ ഒഴിവാക്കുക", obSave: "സേവ് ചെയ്ത് ആരംഭിക്കുക",
     lblHomeName: "കുടുംബം / വീടിന്റെ പേര്", phHomeName: "ഉദാ. നായർ കുടുംബം",
     lblCity: "നഗരവും സംസ്ഥാനവും", phCity: "ഉദാ. കൊച്ചി, കേരളം",
     lblIncome: "മാസ വരുമാനം (₹)", phIncome: "ഉദാ. 85000",
     lblFamilySize: "കുടുംബാംഗങ്ങളുടെ എണ്ണം", phFamilySize: "ഉദാ. 4",
     lblSociety: "അപ്പാർട്ട്മെന്റ് / സൊസൈറ്റി പേര്", phSociety: "ഉദാ. ശാന്തി നികേതൻ",
-    lblEmergency: "അടിയന്തര ബന്ധപ്പെടൽ (പേരും ഫോണും)", phEmergency: "ഉദാ. ഡോ. മേത്ത · 9876543210",
-    lblNotes: "പ്രധാന കുറിപ്പുകൾ (ഇൻഷുറൻസ്, അലർജി മുതലായവ)", phNotes: "ഉദാ. ഹെൽത്ത് പോളിസി #4412",
-    saveInfoBtn: "വിവരങ്ങൾ സേവ് ചെയ്യുക",
-    infoSavedMsg: "എല്ലാ വിവരങ്ങളും ഈ ഉപകരണത്തിൽ സംരക്ഷിച്ചു!",
+    lblEmergency: "അടിയന്തര ബന്ധപ്പെടൽ", phEmergency: "ഉദാ. ഡോ. മേത്ത · 9876543210",
+    lblNotes: "പ്രധാന കുറിപ്പുകൾ", phNotes: "ഉദാ. ഹെൽത്ത് പോളിസി #4412",
     debt: "സാമ്പത്തികം", debtSub: "കടം & EMI പ്ലാനർ", debtHeader: "സാമ്പത്തികം · കടം & EMI പ്ലാനർ",
     bill: "ആരോഗ്യം", billSub: "ആശുപത്രി ബിൽ പരിശോധന (AI)", billHeader: "ആരോഗ്യം · ആശുപത്രി ബിൽ പരിശോധന",
-    family: "കുടുംബം", familySub: "പരിചരണ പട്ടിക", familyHeader: "കുടുംബം · പരിചരണ പട്ടിക",
+    scam: "സ്കാം ഷീൽഡ്", scamSub: "SMS, UPI & ലിങ്ക് പരിശോധന", scamHeader: "സ്കാം ഷീൽഡ് · സന്ദേശ പരിശോധന",
     routine: "ദിനചര്യ", routineSub: "വീട് സുരക്ഷാ ചെക്ക്‌ലിസ്റ്റ്", routineHeader: "ദിനചര്യ · വീട് സുരക്ഷാ ചെക്ക്‌ലിസ്റ്റ്",
     apt: "അപ്പാർട്ട്മെന്റ്", aptSub: "പരാതി ട്രാക്കർ", aptHeader: "അപ്പാർട്ട്മെന്റ് · പരാതി ട്രാക്കർ",
     history: "ചരിത്രം", search: "ചരിത്രം തിരയുക", clearHist: "ചരിത്രം മായ്ക്കുക", noHist: "ചരിത്രമൊന്നുമില്ല.",
-    placeholder: "എന്തെങ്കിലും ചോദിക്കുക…", send: "അയയ്ക്കുക", backChat: "← ചാറ്റിലേക്ക് മടങ്ങുക",
+    placeholder: "മിത്രയോട് എന്തെങ്കിലും ചോദിക്കുക…", send: "അയയ്ക്കുക", backChat: "← ചാറ്റിലേക്ക് മടങ്ങുക",
     welcomeTitle: "നമസ്കാരം 🙏",
-    welcomeBody: "പഠനം, പണം, ആരോഗ്യം, വീട് അല്ലെങ്കിൽ ഏത് ചോദ്യവും ചോദിക്കാം. നിങ്ങൾ തിരഞ്ഞെടുത്ത ഭാഷയിൽ ഞാൻ മറുപടി നൽകും.",
+    welcomeBody: "ഞാൻ മിത്ര, നിങ്ങളുടെ വീട് AI സഹായി. പഠനം, പണം, ആരോഗ്യം, തട്ടിപ്പുകൾ എന്നിവയെക്കുറിച്ച് ചോദിക്കുക.",
     chip1: "പ്രകാശസംശ്ലേഷണം ലളിതമായി വിശദീകരിക്കുക", chip1Q: "പ്രകാശസംശ്ലേഷണം ലളിതമായി വിശദീകരിക്കുക",
     chip2: "കുടുംബ ബജറ്റ് തയ്യാറാക്കുക", chip2Q: "മാസത്തെ കുടുംബ ബജറ്റ് എങ്ങനെ ആസൂത്രണം ചെയ്യാം?",
     chip3: "വീട്ടുടമയ്ക്ക് സന്ദേശം തയ്യാറാക്കുക", chip3Q: "അറ്റകുറ്റപ്പണിയെക്കുറിച്ച് വീട്ടുടമയ്ക്ക് ചെറിയ മാന്യമായ സന്ദേശം എഴുതുക",
-    thinking: "ഘർകേന്ദ്ര ചിന്തിക്കുന്നു",
-    aiErr: "AI-ക്ക് മറുപടി നൽകാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+    thinking: "മിത്ര ചിന്തിക്കുന്നു",
+    aiErr: "മിത്രയ്ക്ക് മറുപടി നൽകാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
     netErr: "ഇന്റർനെറ്റ് കണക്ഷൻ ഇല്ല. നെറ്റ്‌വർക്ക് പരിശോധിക്കുക.",
+    mitraTitle: "മിത്രയോട് ചോദിക്കുക",
+    mitraHint: "ഈ ഫീച്ചറിൽ സംശയമുണ്ടോ? മിത്രയോട് നേരിട്ട് ചോദിക്കുക—ചരിത്രത്തിൽ ഈ വിഭാഗത്തിന്റെ പേരിൽ സൂക്ഷിക്കും.",
+    mitraPh: "മിത്രയോട് സംശയം ചോദിക്കുക…",
+    mitraBtn: "മിത്രയോട് ചോദിക്കുക",
+    mitraEmptyWarn: "ആദ്യം മിത്രയ്ക്കായി ഒരു ചോദ്യം എഴുതുക.",
     debtTitle: "കടം & EMI പ്ലാനർ",
     debtHint: "ഏത് മൂല്യവും മാറ്റാം. എല്ലാറ്റിനും മിനിമം അടയ്ക്കും; അധിക തുക ഉയർന്ന പലിശയുള്ള കടത്തിലേക്ക് പോകും.",
     phBalance: "ബാക്കി ₹", phRate: "വാർഷിക നിരക്ക് %", phMin: "മിനിമം ₹/മാസം",
@@ -926,19 +1040,20 @@ const I18N = {
     checkBillBtn: "ബിൽ പരിശോധിക്കുക", pasteChargeWarn: "കുറഞ്ഞത് ഒരു നിരക്കെങ്കിലും നൽകുക.",
     totalParsed: "ആകെ തുക:", highChargeNotes: "ഉയർന്ന നിരക്ക് കുറിപ്പുകൾ:",
     highChargeLine: (item, amt, label, typ) => `${item} (${amt}) സാധാരണ ${label} (~${typ}) നേക്കാൾ കൂടുതലാണ്.`,
-    noSpikes: "വലിയ നിരക്ക് വ്യത്യാസം കണ്ടെത്തിയില്ല.", checkingAi: "AI പരിശോധിക്കുന്നു",
-    familyTitle: "കുടുംബ പരിചരണ പട്ടിക", peopleLabel: "വ്യക്തികൾ:",
-    addPersonPh: "വ്യക്തിയെ ചേർക്കുക (ഉദാ. മുത്തശ്ശി)", addBtn: "ചേർക്കുക",
-    dutyPh: "ചുമതല (ഉദാ. ട്യൂഷൻ പിക്കപ്പ്)", addDutyBtn: "ചുമതല ചേർക്കുക", removeBtn: "നീക്കം ചെയ്യുക",
-    dutyCol: "ചുമതല", addDutiesHint: "പട്ടിക കാണാൻ ചുമതലകൾ ചേർക്കുക.",
-    emptySlots: (n, list) => `ഒഴിഞ്ഞ സമയങ്ങൾ (${n}): ${list}`,
-    allCovered: "എല്ലാ ദിവസവും എല്ലാ ചുമതലകളും പൂർണ്ണമാണ്.", dutyAddedTitle: "ചുമതല ചേർത്തു",
+    noSpikes: "വലിയ നിരക്ക് വ്യത്യാസം കണ്ടെത്തിയില്ല.", checkingAi: "മിത്ര പരിശോധിക്കുന്നു",
+    scamTitle: "സ്കാം ഷീൽഡ് (SMS, WhatsApp & UPI പരിശോധന)",
+    scamHint: "സംശയാസ്പദമായ സന്ദേശമോ ലിങ്കോ പേസ്റ്റ് ചെയ്യുക. മിത്ര സുരക്ഷാ നിർദ്ദേശങ്ങൾ നൽകും.",
+    scamPh: "ഉദാഹരണം: ഇന്ന് രാത്രി വൈദ്യുതി വിച്ഛേദിക്കും. bit.ly/pay ലിങ്കിൽ ക്ലിക്ക് ചെയ്യുക...",
+    scamBtn: "സന്ദേശം പരിശോധിക്കുക", scamEmptyWarn: "ആദ്യം ഒരു സന്ദേശം പേസ്റ്റ് ചെയ്യുക.",
+    scamHighTag: "ഉയർന്ന തട്ടിപ്പ് സാധ്യത", scamMedTag: "ശ്രദ്ധയോടെ പരിശോധിക്കുക", scamLowTag: "കുറഞ്ഞ മുന്നറിയിപ്പ്",
+    redFlagsLbl: "മുന്നറിയിപ്പ് സൂചനകൾ:", noRedFlags: "വ്യക്തമായ മുന്നറിയിപ്പ് കണ്ടെത്തിയില്ല—ഔദ്യോഗിക ഉറവിടം ഉറപ്പാക്കുക.",
+    scamLoggedTitle: "സ്കാം പരിശോധന",
     routineTitle: "വീട് സുരക്ഷാ ചെക്ക്‌ലിസ്റ്റ്",
     routineHint: '"ഇന്ന് പൂർത്തിയായി" അമർത്തുക. കാലഹരണപ്പെട്ടവ ആദ്യം വരും.',
     everyDays: (d) => `ഓരോ ${d} ദിവസവും`, neverDone: "ചെയ്തിട്ടില്ല",
     overdueBy: (d) => `${d} ദിവസം വൈകി`, dueIn: (d) => `${d} ദിവസത്തിനുള്ളിൽ`,
     dueOn: (date) => `അവസാന തീയതി ${date}`, doneToday: "ഇന്ന് പൂർത്തിയായി",
-    newTaskPh: "പുതിയ ജോലി (ഉദാ. പെസ്റ്റ് കൺട്രോൾ)", everyDaysPh: "ഓരോ … ദിവസവും",
+    newTaskPh: "പുതിയ ജോലി (ഉദാ. പെസ്റ്റ് കൺട്രോൾ)", everyDaysPh: "ഓരോ … ദിവസവും", addBtn: "ചേർക്കുക",
     taskDoneTitle: "ജോലി പൂർത്തിയായി", taskDoneBody: (name, d) => `${name}. അടുത്തത് ${d} ദിവസങ്ങൾക്ക് ശേഷം.`,
     notifRoutineTitle: "ഘർകേന്ദ്ര ദിനചര്യ", notifRoutineBody: (name, d) => `${name} — അടുത്തത് ${d} ദിവസങ്ങൾക്ക് ശേഷം.`,
     aptTitle: "അപ്പാർട്ട്മെന്റ് പരാതികൾ",
@@ -947,7 +1062,6 @@ const I18N = {
     issuePh: "പ്രശ്നം (ഉദാ. മൂന്നാം നിലയിൽ ലിഫ്റ്റ് നിന്നു)", logBtn: "രേഖപ്പെടുത്തുക",
     reportedOn: (date) => `രേഖപ്പെടുത്തിയത് ${date}`, noComplaints: "പരാതികളൊന്നുമില്ല.",
     complaintLoggedTitle: "പരാതി രേഖപ്പെടുത്തി", notifAptTitle: "ഘർകേന്ദ്ര അപ്പാർട്ട്മെന്റ്",
-    days: { Mon: "തിങ്കൾ", Tue: "ചൊവ്വ", Wed: "ബുധൻ", Thu: "വ്യാഴം", Fri: "വെള്ളി", Sat: "ശനി", Sun: "ഞായർ" },
     cats: { Lift: "ലിഫ്റ്റ്", Water: "വെള്ളം", Electricity: "വൈദ്യുതി", Parking: "പാർക്കിംഗ്", Cleaning: "വൃത്തിയാക്കൽ", Security: "സുരക്ഷ", Other: "മറ്റുള്ളവ" },
     statuses: { Reported: "രേഖപ്പെടുത്തിയത്", "In progress": "പുരോഗതിയിൽ", Resolved: "പരിഹരിച്ചു" },
     speechLang: "ml-IN",
@@ -962,34 +1076,43 @@ const I18N = {
     notifGranted: "నోటిఫికేషన్లు ప్రారంభించబడ్డాయి",
     notifDenied: "బ్రౌజర్‌లో నోటిఫికేషన్లు బ్లాక్ చేయబడ్డాయి",
     notifUnsupported: "ఇక్కడ నోటిఫికేషన్లకు మద్దతు లేదు",
-    tools: "సాధనాలు",
-    info: "నా సమాచారం", infoSub: "గృహ ప్రొఫైల్ & సేవ్ చేసిన వివరాలు", infoHeader: "నా సమాచారం · గృహ ప్రొఫైల్",
-    infoTitle: "నా ఇంటి వివరాలు",
-    infoHint: "మీ ఇంటి వివరాలను ఒకసారి నమోదు చేయండి. అన్నీ ఈ పరికరంలో స్వయంచాలకంగా సేవ్ చేయబడతాయి.",
+    tools: "సాధనాలు", acct: "ఖాతా",
+    profile: "ప్రొఫైల్", profileSub: "సేవ్ చేసిన వివరాలు చూడండి & మార్చండి", profileHeader: "ప్రొఫైల్ · గృహ వివరాలు",
+    profileTitle: "సేవ్ చేసిన గృహ ప్రొఫైల్",
+    profileHint: "మీ సేవ్ చేసిన వివరాలు ఇక్కడ ఉన్నాయి. మార్చడానికి ప్రొఫైల్ మార్చండి నొక్కండి.",
+    editBtn: "ప్రొఫైల్ మార్చండి", saveInfoBtn: "మార్పులు సేవ్ చేయండి", cancelEditBtn: "రద్దు చేయండి",
+    notSet: "ఇంకా నమోదు చేయలేదు",
+    infoSavedMsg: "ప్రొఫైల్ అప్‌డేట్ చేసి సేవ్ చేయబడింది!",
+    obTitle: "ఘర్కేంద్రకు స్వాగతం · నా సమాచారం",
+    obHint: "ప్రారంభించేటప్పుడు ఇంటి వివరాలు నమోదు చేయండి. ప్రొఫైల్‌లో ఎప్పుడైనా చూడవచ్చు లేదా మార్చవచ్చు.",
+    obSkip: "ఇప్పుడు వదిలేయండి", obSave: "సేవ్ చేసి ప్రారంభించండి",
     lblHomeName: "కుటుంబం / ఇంటి పేరు", phHomeName: "ఉదా. శర్మ కుటుంబం",
     lblCity: "నగరం & రాష్ట్రం", phCity: "ఉదా. హైదరాబాద్, తెలంగాణ",
     lblIncome: "నెలవారీ కుటుంబ ఆదాయం (₹)", phIncome: "ఉదా. 85000",
     lblFamilySize: "కుటుంబ సభ్యుల సంఖ్య", phFamilySize: "ఉదా. 4",
     lblSociety: "అపార్ట్‌మెంట్ / సొసైటీ పేరు", phSociety: "ఉదా. శాంతి నికేతన్",
-    lblEmergency: "అత్యవసర సంప్రదింపు (పేరు & ఫోన్)", phEmergency: "ఉదా. డాక్టర్ మెహతా · 9876543210",
-    lblNotes: "ముఖ్యమైన ఇంటి గమనికలు (బీమా, అలెర్జీలు మొదలైనవి)", phNotes: "ఉదా. హెల్త్ పాలసీ #4412",
-    saveInfoBtn: "వివరాలు సేవ్ చేయండి",
-    infoSavedMsg: "ఇంటి వివరాలన్నీ ఈ పరికరంలో సేవ్ చేయబడ్డాయి!",
+    lblEmergency: "అత్యవసర సంప్రదింపు", phEmergency: "ఉదా. డాక్టర్ మెహతా · 9876543210",
+    lblNotes: "ముఖ్యమైన ఇంటి గమనికలు", phNotes: "ఉదా. హెల్త్ పాలసీ #4412",
     debt: "ఆర్థికం", debtSub: "అప్పు & EMI ప్రణాళిక", debtHeader: "ఆర్థికం · అప్పు & EMI ప్రణాళిక",
     bill: "ఆరోగ్యం", billSub: "ఆసుపత్రి బిల్లు తనిఖీ (AI)", billHeader: "ఆరోగ్యం · ఆసుపత్రి బిల్లు తనిఖీ",
-    family: "కుటుంబం", familySub: "సంరక్షణ షెడ్యూల్", familyHeader: "కుటుంబం · సంరక్షణ షెడ్యూల్",
+    scam: "స్కామ్ షీల్డ్", scamSub: "SMS, UPI & లింక్ తనిఖీ", scamHeader: "స్కామ్ షీల్డ్ · సందేశ తనిఖీ",
     routine: "దినచర్య", routineSub: "ఇంటి భద్రతా జాబితా", routineHeader: "దినచర్య · ఇంటి భద్రతా జాబితా",
     apt: "అపార్ట్‌మెంట్", aptSub: "ఫిర్యాదుల ట్రాకర్", aptHeader: "అపార్ట్‌మెంట్ · ఫిర్యాదుల ట్రాకర్",
     history: "చరిత్ర", search: "చరిత్రలో వెతకండి", clearHist: "చరిత్రను క్లియర్ చేయండి", noHist: "ఇంకా చరిత్ర లేదు.",
-    placeholder: "ఏదైనా అడగండి…", send: "పంపు", backChat: "← చాట్‌కు తిరిగి వెళ్ళు",
+    placeholder: "మిత్రను ఏదైనా అడగండి…", send: "పంపు", backChat: "← చాట్‌కు తిరిగి వెళ్ళు",
     welcomeTitle: "నమస్తే 🙏",
-    welcomeBody: "చదువు, డబ్బు, ఆరోగ్యం, ఇల్లు లేదా ఏ ప్రశ్నైనా అడగండి. మీరు ఎంచుకున్న భాషలో నేను సమాధానం ఇస్తాను.",
+    welcomeBody: "నేను మిత్ర, మీ ఇంటి AI సహాయకుడు. చదువు, డబ్బు, ఆరోగ్యం, మోసాలు లేదా ఇల్లు గురించి అడగండి.",
     chip1: "కిరణజన్య సంయోగక్రియ వివరించండి", chip1Q: "కిరణజన్య సంయోగక్రియను సులభంగా వివరించండి",
     chip2: "కుటుంబ బడ్జెట్ ప్లాన్ చేయండి", chip2Q: "నెలవారీ కుటుంబ బడ్జెట్ ఎలా ప్లాన్ చేయాలి?",
     chip3: "యజమానికి సందేశం రాయండి", chip3Q: "మరమ్మతు గురించి ఇంటి యజమానికి చిన్న మర్యాదపూర్వక సందేశం రాయండి",
-    thinking: "ఘర్కేంద్ర ఆలోచిస్తోంది",
-    aiErr: "AI సమాధానం ఇవ్వలేకపోయింది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+    thinking: "మిత్ర ఆలోచిస్తోంది",
+    aiErr: "మిత్ర సమాధానం ఇవ్వలేకపోయింది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
     netErr: "ఇంటర్నెట్ కనెక్షన్ లేదు. మీ నెట్‌వర్క్‌ను తనిఖీ చేయండి.",
+    mitraTitle: "మిత్రను అడగండి",
+    mitraHint: "ఈ ఫీచర్‌లో సందేహమా? నేరుగా మిత్రను అడగండి—చరిత్రలో ఈ విభాగం పేరుతో సేవ్ అవుతుంది.",
+    mitraPh: "మిత్రను సందేహం అడగండి…",
+    mitraBtn: "మిత్రను అడగండి",
+    mitraEmptyWarn: "ముందు మిత్ర కోసం ప్రశ్న రాయండి.",
     debtTitle: "అప్పు & EMI ప్రణాళిక",
     debtHint: "ఏ విలువనైనా మార్చవచ్చు. అన్నింటికీ కనీస చెల్లింపు ఉంటుంది; అదనపు మొత్తం ఎక్కువ వడ్డీ ఉన్న అప్పుకు వెళ్తుంది.",
     phBalance: "బకాయి ₹", phRate: "వార్షిక రేటు %", phMin: "కనీసం ₹/నెలకు",
@@ -1006,19 +1129,20 @@ const I18N = {
     checkBillBtn: "నా బిల్లు తనిఖీ చేయండి", pasteChargeWarn: "కనీసం ఒక రుసుమునైనా రాయండి.",
     totalParsed: "మొత్తం:", highChargeNotes: "ఎక్కువ రుసుము గమనికలు:",
     highChargeLine: (item, amt, label, typ) => `${item} (${amt}) సాధారణ ${label} (~${typ}) కంటే ఎక్కువగా ఉంది.`,
-    noSpikes: "ఎక్కువ రుసుములు ఏవీ కనిపించలేదు.", checkingAi: "AI ద్వారా తనిఖీ చేస్తోంది",
-    familyTitle: "కుటుంబ సంరక్షణ షెడ్యూల్", peopleLabel: "వ్యక్తులు:",
-    addPersonPh: "వ్యక్తిని జోడించండి (ఉదా. అమ్మమ్మ)", addBtn: "జోడించు",
-    dutyPh: "బాధ్యత (ఉదా. ట్యూషన్ పికప్)", addDutyBtn: "బాధ్యత జోడించు", removeBtn: "తీసివేయి",
-    dutyCol: "బాధ్యత", addDutiesHint: "షెడ్యూల్ చూడటానికి బాధ్యతలు జోడించండి.",
-    emptySlots: (n, list) => `ఖాళీ సమయాలు (${n}): ${list}`,
-    allCovered: "ప్రతి రోజు అన్ని బాధ్యతలు పూర్తిగా ఉన్నాయి.", dutyAddedTitle: "బాధ్యత జోడించబడింది",
+    noSpikes: "ఎక్కువ రుసుములు ఏవీ కనిపించలేదు.", checkingAi: "మిత్ర ద్వారా తనిఖీ చేస్తోంది",
+    scamTitle: "స్కామ్ షీల్డ్ (SMS, WhatsApp & UPI తనిఖీ)",
+    scamHint: "అనుమానాస్పద సందేశం లేదా లింక్ పేస్ట్ చేయండి. మిత్ర భద్రతా సూచనలు ఇస్తుంది.",
+    scamPh: "ఉదాహరణ: ఈ రాత్రి విద్యుత్ నిలిపివేయబడుతుంది. bit.ly/pay క్లిక్ చేయండి...",
+    scamBtn: "సందేశం తనిఖీ చేయండి", scamEmptyWarn: "ముందు సందేశం పేస్ట్ చేయండి.",
+    scamHighTag: "అధిక స్కామ్ ప్రమాదం", scamMedTag: "జాగ్రత్తగా తనిఖీ చేయండి", scamLowTag: "తక్కువ హెచ్చరికలు",
+    redFlagsLbl: "ప్రమాద సంకేతాలు:", noRedFlags: "స్పష్టమైన ప్రమాద సంకేతాలు లేవు—అధికారికంగా నిర్ధారించుకోండి.",
+    scamLoggedTitle: "స్కామ్ తనిఖీ",
     routineTitle: "ఇంటి సేవ & భద్రతా జాబితా",
     routineHint: 'పని పూర్తయ్యాక "ఈరోజు పూర్తయింది" నొక్కండి. ఆలస్యమైనవి ముందుగా వస్తాయి.',
     everyDays: (d) => `ప్రతి ${d} రోజులకు`, neverDone: "ఎప్పుడూ చేయలేదు",
     overdueBy: (d) => `${d} రోజులు ఆలస్యం`, dueIn: (d) => `${d} రోజులలో గడువు`,
     dueOn: (date) => `గడువు ${date}`, doneToday: "ఈరోజు పూర్తయింది",
-    newTaskPh: "కొత్త పని (ఉదా. పెస్ట్ కంట్రోల్)", everyDaysPh: "ప్రతి … రోజులకు",
+    newTaskPh: "కొత్త పని (ఉదా. పెస్ట్ కంట్రోల్)", everyDaysPh: "ప్రతి … రోజులకు", addBtn: "జోడించు",
     taskDoneTitle: "పని పూర్తయింది", taskDoneBody: (name, d) => `${name}. తదుపరిది ${d} రోజుల తర్వాత.`,
     notifRoutineTitle: "ఘర్కేంద్ర దినచర్య", notifRoutineBody: (name, d) => `${name} — తదుపరిది ${d} రోజుల తర్వాత.`,
     aptTitle: "అపార్ట్‌మెంట్ ఫిర్యాదులు",
@@ -1027,7 +1151,6 @@ const I18N = {
     issuePh: "సమస్య (ఉదా. 3వ అంతస్తులో లిఫ్ట్ నిలిచింది)", logBtn: "నమోదు చేయి",
     reportedOn: (date) => `నమోదు ${date}`, noComplaints: "ఇంకా ఫిర్యాదులు నమోదు కాలేదు.",
     complaintLoggedTitle: "ఫిర్యాదు నమోదైంది", notifAptTitle: "ఘర్కేంద్ర అపార్ట్‌మెంట్",
-    days: { Mon: "సోమ", Tue: "మంగళ", Wed: "బుధ", Thu: "గురు", Fri: "శుక్ర", Sat: "శని", Sun: "ఆది" },
     cats: { Lift: "లిఫ్ట్", Water: "నీరు", Electricity: "విద్యుత్", Parking: "పార్కింగ్", Cleaning: "శుభ్రత", Security: "భద్రత", Other: "ఇతర" },
     statuses: { Reported: "నమోదైంది", "In progress": "ప్రగతిలో ఉంది", Resolved: "పరిష్కరించబడింది" },
     speechLang: "te-IN",
@@ -1042,34 +1165,43 @@ const I18N = {
     notifGranted: "ಅಧಿಸೂಚನೆಗಳು ಸಕ್ರಿಯವಾಗಿವೆ",
     notifDenied: "ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ",
     notifUnsupported: "ಇಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳು ಲಭ್ಯವಿಲ್ಲ",
-    tools: "ಸಾಧನಗಳು",
-    info: "ನನ್ನ ಮಾಹಿತಿ", infoSub: "ಮನೆಯ ಪ್ರೊಫೈಲ್ ಮತ್ತು ಉಳಿಸಿದ ವಿವರಗಳು", infoHeader: "ನನ್ನ ಮಾಹಿತಿ · ಮನೆಯ ಪ್ರೊಫೈಲ್",
-    infoTitle: "ನನ್ನ ಮನೆಯ ವಿವರಗಳು",
-    infoHint: "ನಿಮ್ಮ ಮನೆಯ ವಿವರಗಳನ್ನು ಒಮ್ಮೆ ನಮೂದಿಸಿ. ಎಲ್ಲವೂ ಈ ಸಾಧನದಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಯುತ್ತದೆ.",
+    tools: "ಸಾಧನಗಳು", acct: "ಖಾತೆ",
+    profile: "ಪ್ರೊಫೈಲ್", profileSub: "ಉಳಿಸಿದ ವಿವರ ನೋಡಿ & ಬದಲಿಸಿ", profileHeader: "ಪ್ರೊಫೈಲ್ · ಮನೆಯ ವಿವರಗಳು",
+    profileTitle: "ಉಳಿಸಿದ ಮನೆಯ ಪ್ರೊಫೈಲ್",
+    profileHint: "ನಿಮ್ಮ ಉಳಿಸಿದ ವಿವರಗಳು ಇಲ್ಲಿವೆ. ಬದಲಿಸಲು ಪ್ರೊಫೈಲ್ ಸಂಪಾದಿಸಿ ಒತ್ತಿ.",
+    editBtn: "ಪ್ರೊಫೈಲ್ ಸಂಪಾದಿಸಿ", saveInfoBtn: "ಬದಲಾವಣೆ ಉಳಿಸಿ", cancelEditBtn: "ರದ್ದುಮಾಡಿ",
+    notSet: "ಇನ್ನೂ ನಮೂದಿಸಿಲ್ಲ",
+    infoSavedMsg: "ಪ್ರೊಫೈಲ್ ನವೀಕರಿಸಿ ಉಳಿಸಲಾಗಿದೆ!",
+    obTitle: "ಘರ್ಕೇಂದ್ರಗೆ ಸ್ವಾಗತ · ನನ್ನ ಮಾಹಿತಿ",
+    obHint: "ಆರಂಭಿಸುವಾಗ ಮನೆಯ ವಿವರ ನಮೂದಿಸಿ. ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ಬದಲಿಸಬಹುದು.",
+    obSkip: "ಈಗ ಬಿಟ್ಟುಬಿಡಿ", obSave: "ಉಳಿಸಿ ಮತ್ತು ಆರಂಭಿಸಿ",
     lblHomeName: "ಕುಟುಂಬ / ಮನೆಯ ಹೆಸರು", phHomeName: "ಉದಾ. ಶರ್ಮಾ ಕುಟುಂಬ",
     lblCity: "ನಗರ ಮತ್ತು ರಾಜ್ಯ", phCity: "ಉದಾ. ಬೆಂಗಳೂರು, ಕರ್ನಾಟಕ",
     lblIncome: "ಮಾಸಿಕ ಕುಟುಂಬ ಆದಾಯ (₹)", phIncome: "ಉದಾ. 85000",
     lblFamilySize: "ಕುಟುಂಬ ಸದಸ್ಯರ ಸಂಖ್ಯೆ", phFamilySize: "ಉದಾ. 4",
     lblSociety: "ಅಪಾರ್ಟ್‌ಮೆಂಟ್ / ಸೊಸೈಟಿ ಹೆಸರು", phSociety: "ಉದಾ. ಶಾಂತಿ ನಿಕೇತನ",
-    lblEmergency: "ತುರ್ತು ಸಂಪರ್ಕ (ಹೆಸರು ಮತ್ತು ಫೋನ್)", phEmergency: "ಉದಾ. ಡಾ. ಮೆಹ್ತಾ · 9876543210",
-    lblNotes: "ಪ್ರಮುಖ ಮನೆಯ ಟಿಪ್ಪಣಿಗಳು (ವಿಮೆ, ಅಲರ್ಜಿ ಇತ್ಯಾದಿ)", phNotes: "ಉದಾ. ಆರೋಗ್ಯ ಪಾಲಿಸಿ #4412",
-    saveInfoBtn: "ವಿವರಗಳನ್ನು ಉಳಿಸಿ",
-    infoSavedMsg: "ಮನೆಯ ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ!",
+    lblEmergency: "ತುರ್ತು ಸಂಪರ್ಕ", phEmergency: "ಉದಾ. ಡಾ. ಮೆಹ್ತಾ · 9876543210",
+    lblNotes: "ಪ್ರಮುಖ ಮನೆಯ ಟಿಪ್ಪಣಿಗಳು", phNotes: "ಉದಾ. ಆರೋಗ್ಯ ಪಾಲಿಸಿ #4412",
     debt: "ಹಣಕಾಸು", debtSub: "ಸಾಲ ಮತ್ತು EMI ಯೋಜನೆ", debtHeader: "ಹಣಕಾಸು · ಸಾಲ ಮತ್ತು EMI ಯೋಜನೆ",
     bill: "ಆರೋಗ್ಯ", billSub: "ಆಸ್ಪತ್ರೆ ಬಿಲ್ ಪರಿಶೀಲನೆ (AI)", billHeader: "ಆರೋಗ್ಯ · ಆಸ್ಪತ್ರೆ ಬಿಲ್ ಪರಿಶೀಲನೆ",
-    family: "ಕುಟುಂಬ", familySub: "ಆರೈಕೆ ವೇಳಾಪಟ್ಟಿ", familyHeader: "ಕುಟುಂಬ · ಆರೈಕೆ ವೇಳಾಪಟ್ಟಿ",
+    scam: "ಸ್ಕ್ಯಾಮ್ ಶೀಲ್ಡ್", scamSub: "SMS, UPI ಮತ್ತು ಲಿಂಕ್ ತಪಾಸಣೆ", scamHeader: "ಸ್ಕ್ಯಾಮ್ ಶೀಲ್ಡ್ · ಸಂದೇಶ ತಪಾಸಣೆ",
     routine: "ದಿನಚರಿ", routineSub: "ಮನೆ ಸುರಕ್ಷತಾ ಪಟ್ಟಿ", routineHeader: "ದಿನಚರಿ · ಮನೆ ಸುರಕ್ಷತಾ ಪಟ್ಟಿ",
     apt: "ಅಪಾರ್ಟ್‌ಮೆಂಟ್", aptSub: "ದೂರುಗಳ ಟ್ರ್ಯಾಕರ್", aptHeader: "ಅಪಾರ್ಟ್‌ಮೆಂಟ್ · ದೂರುಗಳ ಟ್ರ್ಯಾಕರ್",
     history: "ಇತಿಹಾಸ", search: "ಇತಿಹಾಸ ಹುಡುಕಿ", clearHist: "ಇತಿಹಾಸ ಅಳಿಸಿ", noHist: "ಇನ್ನೂ ಯಾವುದೇ ಇತಿಹಾಸವಿಲ್ಲ.",
-    placeholder: "ಏನಾದರೂ ಕೇಳಿ…", send: "ಕಳುಹಿಸಿ", backChat: "← ಚಾಟ್‌ಗೆ ಹಿಂತಿರುಗಿ",
+    placeholder: "ಮಿತ್ರ ಅವರನ್ನು ಏನಾದರೂ ಕೇಳಿ…", send: "ಕಳುಹಿಸಿ", backChat: "← ಚಾಟ್‌ಗೆ ಹಿಂತಿರುಗಿ",
     welcomeTitle: "ನಮಸ್ತೆ 🙏",
-    welcomeBody: "ಓದು, ಹಣ, ಆರೋಗ್ಯ, ಮನೆ ಅಥವಾ ಯಾವುದೇ ಪ್ರಶ್ನೆ ಕೇಳಿ. ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಭಾಷೆಯಲ್ಲಿ ನಾನು ಉತ್ತರಿಸುತ್ತೇನೆ.",
+    welcomeBody: "ನಾನು ಮಿತ್ರ, ನಿಮ್ಮ ಮನೆಯ AI ಸಹಾಯಕ. ಓದು, ಹಣ, ಆರೋಗ್ಯ, ವಂಚನೆ ಅಥವಾ ಮನೆ ಬಗ್ಗೆ ಕೇಳಿ.",
     chip1: "ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆ ವಿವರಿಸಿ", chip1Q: "ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆಯನ್ನು ಸರಳವಾಗಿ ವಿವರಿಸಿ",
     chip2: "ಮನೆಯ ಬಜೆಟ್ ರೂಪಿಸಿ", chip2Q: "ಮಾಸಿಕ ಕುಟುಂಬ ಬಜೆಟ್ ಹೇಗೆ ಯೋಜಿಸಬೇಕು?",
     chip3: "ಮನೆ ಮಾಲೀಕರಿಗೆ ಸಂದೇಶ ಬರೆಯಿರಿ", chip3Q: "ದುರಸ್ತಿ ಕುರಿತು ಮನೆ ಮಾಲೀಕರಿಗೆ ಸಣ್ಣ ಸಭ್ಯ ಸಂದೇಶ ಬರೆಯಿರಿ",
-    thinking: "ಘರ್ಕೇಂದ್ರ ಯೋಚಿಸುತ್ತಿದೆ",
-    aiErr: "AI ಉತ್ತರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    thinking: "ಮಿತ್ರ ಯೋಚಿಸುತ್ತಿದೆ",
+    aiErr: "ಮಿತ್ರ ಉತ್ತರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     netErr: "ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವಿಲ್ಲ. ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್ ಪರಿಶೀಲಿಸಿ.",
+    mitraTitle: "ಮಿತ್ರ ಅವರನ್ನು ಕೇಳಿ",
+    mitraHint: "ಈ ಸೌಲಭ್ಯದಲ್ಲಿ ಸಂದೇಹವಿದೆಯೇ? ನೇರವಾಗಿ ಮಿತ್ರ ಕೇಳಿ—ಇತಿಹಾಸದಲ್ಲಿ ಈ ವಿಭಾಗದ ಹೆಸರಿನಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.",
+    mitraPh: "ಮಿತ್ರ ಅವರನ್ನು ಸಂದೇಹ ಕೇಳಿ…",
+    mitraBtn: "ಮಿತ್ರ ಕೇಳಿ",
+    mitraEmptyWarn: "ಮೊದಲು ಮಿತ್ರ ಅವರಿಗೆ ಪ್ರಶ್ನೆ ಬರೆಯಿರಿ.",
     debtTitle: "ಸಾಲ ಮತ್ತು EMI ಯೋಜನೆ",
     debtHint: "ಯಾವುದೇ ಮೌಲ್ಯವನ್ನು ಬದಲಾಯಿಸಿ. ಎಲ್ಲದಕ್ಕೂ ಕನಿಷ್ಠ ಪಾವತಿ ಮಾಡಲಾಗುತ್ತದೆ; ಹೆಚ್ಚುವರಿ ಹಣ ಹೆಚ್ಚು ಬಡ್ಡಿಯ ಸಾಲಕ್ಕೆ ಹೋಗುತ್ತದೆ.",
     phBalance: "ಬಾಕಿ ₹", phRate: "ವಾರ್ಷಿಕ ದರ %", phMin: "ಕನಿಷ್ಠ ₹/ತಿಂಗಳು",
@@ -1086,19 +1218,20 @@ const I18N = {
     checkBillBtn: "ನನ್ನ ಬಿಲ್ ಪರಿಶೀಲಿಸಿ", pasteChargeWarn: "ಕನಿಷ್ಠ ಒಂದು ಶುಲ್ಕವನ್ನು ನಮೂದಿಸಿ.",
     totalParsed: "ಒಟ್ಟು ಮೊತ್ತ:", highChargeNotes: "ಹೆಚ್ಚಿನ ಶುಲ್ಕದ ಟಿಪ್ಪಣಿಗಳು:",
     highChargeLine: (item, amt, label, typ) => `${item} (${amt}) ಸಾಮಾನ್ಯ ${label} (~${typ}) ಗಿಂತ ಹೆಚ್ಚಾಗಿದೆ.`,
-    noSpikes: "ಯಾವುದೇ ಸ್ಪಷ್ಟ ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ ಕಂಡುಬಂದಿಲ್ಲ.", checkingAi: "AI ಮೂಲಕ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ",
-    familyTitle: "ಕುಟುಂಬ ಆರೈಕೆ ವೇಳಾಪಟ್ಟಿ", peopleLabel: "ವ್ಯಕ್ತಿಗಳು:",
-    addPersonPh: "ವ್ಯಕ್ತಿಯನ್ನು ಸೇರಿಸಿ (ಉದಾ. ಅಜ್ಜಿ)", addBtn: "ಸೇರಿಸಿ",
-    dutyPh: "ಕೆಲಸ (ಉದಾ. ಟ್ಯೂಷನ್ ಪಿಕಪ್)", addDutyBtn: "ಕೆಲಸ ಸೇರಿಸಿ", removeBtn: "ತೆಗೆದುಹಾಕಿ",
-    dutyCol: "ಕೆಲಸ", addDutiesHint: "ವೇಳಾಪಟ್ಟಿ ನೋಡಲು ಕೆಲಸಗಳನ್ನು ಸೇರಿಸಿ.",
-    emptySlots: (n, list) => `ಖಾಲಿ ಸ್ಥಳಗಳು (${n}): ${list}`,
-    allCovered: "ಪ್ರತಿ ದಿನವೂ ಎಲ್ಲಾ ಕೆಲಸಗಳಿಗೆ ವ್ಯವಸ್ಥೆ ಇದೆ.", dutyAddedTitle: "ಕೆಲಸ ಸೇರಿಸಲಾಗಿದೆ",
+    noSpikes: "ಯಾವುದೇ ಸ್ಪಷ್ಟ ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ ಕಂಡುಬಂದಿಲ್ಲ.", checkingAi: "ಮಿತ್ರ ಮೂಲಕ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ",
+    scamTitle: "ಸ್ಕ್ಯಾಮ್ ಶೀಲ್ಡ್ (SMS, WhatsApp ಮತ್ತು UPI ತಪಾಸಣೆ)",
+    scamHint: "ಅನುಮಾನಾಸ್ಪದ ಸಂದೇಶ ಅಥವಾ ಲಿಂಕ್ ಅಂಟಿಸಿ. ಮಿತ್ರ ಸುರಕ್ಷಾ ಸಲಹೆ ನೀಡುತ್ತದೆ.",
+    scamPh: "ಉದಾಹರಣೆ: ಇಂದು ರಾತ್ರಿ ವಿದ್ಯುತ್ ಕಡಿತವಾಗುತ್ತದೆ. bit.ly/pay ಕ್ಲಿಕ್ ಮಾಡಿ...",
+    scamBtn: "ಸಂದೇಶ ಪರಿಶೀಲಿಸಿ", scamEmptyWarn: "ಮೊದಲು ಸಂದೇಶ ಅಂಟಿಸಿ.",
+    scamHighTag: "ಹೆಚ್ಚಿನ ವಂಚನೆ ಅಪಾಯ", scamMedTag: "ಎಚ್ಚರಿಕೆಯಿಂದ ಪರಿಶೀಲಿಸಿ", scamLowTag: "ಕಡಿಮೆ ಎಚ್ಚರಿಕೆ",
+    redFlagsLbl: "ಅಪಾಯದ ಸೂಚನೆಗಳು:", noRedFlags: "ಸ್ಪಷ್ಟ ಅಪಾಯದ ಸೂಚನೆ ಕಂಡುಬಂದಿಲ್ಲ—ಅಧಿಕೃತ ಮೂಲ ಖಚಿತಪಡಿಸಿ.",
+    scamLoggedTitle: "ಸ್ಕ್ಯಾಮ್ ತಪಾಸಣೆ",
     routineTitle: "ಮನೆ ಸೇವೆ ಮತ್ತು ಸುರಕ್ಷತಾ ಪಟ್ಟಿ",
     routineHint: 'ಕೆಲಸ ಮುಗಿದ ನಂತರ "ಇಂದು ಪೂರ್ಣವಾಗಿದೆ" ಒತ್ತಿ. ಬಾಕಿ ಕೆಲಸಗಳು ಮೊದಲು ಬರುತ್ತವೆ.',
     everyDays: (d) => `ಪ್ರತಿ ${d} ದಿನಗಳಿಗೊಮ್ಮೆ`, neverDone: "ಎಂದಿಗೂ ಮಾಡಿಲ್ಲ",
     overdueBy: (d) => `${d} ದಿನಗಳಿಂದ ಬಾಕಿ`, dueIn: (d) => `${d} ದಿನಗಳಲ್ಲಿ ಬಾಕಿ`,
     dueOn: (date) => `ನಿಗದಿತ ದಿನಾಂಕ ${date}`, doneToday: "ಇಂದು ಪೂರ್ಣವಾಗಿದೆ",
-    newTaskPh: "ಹೊಸ ಕೆಲಸ (ಉದಾ. ಕೀಟ ನಿಯಂತ್ರಣ)", everyDaysPh: "ಪ್ರತಿ … ದಿನಗಳಿಗೊಮ್ಮೆ",
+    newTaskPh: "ಹೊಸ ಕೆಲಸ (ಉದಾ. ಕೀಟ ನಿಯಂತ್ರಣ)", everyDaysPh: "ಪ್ರತಿ … ದಿನಗಳಿಗೊಮ್ಮೆ", addBtn: "ಸೇರಿಸಿ",
     taskDoneTitle: "ಕೆಲಸ ಪೂರ್ಣವಾಗಿದೆ", taskDoneBody: (name, d) => `${name}. ಮುಂದಿನದು ${d} ದಿನಗಳ ನಂತರ.`,
     notifRoutineTitle: "ಘರ್ಕೇಂದ್ರ ದಿನಚರಿ", notifRoutineBody: (name, d) => `${name} — ಮುಂದಿನದು ${d} ದಿನಗಳ ನಂತರ.`,
     aptTitle: "ಅಪಾರ್ಟ್‌ಮೆಂಟ್ ದೂರುಗಳು",
@@ -1107,13 +1240,77 @@ const I18N = {
     issuePh: "ಸಮಸ್ಯೆ (ಉದಾ. 3ನೇ ಮಹಡಿಯಲ್ಲಿ ಲಿಫ್ಟ್ ನಿಂತಿದೆ)", logBtn: "ದಾಖಲಿಸಿ",
     reportedOn: (date) => `ದಾಖಲಿಸಿದ್ದು ${date}`, noComplaints: "ಇನ್ನೂ ಯಾವುದೇ ದೂರು ದಾಖಲಾಗಿಲ್ಲ.",
     complaintLoggedTitle: "ದೂರು ದಾಖಲಾಗಿದೆ", notifAptTitle: "ಘರ್ಕೇಂದ್ರ ಅಪಾರ್ಟ್‌ಮೆಂಟ್",
-    days: { Mon: "ಸೋಮ", Tue: "ಮಂಗಳ", Wed: "ಬುಧ", Thu: "ಗುರು", Fri: "ಶುಕ್ರ", Sat: "ಶನಿ", Sun: "ಭಾನು" },
     cats: { Lift: "ಲಿಫ್ಟ್", Water: "ನೀರು", Electricity: "ವಿದ್ಯುತ್", Parking: "ಪಾರ್ಕಿಂಗ್", Cleaning: "ಸ್ವಚ್ಛತೆ", Security: "ಸುರಕ್ಷತೆ", Other: "ಇತರೆ" },
     statuses: { Reported: "ದಾಖಲಿಸಲಾಗಿದೆ", "In progress": "ಪ್ರಗತಿಯಲ್ಲಿದೆ", Resolved: "ಪರಿಹರಿಸಲಾಗಿದೆ" },
     speechLang: "kn-IN",
   },
 };
 const tr = () => I18N[S.lang] || I18N.en;
+
+function featureLabel(key) {
+  const t = tr();
+  if (key === "profile") return t.profile;
+  if (key === "debt") return t.debt;
+  if (key === "bill") return t.bill;
+  if (key === "scam") return t.scam;
+  if (key === "routine") return t.routine;
+  if (key === "apartment") return t.apt;
+  return t.modChat;
+}
+
+// ---------- First-time setup modal ----------
+function applyOnboardingLang() {
+  const t = tr();
+  $("obTitle").textContent = t.obTitle;
+  $("obHint").textContent = t.obHint;
+  $("obLblHome").textContent = t.lblHomeName;
+  $("obHomeName").placeholder = t.phHomeName;
+  $("obLblCity").textContent = t.lblCity;
+  $("obCity").placeholder = t.phCity;
+  $("obLblIncome").textContent = t.lblIncome;
+  $("obIncome").placeholder = t.phIncome;
+  $("obLblFamily").textContent = t.lblFamilySize;
+  $("obFamilySize").placeholder = t.phFamilySize;
+  $("obLblSociety").textContent = t.lblSociety;
+  $("obSociety").placeholder = t.phSociety;
+  $("obLblEmerg").textContent = t.lblEmergency;
+  $("obEmergency").placeholder = t.phEmergency;
+  $("obLblNotes").textContent = t.lblNotes;
+  $("obNotes").placeholder = t.phNotes;
+  $("obSkip").textContent = t.obSkip;
+  $("obSave").textContent = t.obSave;
+}
+
+function maybeShowFirstTimeInfo() {
+  const p = S.profile || {};
+  const hasAnyInfo = Boolean(p.homeName || p.city || p.income || p.familySize || p.society || p.emergencyContact || p.notes);
+  if (!S.onboardSeen && !hasAnyInfo) {
+    applyOnboardingLang();
+    $("onboardModal").hidden = false;
+  }
+}
+
+$("obSave").onclick = () => {
+  S.profile = {
+    homeName: $("obHomeName").value.trim(),
+    city: $("obCity").value.trim(),
+    income: $("obIncome").value.trim(),
+    familySize: $("obFamilySize").value.trim(),
+    society: $("obSociety").value.trim(),
+    emergencyContact: $("obEmergency").value.trim(),
+    notes: $("obNotes").value.trim(),
+  };
+  S.onboardSeen = true;
+  save();
+  $("onboardModal").hidden = true;
+  renderAll();
+};
+
+$("obSkip").onclick = () => {
+  S.onboardSeen = true;
+  save();
+  $("onboardModal").hidden = true;
+};
 
 // ---------- Home Readiness Score ----------
 function calcReadiness() {
@@ -1141,10 +1338,10 @@ function updateReadiness() {
 
 function toolHeader(key) {
   const t = tr();
-  if (key === "info") return t.infoHeader;
+  if (key === "profile") return t.profileHeader;
   if (key === "debt") return t.debtHeader;
   if (key === "bill") return t.billHeader;
-  if (key === "family") return t.familyHeader;
+  if (key === "scam") return t.scamHeader;
   if (key === "routine") return t.routineHeader;
   if (key === "apartment") return t.aptHeader;
   return "GharKendra";
@@ -1161,14 +1358,15 @@ function applyLanguage() {
   $("toolDemoBtn").textContent = t.toolDemoBtn;
   $("exportBtn").textContent = t.exportBtn;
   $("toolsLabel").textContent = t.tools;
-  $("tInfo").textContent = t.info;
-  $("tInfoSub").textContent = t.infoSub;
+  $("acctLabel").textContent = t.acct;
+  $("tProfile").textContent = t.profile;
+  $("tProfileSub").textContent = t.profileSub;
   $("tDebt").textContent = t.debt;
   $("tDebtSub").textContent = t.debtSub;
   $("tBill").textContent = t.bill;
   $("tBillSub").textContent = t.billSub;
-  $("tFamily").textContent = t.family;
-  $("tFamilySub").textContent = t.familySub;
+  $("tScam").textContent = t.scam;
+  $("tScamSub").textContent = t.scamSub;
   $("tRoutine").textContent = t.routine;
   $("tRoutineSub").textContent = t.routineSub;
   $("tApt").textContent = t.apt;
@@ -1179,6 +1377,7 @@ function applyLanguage() {
   $("input").placeholder = t.placeholder;
   $("send").textContent = t.send;
   $("backChat").textContent = t.backChat;
+  if (!$("onboardModal").hidden) applyOnboardingLang();
   updateReadiness();
   updateNotifUI();
 }
@@ -1280,7 +1479,7 @@ async function ask(task, messages) {
     const r = await fetch("/api/ai", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ task, lang: S.lang, profile: profileSummary(), messages }),
+      body: JSON.stringify({ task, assistant: "Mitra", lang: S.lang, profile: profileSummary(), messages }),
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return { ok: false, error: d.error || t.aiErr };
@@ -1295,7 +1494,7 @@ const curSess = () => S.sessions.find((s) => s.id === S.cur);
 
 function newChat() {
   const t = tr();
-  const s = { id: "c" + Date.now().toString(36), title: t.newChatTitle, module: t.modChat, messages: [] };
+  const s = { id: "c" + Date.now().toString(36), title: t.newChatTitle, moduleKey: "chat", module: t.modChat, messages: [] };
   S.sessions.unshift(s);
   S.cur = s.id;
   tool = null;
@@ -1309,10 +1508,12 @@ async function sendChat(text) {
   if (!text || busy) return;
   if (!curSess()) newChat();
   const s = curSess();
+  s.moduleKey = s.moduleKey || "chat";
+  s.module = featureLabel(s.moduleKey);
   $("input").value = "";
   autoGrowInput();
   s.messages.push({ role: "user", text });
-  if (s.title === "New chat" || s.title === tr().newChatTitle) s.title = text.slice(0, 40);
+  if (s.title === "New chat" || s.title === tr().newChatTitle) s.title = text.slice(0, 42);
   busy = true;
   renderAll();
   const r = await ask("general", s.messages);
@@ -1354,8 +1555,16 @@ function renderMessages() {
 }
 
 // ---------- Sidebar history ----------
-function logActivity(module, title, body) {
-  S.sessions.unshift({ id: "a" + Date.now().toString(36), title, module, messages: [{ role: "model", text: body }] });
+function logActivity(moduleKey, title, body) {
+  const label = featureLabel(moduleKey);
+  const id = "a" + Date.now().toString(36);
+  S.sessions.unshift({
+    id,
+    title: String(title || label).slice(0, 46),
+    moduleKey,
+    module: label,
+    messages: [{ role: "model", text: body }],
+  });
   S.sessions = S.sessions.slice(0, 100);
   save();
   renderSidebar();
@@ -1364,14 +1573,23 @@ function logActivity(module, title, body) {
 function renderSidebar() {
   const t = tr();
   const q = $("search").value.trim().toLowerCase();
-  const items = S.sessions.filter((s) => !q || s.title.toLowerCase().includes(q));
+  const items = S.sessions.filter((s) => {
+    const modName = featureLabel(s.moduleKey || "chat").toLowerCase();
+    return !q || s.title.toLowerCase().includes(q) || modName.includes(q);
+  });
   $("histCount").textContent = S.sessions.length;
   $("historyList").innerHTML = items.length
-    ? items.map((s) => `
-        <div class="hitem ${s.id === S.cur && !tool ? "on" : ""}">
-          <button class="hsel" data-id="${s.id}"><span>${esc(s.title)}</span><small>${esc(s.module)}</small></button>
-          <button class="hdel" data-del="${s.id}" aria-label="Delete">✕</button>
-        </div>`).join("")
+    ? items.map((s) => {
+        const modText = featureLabel(s.moduleKey || "chat");
+        return `
+          <div class="hitem ${s.id === S.cur && !tool ? "on" : ""}">
+            <button class="hsel" data-id="${s.id}">
+              <small>${esc(modText)}</small>
+              <span>${esc(s.title)}</span>
+            </button>
+            <button class="hdel" data-del="${s.id}" aria-label="Delete">✕</button>
+          </div>`;
+      }).join("")
     : `<p class="hint" style="padding:4px 6px;margin:0;font-size:.82rem">${esc(t.noHist)}</p>`;
 
   document.querySelectorAll(".hsel").forEach((b) => (b.onclick = () => {
@@ -1386,6 +1604,59 @@ function renderSidebar() {
   document.querySelectorAll(".tool-btn").forEach((b) => b.classList.toggle("on", b.dataset.tool === tool));
 }
 
+// ---------- Ask Mitra inside any Feature ----------
+function mitraBoxHtml(featureKey, contextNote) {
+  const t = tr();
+  const fName = featureLabel(featureKey);
+  return `
+    <div class="mitra-box" data-fctx="${esc(contextNote)}">
+      <h2 style="font-size:1.05rem">${esc(t.mitraTitle)} · <span style="color:var(--cyan)">${esc(fName)}</span></h2>
+      <p class="hint">${esc(t.mitraHint)}</p>
+      <div class="mitra-row">
+        <input id="mitraQ" placeholder="${esc(t.mitraPh)}">
+        <button class="small primary" id="mitraAskBtn" style="white-space:nowrap">${esc(t.mitraBtn)}</button>
+      </div>
+      <div id="mitraOut" class="result"></div>
+    </div>`;
+}
+
+function bindMitra(featureKey) {
+  const btn = $("mitraAskBtn");
+  if (!btn) return;
+  btn.onclick = async () => {
+    const t = tr();
+    const q = $("mitraQ").value.trim();
+    const out = $("mitraOut");
+    const ctx = document.querySelector(".mitra-box")?.dataset.fctx || "";
+    if (!q) { out.innerHTML = `<span class="warn">${esc(t.mitraEmptyWarn)}</span>`; return; }
+
+    btn.disabled = true;
+    out.innerHTML = `<p class="typing">${esc(t.thinking)}<span class="dots"></span></p>`;
+
+    const promptText = `[Feature: ${featureLabel(featureKey)}] ${ctx ? `Context: ${ctx}. ` : ""}User doubt: ${q}`;
+    const r = await ask(featureKey, [{ role: "user", text: promptText }]);
+    btn.disabled = false;
+
+    const replyText = r.ok ? r.text : "⚠️ " + r.error;
+    out.innerHTML = `<div class="aireply">${fmt(replyText)}</div>`;
+
+    const s = {
+      id: "m" + Date.now().toString(36),
+      title: q.slice(0, 44),
+      moduleKey: featureKey,
+      module: featureLabel(featureKey),
+      messages: [
+        { role: "user", text: q },
+        { role: "model", text: replyText },
+      ],
+    };
+    S.sessions.unshift(s);
+    S.sessions = S.sessions.slice(0, 100);
+    save();
+    renderSidebar();
+  };
+}
+
 // ---------- Demo & Export ----------
 function loadDemoData() {
   const t = tr();
@@ -1398,17 +1669,13 @@ function loadDemoData() {
     emergencyContact: "Dr. Patel · 9825012345",
     notes: "Family Floater Health Policy #GK-8891, 1000L overhead tank",
   };
+  S.onboardSeen = true;
+  $("onboardModal").hidden = true;
   S.extra = 8000;
   S.debts = [
     { name: "Credit card", balance: 60000, rate: 36, minPay: 3000 },
     { name: "Home top-up", balance: 180000, rate: 11.2, minPay: 4800 },
     { name: "Car loan", balance: 250000, rate: 9.5, minPay: 6000 },
-  ];
-  S.members = ["Parent A", "Parent B", "Grandparent"];
-  S.duties = [
-    { name: "School pickup", day: "Mon", who: "Parent A" },
-    { name: "School pickup", day: "Tue", who: "Parent B" },
-    { name: "Evening walk", day: "Wed", who: "Grandparent" },
   ];
   S.tasks = [
     { name: "Water tank cleaning", every: 180, last: today() },
@@ -1479,7 +1746,7 @@ function bindScrollProgress() {
   $("toolView").addEventListener("scroll", () => update($("toolView")));
 }
 
-// ---------- Tools ----------
+// ---------- Tools & Profile ----------
 function planDebts(debts, extra) {
   const items = debts.map((d) => ({ ...d, interest: 0 }));
   let month = 0;
@@ -1496,70 +1763,100 @@ function planDebts(debts, extra) {
 }
 
 const TOOLS = {
-  info: {
+  profile: {
     render() {
       const t = tr();
       const p = S.profile || {};
-      $("toolBody").innerHTML = `
-        <div class="card">
-          <h2>${esc(t.infoTitle)}</h2>
-          <p class="hint">${esc(t.infoHint)}</p>
-          <div class="grid2">
-            <div>
-              <label>${esc(t.lblHomeName)}</label>
-              <input data-pk="homeName" value="${esc(p.homeName || "")}" placeholder="${esc(t.phHomeName)}">
-            </div>
-            <div>
-              <label>${esc(t.lblCity)}</label>
-              <input data-pk="city" value="${esc(p.city || "")}" placeholder="${esc(t.phCity)}">
-            </div>
-            <div>
-              <label>${esc(t.lblIncome)}</label>
-              <input type="number" data-pk="income" value="${esc(p.income || "")}" placeholder="${esc(t.phIncome)}">
-            </div>
-            <div>
-              <label>${esc(t.lblFamilySize)}</label>
-              <input type="number" data-pk="familySize" value="${esc(p.familySize || "")}" placeholder="${esc(t.phFamilySize)}">
-            </div>
-            <div>
-              <label>${esc(t.lblSociety)}</label>
-              <input data-pk="society" value="${esc(p.society || "")}" placeholder="${esc(t.phSociety)}">
-            </div>
-            <div>
-              <label>${esc(t.lblEmergency)}</label>
-              <input data-pk="emergencyContact" value="${esc(p.emergencyContact || "")}" placeholder="${esc(t.phEmergency)}">
-            </div>
-          </div>
-          <label>${esc(t.lblNotes)}</label>
-          <textarea rows="3" data-pk="notes" placeholder="${esc(t.phNotes)}">${esc(p.notes || "")}</textarea>
-          <button class="primary" id="saveInfoBtn">${esc(t.saveInfoBtn)}</button>
-          <div id="infoOut" class="result"></div>
-        </div>`;
-      attachCardTilt();
+      const val = (v) => (v && String(v).trim() ? esc(v) : `<span class="hint">${esc(t.notSet)}</span>`);
 
-      const syncProfile = () => {
-        S.profile = S.profile || {};
-        document.querySelectorAll("[data-pk]").forEach((el) => {
-          S.profile[el.dataset.pk] = el.value.trim();
-        });
-        save();
-      };
-
-      document.querySelectorAll("[data-pk]").forEach((el) => {
-        el.oninput = syncProfile;
-      });
-
-      $("saveInfoBtn").onclick = () => {
-        syncProfile();
-        $("infoOut").innerHTML = `<span class="ok">✔ ${esc(t.infoSavedMsg)}</span>`;
-        logActivity(t.info, t.infoTitle, `${S.profile.homeName || "Household"} (${S.profile.city || ""})`);
-      };
+      if (!editingProfile) {
+        $("toolBody").innerHTML = `
+          <div class="card">
+            <div class="prof-head">
+              <div>
+                <h2>${esc(t.profileTitle)}</h2>
+                <p class="hint" style="margin:0">${esc(t.profileHint)}</p>
+              </div>
+              <button class="primary" id="editProfBtn" style="margin-top:0">${esc(t.editBtn)}</button>
+            </div>
+            <div class="prof-list">
+              <div class="prof-item"><small>${esc(t.lblHomeName)}</small><strong>${val(p.homeName)}</strong></div>
+              <div class="prof-item"><small>${esc(t.lblCity)}</small><strong>${val(p.city)}</strong></div>
+              <div class="prof-item"><small>${esc(t.lblIncome)}</small><strong>${p.income ? esc(inr(p.income)) : `<span class="hint">${esc(t.notSet)}</span>`}</strong></div>
+              <div class="prof-item"><small>${esc(t.lblFamilySize)}</small><strong>${val(p.familySize)}</strong></div>
+              <div class="prof-item"><small>${esc(t.lblSociety)}</small><strong>${val(p.society)}</strong></div>
+              <div class="prof-item"><small>${esc(t.lblEmergency)}</small><strong>${val(p.emergencyContact)}</strong></div>
+              <div class="prof-item full"><small>${esc(t.lblNotes)}</small><strong>${val(p.notes)}</strong></div>
+            </div>
+            <div id="profOut" class="result"></div>
+          </div>`;
+        attachCardTilt();
+        $("editProfBtn").onclick = () => {
+          editingProfile = true;
+          TOOLS.profile.render();
+        };
+      } else {
+        $("toolBody").innerHTML = `
+          <div class="card">
+            <h2>${esc(t.editBtn)}</h2>
+            <div class="grid2">
+              <div>
+                <label>${esc(t.lblHomeName)}</label>
+                <input data-pk="homeName" value="${esc(p.homeName || "")}" placeholder="${esc(t.phHomeName)}">
+              </div>
+              <div>
+                <label>${esc(t.lblCity)}</label>
+                <input data-pk="city" value="${esc(p.city || "")}" placeholder="${esc(t.phCity)}">
+              </div>
+              <div>
+                <label>${esc(t.lblIncome)}</label>
+                <input type="number" data-pk="income" value="${esc(p.income || "")}" placeholder="${esc(t.phIncome)}">
+              </div>
+              <div>
+                <label>${esc(t.lblFamilySize)}</label>
+                <input type="number" data-pk="familySize" value="${esc(p.familySize || "")}" placeholder="${esc(t.phFamilySize)}">
+              </div>
+              <div>
+                <label>${esc(t.lblSociety)}</label>
+                <input data-pk="society" value="${esc(p.society || "")}" placeholder="${esc(t.phSociety)}">
+              </div>
+              <div>
+                <label>${esc(t.lblEmergency)}</label>
+                <input data-pk="emergencyContact" value="${esc(p.emergencyContact || "")}" placeholder="${esc(t.phEmergency)}">
+              </div>
+            </div>
+            <label>${esc(t.lblNotes)}</label>
+            <textarea rows="3" data-pk="notes" placeholder="${esc(t.phNotes)}">${esc(p.notes || "")}</textarea>
+            <div class="onboard-actions" style="justify-content:flex-start">
+              <button class="primary" id="saveProfBtn" style="margin-top:0">${esc(t.saveInfoBtn)}</button>
+              <button id="cancelProfBtn">${esc(t.cancelEditBtn)}</button>
+            </div>
+          </div>`;
+        attachCardTilt();
+        $("saveProfBtn").onclick = () => {
+          S.profile = S.profile || {};
+          document.querySelectorAll("[data-pk]").forEach((el) => {
+            S.profile[el.dataset.pk] = el.value.trim();
+          });
+          S.onboardSeen = true;
+          editingProfile = false;
+          save();
+          TOOLS.profile.render();
+          $("profOut").innerHTML = `<span class="ok">✔ ${esc(t.infoSavedMsg)}</span>`;
+          logActivity("profile", t.profileTitle, `${S.profile.homeName || t.profile} (${S.profile.city || ""})`);
+        };
+        $("cancelProfBtn").onclick = () => {
+          editingProfile = false;
+          TOOLS.profile.render();
+        };
+      }
     },
   },
 
   debt: {
     render() {
       const t = tr();
+      const debtCtx = S.debts.map((d) => `${d.name}: ₹${d.balance} @ ${d.rate}%`).join(", ");
       $("toolBody").innerHTML = `
         <div class="card">
           <h2>${esc(t.debtTitle)}</h2>
@@ -1576,8 +1873,11 @@ const TOOLS = {
           <input id="extra" type="number" value="${S.extra}">
           <button class="primary" id="planBtn">${esc(t.makePlan)}</button>
           <div id="debtOut" class="result"></div>
+          ${mitraBoxHtml("debt", debtCtx)}
         </div>`;
       attachCardTilt();
+      bindMitra("debt");
+
       document.querySelectorAll("[data-i]").forEach((inp) => (inp.onchange = () => {
         const d = S.debts[+inp.dataset.i];
         d[inp.dataset.k] = inp.dataset.k === "name" ? inp.value : +inp.value;
@@ -1597,7 +1897,7 @@ const TOOLS = {
           <p><b>${esc(t.debtFreeIn)}</b> ${r.months} ${esc(t.monthsUnit)}</p>
           <p><b>${esc(t.totalInterest)}</b> ${inr(r.interest)}</p>
           <p class="hint">${esc(t.debtEstHint)}</p>`;
-        logActivity(t.debt, t.debtPlanTitle, `${t.debtFreeIn} ${r.months} ${t.monthsUnit}. ${t.totalInterest} ${inr(r.interest)}. ${order.join(" → ")}.`);
+        logActivity("debt", t.debtPlanTitle, `${t.debtFreeIn} ${r.months} ${t.monthsUnit}. ${t.totalInterest} ${inr(r.interest)}. ${order.join(" → ")}.`);
       };
     },
   },
@@ -1609,64 +1909,32 @@ const TOOLS = {
         <div class="card">
           <h2>${esc(t.billTitle)}</h2>
           <p class="hint">${t.billHint}</p>
-          <textarea id="billText" rows="6" style="width:100%" placeholder="${esc(t.billPh)}"></textarea>
+          <textarea id="billText" rows="5" style="width:100%" placeholder="${esc(t.billPh)}"></textarea>
           <button class="primary" id="billBtn">${esc(t.checkBillBtn)}</button>
           <div id="billOut" class="result"></div>
+          ${mitraBoxHtml("bill", "Hospital billing & charges")}
         </div>`;
       attachCardTilt();
+      bindMitra("bill");
       $("billBtn").onclick = checkBill;
     },
   },
 
-  family: {
+  scam: {
     render() {
       const t = tr();
-      const names = [...new Set(S.duties.map((d) => d.name))];
-      const gaps = [];
-      let table = `<p class="hint">${esc(t.addDutiesHint)}</p>`;
-      if (names.length) {
-        table = `<table><tr><th>${esc(t.dutyCol)}</th>${DAYS.map((d) => `<th>${esc(t.days[d] || d)}</th>`).join("")}</tr>` +
-          names.map((n) => `<tr><td>${esc(n)}</td>` + DAYS.map((day) => {
-            const h = S.duties.find((d) => d.name === n && d.day === day);
-            if (!h) { gaps.push(`${t.days[day] || day}: ${n}`); return `<td class="gap">—</td>`; }
-            return `<td class="cover">${esc(h.who)}</td>`;
-          }).join("") + `</tr>`).join("") + `</table>`;
-      }
-      const gapHtml = gaps.length
-        ? `<p class="warn">${esc(t.emptySlots(gaps.length, gaps.join("; ")))}</p>`
-        : (names.length ? `<p class="ok">${esc(t.allCovered)}</p>` : "");
-
       $("toolBody").innerHTML = `
         <div class="card">
-          <h2>${esc(t.familyTitle)}</h2>
-          <p class="hint">${esc(t.peopleLabel)} ${S.members.map(esc).join(", ")}</p>
-          <div class="row3"><input id="mName" placeholder="${esc(t.addPersonPh)}"><span></span><button class="small" id="mAdd">${esc(t.addBtn)}</button></div>
-          <div class="row3">
-            <input id="dName" placeholder="${esc(t.dutyPh)}">
-            <select id="dDay">${DAYS.map((d) => `<option value="${d}">${esc(t.days[d] || d)}</option>`).join("")}</select>
-            <select id="dWho">${S.members.map((m) => `<option>${esc(m)}</option>`).join("")}</select>
-          </div>
-          <button class="small" id="dAdd">${esc(t.addDutyBtn)}</button>
-          <div style="margin-top:12px">${S.duties.map((d, i) => `
-            <div class="row3"><span>${esc(t.days[d.day] || d.day)}: ${esc(d.name)}</span><span>${esc(d.who)}</span><button class="small danger" data-rmd="${i}">${esc(t.removeBtn)}</button></div>`).join("")}</div>
-          <div style="margin-top:12px">${table}</div>
-          ${gapHtml}
+          <h2>${esc(t.scamTitle)}</h2>
+          <p class="hint">${esc(t.scamHint)}</p>
+          <textarea id="scamText" rows="5" placeholder="${esc(t.scamPh)}"></textarea>
+          <button class="primary" id="scamBtn">${esc(t.scamBtn)}</button>
+          <div id="scamOut" class="result"></div>
+          ${mitraBoxHtml("scam", "Suspicious messages, UPI/OTP requests, fake bills & links")}
         </div>`;
       attachCardTilt();
-
-      $("mAdd").onclick = () => {
-        const n = $("mName").value.trim();
-        if (!n || S.members.includes(n)) return;
-        S.members.push(n); save(); renderAll();
-      };
-      $("dAdd").onclick = () => {
-        const name = $("dName").value.trim();
-        if (!name) return;
-        const day = $("dDay").value;
-        S.duties.push({ name, day, who: $("dWho").value });
-        save(); logActivity(t.family, t.dutyAddedTitle, `${t.days[day] || day}: ${name}`); renderAll();
-      };
-      on("[data-rmd]", (el) => { S.duties.splice(+el.dataset.rmd, 1); save(); renderAll(); });
+      bindMitra("scam");
+      $("scamBtn").onclick = scanScam;
     },
   },
 
@@ -1684,6 +1952,8 @@ const TOOLS = {
         return { t: task, i, st, tag, rank: left === null ? -1e6 : left };
       }).sort((a, b) => a.rank - b.rank);
 
+      const routineCtx = rows.map((r) => `${r.t.name} (${r.st})`).join(", ");
+
       $("toolBody").innerHTML = `
         <div class="card">
           <h2>${esc(t.routineTitle)}</h2>
@@ -1699,13 +1969,15 @@ const TOOLS = {
             <input id="tDays" type="number" min="1" placeholder="${esc(t.everyDaysPh)}">
             <button class="small" id="tAdd">${esc(t.addBtn)}</button>
           </div>
+          ${mitraBoxHtml("routine", routineCtx)}
         </div>`;
       attachCardTilt();
+      bindMitra("routine");
 
       on("[data-done]", (el) => {
         const item = S.tasks[+el.dataset.done];
         item.last = today(); save();
-        logActivity(t.routine, t.taskDoneTitle, t.taskDoneBody(item.name, item.every));
+        logActivity("routine", t.taskDoneTitle, t.taskDoneBody(item.name, item.every));
         notifyUser(t.notifRoutineTitle, t.notifRoutineBody(item.name, item.every));
         renderAll();
       });
@@ -1729,6 +2001,7 @@ const TOOLS = {
       const avg = done.length ? (done.reduce((s, c) => s + dBetween(c.reported, c.resolvedOn), 0) / done.length).toFixed(1) : t.noneYet;
       const catKeys = ["Lift", "Water", "Electricity", "Parking", "Cleaning", "Security", "Other"];
       const stKeys = ["Reported", "In progress", "Resolved"];
+      const aptCtx = `Open: ${open.length}, Escalate (>7d): ${late}`;
 
       $("toolBody").innerHTML = `
         <div class="card">
@@ -1746,15 +2019,17 @@ const TOOLS = {
               <select data-st="${i}">${stKeys.map((s) => `<option value="${s}" ${s === c.status ? "selected" : ""}>${esc(t.statuses[s] || s)}</option>`).join("")}</select>
               <button class="small danger" data-rmc="${i}">✕</button>
             </div>`).join("") || `<p class="hint">${esc(t.noComplaints)}</p>`}</div>
+          ${mitraBoxHtml("apartment", aptCtx)}
         </div>`;
       attachCardTilt();
+      bindMitra("apartment");
 
       $("cAdd").onclick = () => {
         const text = $("cText").value.trim();
         if (!text) return;
         const cat = $("cCat").value;
         S.complaints.push({ text, cat, reported: today(), status: "Reported", resolvedOn: null });
-        save(); logActivity(t.apt, t.complaintLoggedTitle, `${t.cats[cat] || cat}: ${text}`);
+        save(); logActivity("apartment", t.complaintLoggedTitle, `${t.cats[cat] || cat}: ${text}`);
         notifyUser(t.notifAptTitle, `${t.cats[cat] || cat}: ${text}`);
         renderAll();
       };
@@ -1768,6 +2043,37 @@ const TOOLS = {
     },
   },
 };
+
+async function scanScam() {
+  const t = tr();
+  const raw = $("scamText").value.trim();
+  const out = $("scamOut");
+  if (!raw) { out.innerHTML = `<span class="warn">${esc(t.scamEmptyWarn)}</span>`; return; }
+
+  const hits = SCAM_RULES.filter((r) => r.re.test(raw)).map((r) => r.reason);
+  const tagClass = hits.length >= 2 ? "red" : (hits.length === 1 ? "amber" : "green");
+  const tagLabel = hits.length >= 2 ? t.scamHighTag : (hits.length === 1 ? t.scamMedTag : t.scamLowTag);
+  const flagsHtml = hits.length
+    ? `<p class="warn"><b>${esc(t.redFlagsLbl)}</b><br>${hits.map((h) => "• " + esc(h)).join("<br>")}</p>`
+    : `<p class="ok">${esc(t.noRedFlags)}</p>`;
+
+  out.innerHTML = `
+    <p><span class="tag ${tagClass}">${esc(tagLabel)}</span></p>
+    ${flagsHtml}
+    <p class="typing">${esc(t.checkingAi)}<span class="dots"></span></p>`;
+
+  const r = await ask("scam", [{
+    role: "user",
+    text: `Analyze this message for scam/fraud risk and give clear safety steps for a family:\n${raw}`,
+  }]);
+  const reply = r.ok ? r.text : "⚠️ " + r.error;
+  out.innerHTML = `
+    <p><span class="tag ${tagClass}">${esc(tagLabel)}</span></p>
+    ${flagsHtml}
+    <div class="aireply">${fmt(reply)}</div>`;
+
+  logActivity("scam", `${t.scamLoggedTitle}: ${raw.slice(0, 32)}`, `${tagLabel}. ${reply}`);
+}
 
 async function checkBill() {
   const t = tr();
@@ -1800,10 +2106,13 @@ async function checkBill() {
     <p class="typing">${esc(t.checkingAi)}<span class="dots"></span></p>`;
 
   const r = await ask("bill", [{ role: "user", text: raw }]);
+  const reply = r.ok ? r.text : "⚠️ " + r.error;
   out.innerHTML = `
     <p><b>${esc(t.totalParsed)}</b> ${inr(total)}</p>
     ${spikesHtml}
-    <div class="aireply">${r.ok ? fmt(r.text) : "⚠️ " + esc(r.error)}</div>`;
+    <div class="aireply">${fmt(reply)}</div>`;
+
+  logActivity("bill", `${t.bill} (${inr(total)})`, reply);
 }
 
 // ---------- Navigation & startup ----------
@@ -1840,8 +2149,13 @@ $("clearHist").onclick = () => { S.sessions = []; S.cur = null; save(); renderAl
 $("lang").value = S.lang;
 $("lang").onchange = () => { S.lang = $("lang").value; save(); renderAll(); };
 $("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
-$("backChat").onclick = () => { tool = null; renderAll(); };
-on(".tool-btn", (el) => { tool = el.dataset.tool; closeSidebar(); renderAll(); });
+$("backChat").onclick = () => { tool = null; editingProfile = false; renderAll(); };
+on(".tool-btn", (el) => {
+  tool = el.dataset.tool;
+  editingProfile = false;
+  closeSidebar();
+  renderAll();
+});
 
 bindScrollProgress();
 if ("serviceWorker" in navigator) {
@@ -1854,6 +2168,7 @@ setTimeout(() => {
   if (sp) sp.classList.add("hide");
   const app = $("app");
   if (app) app.classList.add("show");
+  maybeShowFirstTimeInfo();
 }, 2400);
 </script>
 </body>
