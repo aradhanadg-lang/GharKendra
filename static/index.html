@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GharKendra – AI Helper for Every Home</title>
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/logo.png" type="image/png">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05060f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GharKendra">
@@ -696,31 +696,39 @@ async function checkBill() {
   let total = 0;
   const flags = [];
   raw.split("\n").map((l) => l.trim()).filter(Boolean).forEach((l) => {
-    const [item, amt] = l.split("|").map((x) => (x || "").trim());
-    const a = +String(amt || "").replace(/[^0-9.]/g, "") || 0;
-    total += a;
-    const b = BENCH.find((x) => x.keys.some((k) => (item || "").toLowerCase().includes(k)));
-    if (b && a > b.typical * 1.5) flags.push(`${item}: ${inr(a)} vs typical ${inr(b.typical)}`);
+    const [itemPart, amtPart] = l.split("|");
+    const item = (itemPart || "").trim();
+    const amt = parseFloat((amtPart || "").replace(/[^\d.]/g, ""));
+    if (!item || Number.isNaN(amt)) return;
+    total += amt;
+    const low = item.toLowerCase();
+    const match = BENCH.find((b) => b.keys.some((k) => low.includes(k)));
+    if (match && amt > match.typical * 1.5) {
+      flags.push(`${item} (${inr(amt)}) is higher than typical ${match.label} (~${inr(match.typical)}).`);
+    }
   });
 
-  const head = `
-    <p><b>Total of the bill:</b> ${inr(total)}</p>
-    ${flags.length ? `<p class="warn"><b>Check these:</b> ${flags.map(esc).join("; ")}</p>` : `<p class="ok">No charge far above the benchmarks.</p>`}`;
-  out.innerHTML = head + `<p class="hint">GharKendra AI is reviewing the bill<span class="dots"></span></p>`;
+  out.innerHTML = `
+    <p><b>Total parsed:</b> ${inr(total)}</p>
+    ${flags.length ? `<p class="warn"><b>High-charge notes:</b><br>${flags.map(esc).join("<br>")}</p>` : `<p class="ok">No obvious benchmark spikes found.</p>`}
+    <p class="typing">Checking with AI<span class="dots"></span></p>`;
 
   const r = await ask("bill", [{ role: "user", text: raw }]);
-  out.innerHTML = head + (r.ok
-    ? `<div class="aireply">${fmt(r.text)}</div>`
-    : `<p class="warn">${esc(r.error)}</p>`);
-  logActivity("Healthcare", "Bill checked", `Total ${inr(total)}. ${flags.length} flag(s).\n\n${r.ok ? r.text : "AI unavailable: " + r.error}`);
+  out.innerHTML = `
+    <p><b>Total parsed:</b> ${inr(total)}</p>
+    ${flags.length ? `<p class="warn"><b>High-charge notes:</b><br>${flags.map(esc).join("<br>")}</p>` : `<p class="ok">No obvious benchmark spikes found.</p>`}
+    <div class="aireply">${r.ok ? fmt(r.text) : "⚠️ " + esc(r.error)}</div>`;
 }
 
-// ---------- Rendering ----------
+// ---------- Navigation & startup ----------
+function closeSidebar() { $("sidebar").classList.remove("open"); }
+
 function renderAll() {
   renderSidebar();
-  $("chatView").hidden = !!tool;
-  $("toolView").hidden = !tool;
-  if (tool) {
+  const showTool = Boolean(tool && TOOLS[tool]);
+  $("chatView").hidden = showTool;
+  $("toolView").hidden = !showTool;
+  if (showTool) {
     TOOLS[tool].render();
     $("title").textContent = TOOLS[tool].label;
   } else {
@@ -728,33 +736,30 @@ function renderAll() {
   }
 }
 
-function closeSidebar() { $("sidebar").classList.remove("open"); }
-
-// ---------- Events ----------
-$("newChat").onclick = () => { tool = null; newChat(); closeSidebar(); };
+$("newChat").onclick = () => { newChat(); closeSidebar(); };
 $("send").onclick = () => sendChat();
-$("input").addEventListener("keydown", (e) => {
+$("input").onkeydown = (e) => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
-});
-document.querySelectorAll(".tool-btn").forEach((b) => (b.onclick = () => {
-  tool = b.dataset.tool; closeSidebar(); renderAll();
-}));
-$("backChat").onclick = () => { tool = null; renderAll(); };
-$("search").oninput = renderSidebar;
-$("clearHist").onclick = () => {
-  if (!confirm("Clear all chat and activity history?")) return;
-  S.sessions = []; S.cur = null; save(); renderAll();
 };
-$("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
-$("lang").onchange = (e) => { S.lang = e.target.value; save(); };
-
-// ---------- Start: logo transition into the app ----------
+$("search").oninput = renderSidebar;
+$("clearHist").onclick = () => { S.sessions = []; S.cur = null; save(); renderAll(); };
 $("lang").value = S.lang;
+$("lang").onchange = () => { S.lang = $("lang").value; save(); };
+$("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
+$("backChat").onclick = () => { tool = null; renderAll(); };
+on(".tool-btn", (el) => { tool = el.dataset.tool; closeSidebar(); renderAll(); });
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
 renderAll();
 setTimeout(() => {
-  $("splash").classList.add("hide");
-  $("app").classList.add("show");
-}, 2600);
+  const sp = $("splash");
+  if (sp) sp.classList.add("hide");
+  const app = $("app");
+  if (app) app.classList.add("show");
+}, 2400);
 </script>
 </body>
 </html>
