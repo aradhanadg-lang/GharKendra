@@ -111,6 +111,20 @@
     padding: 11px; font-weight: 800; cursor: pointer; font-size: .95rem;
     box-shadow: 0 6px 24px rgba(61,224,255,.25);
   }
+  .notif-btn {
+    background: rgba(255,200,87,.12);
+    color: var(--gold);
+    border: 1px solid rgba(255,200,87,.35);
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: .86rem;
+    text-align: left;
+  }
+  .notif-btn:hover { background: rgba(255,200,87,.2); }
+  .notif-status { font-size: .74rem; color: var(--muted); margin-top: -4px; }
+
   .label { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
   .tool-btn {
     display: block; width: 100%; text-align: left;
@@ -248,17 +262,19 @@
 
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar">
-    <div class="brand"><img src="/logo.svg" alt="" id="brandLogo"><div>GharKendra<small>AI helper for every home</small></div></div>
+    <div class="brand"><img src="/logo.svg" alt="" id="brandLogo"><div>GharKendra<small id="tagline">AI helper for every home</small></div></div>
     <button class="newbtn" id="newChat">+ New chat</button>
+    <button class="notif-btn" id="notifBtn" type="button">🔔 Allow notifications</button>
+    <div class="notif-status" id="notifStatus"></div>
 
-    <div class="label">Tools</div>
-    <button class="tool-btn" data-tool="debt">Finance<small>Debt & EMI planner</small></button>
-    <button class="tool-btn" data-tool="bill">Healthcare<small>Hospital bill check (AI)</small></button>
-    <button class="tool-btn" data-tool="family">Family<small>Care rota</small></button>
-    <button class="tool-btn" data-tool="routine">Routine<small>Home safety checklist</small></button>
-    <button class="tool-btn" data-tool="apartment">Apartment<small>Complaints tracker</small></button>
+    <div class="label" id="toolsLabel">Tools</div>
+    <button class="tool-btn" data-tool="debt"><span id="tDebt">Finance</span><small id="tDebtSub">Debt & EMI planner</small></button>
+    <button class="tool-btn" data-tool="bill"><span id="tBill">Healthcare</span><small id="tBillSub">Hospital bill check (AI)</small></button>
+    <button class="tool-btn" data-tool="family"><span id="tFamily">Family</span><small id="tFamilySub">Care rota</small></button>
+    <button class="tool-btn" data-tool="routine"><span id="tRoutine">Routine</span><small id="tRoutineSub">Home safety checklist</small></button>
+    <button class="tool-btn" data-tool="apartment"><span id="tApt">Apartment</span><small id="tAptSub">Complaints tracker</small></button>
 
-    <div class="label">History</div>
+    <div class="label" id="histLabel">History</div>
     <input id="search" type="search" placeholder="Search history">
     <div id="historyList"></div>
     <button class="clear" id="clearHist">Clear history</button>
@@ -371,6 +387,267 @@ const save = () => localStorage.setItem("gharkendra", JSON.stringify(S));
 let tool = null;
 let busy = false;
 
+// ---------- Translations (en, hi, gu, ta, ml, te, kn) ----------
+const I18N = {
+  en: {
+    tagline: "AI helper for every home",
+    newChat: "+ New chat",
+    allowNotif: "🔔 Allow notifications",
+    notifGranted: "Notifications enabled",
+    notifDenied: "Notifications blocked in browser",
+    notifUnsupported: "Notifications not supported here",
+    tools: "Tools",
+    debt: "Finance", debtSub: "Debt & EMI planner",
+    bill: "Healthcare", billSub: "Hospital bill check (AI)",
+    family: "Family", familySub: "Care rota",
+    routine: "Routine", routineSub: "Home safety checklist",
+    apt: "Apartment", aptSub: "Complaints tracker",
+    history: "History",
+    search: "Search history",
+    clearHist: "Clear history",
+    noHist: "No history yet.",
+    placeholder: "Ask anything…",
+    send: "Send",
+    backChat: "← Back to chat",
+    welcomeTitle: "Namaste 🙏",
+    welcomeBody: "Ask me anything: studies, money, health, home or a quick question. I reply in the language you choose above.",
+    chip1: "Explain photosynthesis", chip1Q: "Explain photosynthesis simply",
+    chip2: "Plan a household budget", chip2Q: "How should I plan a monthly household budget?",
+    chip3: "Draft a landlord message", chip3Q: "Write a short polite message to my landlord about a repair",
+    thinking: "GharKendra is thinking",
+  },
+  hi: {
+    tagline: "हर घर के लिए AI सहायक",
+    newChat: "+ नई चैट",
+    allowNotif: "🔔 सूचनाओं की अनुमति दें",
+    notifGranted: "सूचनाएं चालू हैं",
+    notifDenied: "ब्राउज़र में सूचनाएं बंद हैं",
+    notifUnsupported: "यहां सूचनाएं समर्थित नहीं हैं",
+    tools: "टूल",
+    debt: "वित्त", debtSub: "कर्ज और EMI योजना",
+    bill: "स्वास्थ्य", billSub: "अस्पताल बिल जांच (AI)",
+    family: "परिवार", familySub: "देखभाल सूची",
+    routine: "दिनचर्या", routineSub: "घर सुरक्षा सूची",
+    apt: "अपार्टमेंट", aptSub: "शिकायत ट्रैकर",
+    history: "इतिहास",
+    search: "इतिहास खोजें",
+    clearHist: "इतिहास मिटाएं",
+    noHist: "अभी कोई इतिहास नहीं है।",
+    placeholder: "कुछ भी पूछें…",
+    send: "भेजें",
+    backChat: "← चैट पर वापस जाएं",
+    welcomeTitle: "नमस्ते 🙏",
+    welcomeBody: "पढ़ाई, पैसे, स्वास्थ्य, घर या किसी भी सवाल के बारे में पूछें। मैं आपकी चुनी हुई भाषा में जवाब दूंगा।",
+    chip1: "प्रकाश संश्लेषण समझाएं", chip1Q: "प्रकाश संश्लेषण को सरल शब्दों में समझाएं",
+    chip2: "घरेलू बजट बनाएं", chip2Q: "मासिक घरेलू बजट कैसे बनाना चाहिए?",
+    chip3: "मकान मालिक को संदेश लिखें", chip3Q: "मरम्मत के लिए मकान मालिक को छोटा विनम्र संदेश लिखें",
+    thinking: "घरकेंद्र सोच रहा है",
+  },
+  gu: {
+    tagline: "દરેક ઘર માટે AI મદદનીશ",
+    newChat: "+ નવી ચેટ",
+    allowNotif: "🔔 સૂચનાઓની મંજૂરી આપો",
+    notifGranted: "સૂચનાઓ ચાલુ છે",
+    notifDenied: "બ્રાઉઝરમાં સૂચનાઓ બંધ છે",
+    notifUnsupported: "અહીં સૂચનાઓ ઉપલબ્ધ નથી",
+    tools: "સાધનો",
+    debt: "નાણાં", debtSub: "કરજ અને EMI આયોજન",
+    bill: "આરોગ્ય", billSub: "હોસ્પિટલ બિલ તપાસ (AI)",
+    family: "કુટુંબ", familySub: "સંભાળ સમયપત્રક",
+    routine: "નિત્યક્રમ", routineSub: "ઘર સલામતી યાદી",
+    apt: "એપાર્ટમેન્ટ", aptSub: "ફરિયાદ ટ્રેકર",
+    history: "ઇતિહાસ",
+    search: "ઇતિહાસ શોધો",
+    clearHist: "ઇતિહાસ સાફ કરો",
+    noHist: "હજી સુધી કોઈ ઇતિહાસ નથી.",
+    placeholder: "કંઈ પણ પૂછો…",
+    send: "મોકલો",
+    backChat: "← ચેટ પર પાછા જાઓ",
+    welcomeTitle: "નમસ્તે 🙏",
+    welcomeBody: "અભ્યાસ, નાણાં, આરોગ્ય, ઘર અથવા કોઈ પણ પ્રશ્ન પૂછો. હું તમે પસંદ કરેલી ભાષામાં જવાબ આપીશ.",
+    chip1: "પ્રકાશસંશ્લેષણ સમજાવો", chip1Q: "પ્રકાશસંશ્લેષણ સરળ રીતે સમજાવો",
+    chip2: "ઘરનું બજેટ બનાવો", chip2Q: "માસિક ઘરેલુ બજેટ કેવી રીતે બનાવવું જોઈએ?",
+    chip3: "મકાનમાલિકને સંદેશ લખો", chip3Q: "સમારકામ માટે મકાનમાલિકને ટૂંકો નમ્ર સંદેશ લખો",
+    thinking: "ઘરકેન્દ્ર વિચારી રહ્યું છે",
+  },
+  ta: {
+    tagline: "ஒவ்வொரு வீட்டிற்கும் AI உதவியாளர்",
+    newChat: "+ புதிய அரட்டை",
+    allowNotif: "🔔 அறிவிப்புகளை அனுமதி",
+    notifGranted: "அறிவிப்புகள் இயக்கப்பட்டுள்ளன",
+    notifDenied: "உலாவியில் அறிவிப்புகள் தடுக்கப்பட்டுள்ளன",
+    notifUnsupported: "இங்கு அறிவிப்புகள் ஆதரிக்கப்படவில்லை",
+    tools: "கருவிகள்",
+    debt: "நிதி", debtSub: "கடன் & EMI திட்டம்",
+    bill: "சுகாதாரம்", billSub: "மருத்துவமனை பில் சரிபார்ப்பு (AI)",
+    family: "குடும்பம்", familySub: "பராமரிப்பு அட்டவணை",
+    routine: "வழக்கம்", routineSub: "வீட்டு பாதுகாப்பு பட்டியல்",
+    apt: "குடியிருப்பு", aptSub: "புகார் கண்காணிப்பு",
+    history: "வரலாறு",
+    search: "வரலாற்றில் தேடு",
+    clearHist: "வரலாற்றை அழி",
+    noHist: "இன்னும் வரலாறு இல்லை.",
+    placeholder: "எதையும் கேளுங்கள்…",
+    send: "அனுப்பு",
+    backChat: "← அரட்டைக்குத் திரும்புக",
+    welcomeTitle: "வணக்கம் 🙏",
+    welcomeBody: "படிப்பு, பணம், ஆரோக்கியம், வீடு அல்லது எந்த கேள்வியும் கேளுங்கள். நீங்கள் தேர்ந்தெடுத்த மொழியில் பதிலளிப்பேன்.",
+    chip1: "ஒளிச்சேர்க்கையை விளக்கு", chip1Q: "ஒளிச்சேர்க்கையை எளிமையாக விளக்கு",
+    chip2: "வீட்டு பட்ஜெட் திட்டமிடு", chip2Q: "மாதாந்திர குடும்ப பட்ஜெட்டை எப்படி திட்டமிடுவது?",
+    chip3: "வீட்டு உரிமையாளருக்கு செய்தி வரைக", chip3Q: "பழுதுபார்ப்பு குறித்து வீட்டு உரிமையாளருக்கு சிறு மரியாதையான செய்தி எழுது",
+    thinking: "கர்கேந்திரா யோசிக்கிறது",
+  },
+  ml: {
+    tagline: "എല്ലാ വീടിനും AI സഹായി",
+    newChat: "+ പുതിയ ചാറ്റ്",
+    allowNotif: "🔔 അറിയിപ്പുകൾ അനുവദിക്കുക",
+    notifGranted: "അറിയിപ്പുകൾ സജീവമാണ്",
+    notifDenied: "ബ്രൗസറിൽ അറിയിപ്പുകൾ തടഞ്ഞിരിക്കുന്നു",
+    notifUnsupported: "ഇവിടെ അറിയിപ്പുകൾ ലഭ്യമല്ല",
+    tools: "ടൂളുകൾ",
+    debt: "സാമ്പത്തികം", debtSub: "കടം & EMI പ്ലാനർ",
+    bill: "ആരോഗ്യം", billSub: "ആശുപത്രി ബിൽ പരിശോധന (AI)",
+    family: "കുടുംബം", familySub: "പരിചരണ പട്ടിക",
+    routine: "ദിനചര്യ", routineSub: "വീട് സുരക്ഷാ ചെക്ക്‌ലിസ്റ്റ്",
+    apt: "അപ്പാർട്ട്മെന്റ്", aptSub: "പരാതി ട്രാക്കർ",
+    history: "ചരിത്രം",
+    search: "ചരിത്രം തിരയുക",
+    clearHist: "ചരിത്രം മായ്ക്കുക",
+    noHist: "ചരിത്രമൊന്നുമില്ല.",
+    placeholder: "എന്തെങ്കിലും ചോദിക്കുക…",
+    send: "അയയ്ക്കുക",
+    backChat: "← ചാറ്റിലേക്ക് മടങ്ങുക",
+    welcomeTitle: "നമസ്കാരം 🙏",
+    welcomeBody: "പഠനം, പണം, ആരോഗ്യം, വീട് അല്ലെങ്കിൽ ഏത് ചോദ്യവും ചോദിക്കാം. നിങ്ങൾ തിരഞ്ഞെടുത്ത ഭാഷയിൽ ഞാൻ മറുപടി നൽകും.",
+    chip1: "പ്രകാശസംശ്ലേഷണം ലളിതമായി വിശദീകരിക്കുക", chip1Q: "പ്രകാശസംശ്ലേഷണം ലളിതമായി വിശദീകരിക്കുക",
+    chip2: "കുടുംബ ബജറ്റ് തയ്യാറാക്കുക", chip2Q: "മാസത്തെ കുടുംബ ബജറ്റ് എങ്ങനെ ആസൂത്രണം ചെയ്യാം?",
+    chip3: "വീട്ടുടമയ്ക്ക് സന്ദേശം തയ്യാറാക്കുക", chip3Q: "അറ്റകുറ്റപ്പണിയെക്കുറിച്ച് വീട്ടുടമയ്ക്ക് ചെറിയ മാന്യമായ സന്ദേശം എഴുതുക",
+    thinking: "ഘർകേന്ദ്ര ചിന്തിക്കുന്നു",
+  },
+  te: {
+    tagline: "ప్రతి ఇంటికి AI సహాయకుడు",
+    newChat: "+ కొత్త చాట్",
+    allowNotif: "🔔 నోటిఫికేషన్లను అనుమతించండి",
+    notifGranted: "నోటిఫికేషన్లు ప్రారంభించబడ్డాయి",
+    notifDenied: "బ్రౌజర్‌లో నోటిఫికేషన్లు బ్లాక్ చేయబడ్డాయి",
+    notifUnsupported: "ఇక్కడ నోటిఫికేషన్లకు మద్దతు లేదు",
+    tools: "సాధనాలు",
+    debt: "ఆర్థికం", debtSub: "అప్పు & EMI ప్రణాళిక",
+    bill: "ఆరోగ్యం", billSub: "ఆసుపత్రి బిల్లు తనిఖీ (AI)",
+    family: "కుటుంబం", familySub: "సంరక్షణ షెడ్యూల్",
+    routine: "దినచర్య", routineSub: "ఇంటి భద్రతా జాబితా",
+    apt: "అపార్ట్‌మెంట్", aptSub: "ఫిర్యాదుల ట్రాకర్",
+    history: "చరిత్ర",
+    search: "చరిత్రలో వెతకండి",
+    clearHist: "చరిత్రను క్లియర్ చేయండి",
+    noHist: "ఇంకా చరిత్ర లేదు.",
+    placeholder: "ఏదైనా అడగండి…",
+    send: "పంపు",
+    backChat: "← చాట్‌కు తిరిగి వెళ్ళు",
+    welcomeTitle: "నమస్తే 🙏",
+    welcomeBody: "చదువు, డబ్బు, ఆరోగ్యం, ఇల్లు లేదా ఏ ప్రశ్నైనా అడగండి. మీరు ఎంచుకున్న భాషలో నేను సమాధానం ఇస్తాను.",
+    chip1: "కిరణజన్య సంయోగక్రియ వివరించండి", chip1Q: "కిరణజన్య సంయోగక్రియను సులభంగా వివరించండి",
+    chip2: "కుటుంబ బడ్జెట్ ప్లాన్ చేయండి", chip2Q: "నెలవారీ కుటుంబ బడ్జెట్ ఎలా ప్లాన్ చేయాలి?",
+    chip3: "యజమానికి సందేశం రాయండి", chip3Q: "మరమ్మతు గురించి ఇంటి యజమానికి చిన్న మర్యాదపూర్వక సందేశం రాయండి",
+    thinking: "ఘర్కేంద్ర ఆలోచిస్తోంది",
+  },
+  kn: {
+    tagline: "ಪ್ರತಿ ಮನೆಗೂ AI ಸಹಾಯಕ",
+    newChat: "+ ಹೊಸ ಚಾಟ್",
+    allowNotif: "🔔 ಅಧಿಸೂಚನೆಗಳನ್ನು ಅನುಮತಿಸಿ",
+    notifGranted: "ಅಧಿಸೂಚನೆಗಳು ಸಕ್ರಿಯವಾಗಿವೆ",
+    notifDenied: "ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ",
+    notifUnsupported: "ಇಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳು ಲಭ್ಯವಿಲ್ಲ",
+    tools: "ಸಾಧನಗಳು",
+    debt: "ಹಣಕಾಸು", debtSub: "ಸಾಲ ಮತ್ತು EMI ಯೋಜನೆ",
+    bill: "ಆರೋಗ್ಯ", billSub: "ಆಸ್ಪತ್ರೆ ಬಿಲ್ ಪರಿಶೀಲನೆ (AI)",
+    family: "ಕುಟುಂಬ", familySub: "ಆರೈಕೆ ವೇಳಾಪಟ್ಟಿ",
+    routine: "ದಿನಚರಿ", routineSub: "ಮನೆ ಸುರಕ್ಷತಾ ಪಟ್ಟಿ",
+    apt: "ಅಪಾರ್ಟ್‌ಮೆಂಟ್", aptSub: "ದೂರುಗಳ ಟ್ರ್ಯಾಕರ್",
+    history: "ಇತಿಹಾಸ",
+    search: "ಇತಿಹಾಸ ಹುಡುಕಿ",
+    clearHist: "ಇತಿಹಾಸ ಅಳಿಸಿ",
+    noHist: "ಇನ್ನೂ ಯಾವುದೇ ಇತಿಹಾಸವಿಲ್ಲ.",
+    placeholder: "ಏನಾದರೂ ಕೇಳಿ…",
+    send: "ಕಳುಹಿಸಿ",
+    backChat: "← ಚಾಟ್‌ಗೆ ಹಿಂತಿರುಗಿ",
+    welcomeTitle: "ನಮಸ್ತೆ 🙏",
+    welcomeBody: "ಓದು, ಹಣ, ಆರೋಗ್ಯ, ಮನೆ ಅಥವಾ ಯಾವುದೇ ಪ್ರಶ್ನೆ ಕೇಳಿ. ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಭಾಷೆಯಲ್ಲಿ ನಾನು ಉತ್ತರಿಸುತ್ತೇನೆ.",
+    chip1: "ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆ ವಿವರಿಸಿ", chip1Q: "ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆಯನ್ನು ಸರಳವಾಗಿ ವಿವರಿಸಿ",
+    chip2: "ಮನೆಯ ಬಜೆಟ್ ರೂಪಿಸಿ", chip2Q: "ಮಾಸಿಕ ಕುಟುಂಬ ಬಜೆಟ್ ಹೇಗೆ ಯೋಜಿಸಬೇಕು?",
+    chip3: "ಮನೆ ಮಾಲೀಕರಿಗೆ ಸಂದೇಶ ಬರೆಯಿರಿ", chip3Q: "ದುರಸ್ತಿ ಕುರಿತು ಮನೆ ಮಾಲೀಕರಿಗೆ ಸಣ್ಣ ಸಭ್ಯ ಸಂದೇಶ ಬರೆಯಿರಿ",
+    thinking: "ಘರ್ಕೇಂದ್ರ ಯೋಚಿಸುತ್ತಿದೆ",
+  },
+};
+const tr = () => I18N[S.lang] || I18N.en;
+
+function applyLanguage() {
+  const t = tr();
+  document.documentElement.lang = S.lang;
+  $("tagline").textContent = t.tagline;
+  $("newChat").textContent = t.newChat;
+  $("toolsLabel").textContent = t.tools;
+  $("tDebt").textContent = t.debt;
+  $("tDebtSub").textContent = t.debtSub;
+  $("tBill").textContent = t.bill;
+  $("tBillSub").textContent = t.billSub;
+  $("tFamily").textContent = t.family;
+  $("tFamilySub").textContent = t.familySub;
+  $("tRoutine").textContent = t.routine;
+  $("tRoutineSub").textContent = t.routineSub;
+  $("tApt").textContent = t.apt;
+  $("tAptSub").textContent = t.aptSub;
+  $("histLabel").textContent = t.history;
+  $("search").placeholder = t.search;
+  $("clearHist").textContent = t.clearHist;
+  $("input").placeholder = t.placeholder;
+  $("send").textContent = t.send;
+  $("backChat").textContent = t.backChat;
+  updateNotifUI();
+}
+
+// ---------- Notifications ----------
+function updateNotifUI() {
+  const t = tr();
+  const btn = $("notifBtn");
+  const st = $("notifStatus");
+  if (!("Notification" in window)) {
+    btn.disabled = true;
+    btn.textContent = t.allowNotif;
+    st.textContent = t.notifUnsupported;
+    return;
+  }
+  if (Notification.permission === "granted") {
+    btn.textContent = "🔔 " + t.notifGranted;
+    st.textContent = t.notifGranted;
+  } else if (Notification.permission === "denied") {
+    btn.textContent = "🔕 " + t.notifDenied;
+    st.textContent = t.notifDenied;
+  } else {
+    btn.disabled = false;
+    btn.textContent = t.allowNotif;
+    st.textContent = "";
+  }
+}
+
+async function requestNotifications() {
+  if (!("Notification" in window)) {
+    updateNotifUI();
+    return;
+  }
+  const permission = await Notification.requestPermission();
+  updateNotifUI();
+  if (permission === "granted") {
+    notifyUser("GharKendra", tr().notifGranted);
+  }
+}
+
+function notifyUser(title, body) {
+  if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification(title, { body, icon: "/logo.svg" }); } catch (_) {}
+  }
+}
+
 // ---------- AI call ----------
 async function ask(task, messages) {
   try {
@@ -418,20 +695,21 @@ async function sendChat(text) {
 }
 
 function renderMessages() {
+  const t = tr();
   const s = curSess();
   const list = s ? s.messages : [];
   let html = list.length ? "" : `
     <div class="welcome">
-      <h2>Namaste 🙏</h2>
-      <p>Ask me anything: studies, money, health, home or a quick question. I reply in the language you choose above.</p>
+      <h2>${esc(t.welcomeTitle)}</h2>
+      <p>${esc(t.welcomeBody)}</p>
       <div class="chips">
-        <button class="chip" data-q="Explain photosynthesis simply">Explain photosynthesis</button>
-        <button class="chip" data-q="How should I plan a monthly household budget?">Plan a household budget</button>
-        <button class="chip" data-q="Write a short polite message to my landlord about a repair">Draft a landlord message</button>
+        <button class="chip" data-q="${esc(t.chip1Q)}">${esc(t.chip1)}</button>
+        <button class="chip" data-q="${esc(t.chip2Q)}">${esc(t.chip2)}</button>
+        <button class="chip" data-q="${esc(t.chip3Q)}">${esc(t.chip3)}</button>
       </div>
     </div>`;
   html += list.map((m) => `<div class="msg ${m.role === "user" ? "user" : "ai"}"><div class="bubble">${fmt(m.text)}</div></div>`).join("");
-  if (busy) html += `<div class="msg ai"><div class="bubble typing">GharKendra is thinking<span class="dots"></span></div></div>`;
+  if (busy) html += `<div class="msg ai"><div class="bubble typing">${esc(t.thinking)}<span class="dots"></span></div></div>`;
   $("messages").innerHTML = html;
   $("messages").scrollTop = $("messages").scrollHeight;
   document.querySelectorAll(".chip").forEach((c) => (c.onclick = () => sendChat(c.dataset.q)));
@@ -448,6 +726,7 @@ function logActivity(module, title, body) {
 }
 
 function renderSidebar() {
+  const t = tr();
   const q = $("search").value.trim().toLowerCase();
   const items = S.sessions.filter((s) => !q || s.title.toLowerCase().includes(q));
   $("historyList").innerHTML = items.length
@@ -456,7 +735,7 @@ function renderSidebar() {
           <button class="hsel" data-id="${s.id}"><span>${esc(s.title)}</span><small>${esc(s.module)}</small></button>
           <button class="hdel" data-del="${s.id}" aria-label="Delete">✕</button>
         </div>`).join("")
-    : `<p class="hint" style="padding:0 6px">No history yet.</p>`;
+    : `<p class="hint" style="padding:0 6px">${esc(t.noHist)}</p>`;
 
   document.querySelectorAll(".hsel").forEach((b) => (b.onclick = () => {
     S.cur = b.dataset.id; tool = null; save(); closeSidebar(); renderAll();
@@ -631,6 +910,7 @@ const TOOLS = {
         const t = S.tasks[+el.dataset.done];
         t.last = today(); save();
         logActivity("Routine", "Task done", `${t.name}. Next due in ${t.every} days.`);
+        notifyUser("GharKendra Routine", `${t.name} — next due in ${t.every} days.`);
         renderAll();
       });
       on("[data-rmt]", (el) => { S.tasks.splice(+el.dataset.rmt, 1); save(); renderAll(); });
@@ -675,7 +955,9 @@ const TOOLS = {
         if (!text) return;
         const cat = $("cCat").value;
         S.complaints.push({ text, cat, reported: today(), status: "Reported", resolvedOn: null });
-        save(); logActivity("Apartment", "Complaint logged", `${cat}: ${text}`); renderAll();
+        save(); logActivity("Apartment", "Complaint logged", `${cat}: ${text}`);
+        notifyUser("GharKendra Apartment", `${cat}: ${text}`);
+        renderAll();
       };
       document.querySelectorAll("[data-st]").forEach((sel) => (sel.onchange = () => {
         const c = S.complaints[+sel.dataset.st];
@@ -724,6 +1006,7 @@ async function checkBill() {
 function closeSidebar() { $("sidebar").classList.remove("open"); }
 
 function renderAll() {
+  applyLanguage();
   renderSidebar();
   const showTool = Boolean(tool && TOOLS[tool]);
   $("chatView").hidden = showTool;
@@ -737,6 +1020,7 @@ function renderAll() {
 }
 
 $("newChat").onclick = () => { newChat(); closeSidebar(); };
+$("notifBtn").onclick = requestNotifications;
 $("send").onclick = () => sendChat();
 $("input").onkeydown = (e) => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
@@ -744,7 +1028,7 @@ $("input").onkeydown = (e) => {
 $("search").oninput = renderSidebar;
 $("clearHist").onclick = () => { S.sessions = []; S.cur = null; save(); renderAll(); };
 $("lang").value = S.lang;
-$("lang").onchange = () => { S.lang = $("lang").value; save(); };
+$("lang").onchange = () => { S.lang = $("lang").value; save(); renderAll(); };
 $("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
 $("backChat").onclick = () => { tool = null; renderAll(); };
 on(".tool-btn", (el) => { tool = el.dataset.tool; closeSidebar(); renderAll(); });
