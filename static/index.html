@@ -142,6 +142,47 @@
   }
   .newbtn:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(61,224,255,.38); }
 
+  /* Collapsible Scroll-Down History Drawer */
+  .hist-drawer {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.025);
+    padding: 6px 8px;
+  }
+  .hist-drawer summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 4px;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    user-select: none;
+  }
+  .hist-drawer summary::-webkit-details-marker { display: none; }
+  .hist-drawer summary:hover { color: var(--cyan); }
+  .hist-meta { display: flex; align-items: center; gap: 6px; }
+  .hist-count {
+    background: rgba(61,224,255,.14);
+    color: var(--cyan);
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: .72rem;
+    font-weight: 800;
+  }
+  .hist-chev { transition: transform .2s ease; display: inline-block; font-size: .75rem; }
+  .hist-drawer[open] .hist-chev { transform: rotate(180deg); }
+  .hist-body {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
   .notif-btn {
     background: rgba(255,200,87,.12);
     color: var(--gold);
@@ -156,7 +197,7 @@
   .notif-btn:hover { background: rgba(255,200,87,.2); }
   .notif-status { font-size: .74rem; color: var(--muted); margin-top: -4px; }
 
-  .label { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+  .label { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
   .tool-btn {
     display: block; width: 100%; text-align: left;
     background: rgba(255,255,255,.03); color: var(--text);
@@ -169,33 +210,32 @@
   .tool-btn small { display: block; color: var(--muted); font-size: .72rem; margin-top: 2px; }
 
   #search {
-    width: 100%; padding: 8px 11px; border-radius: 10px;
-    border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text); font-size: 14px;
+    width: 100%; padding: 7px 10px; border-radius: 9px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text); font-size: 13px;
   }
   #historyList {
-    max-height: 210px;
-    min-height: 85px;
+    max-height: 185px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 4px;
-    border: 1px solid rgba(120, 200, 255, 0.1);
-    border-radius: 10px;
+    border: 1px solid rgba(120, 200, 255, 0.08);
+    border-radius: 9px;
     padding: 4px;
-    background: rgba(255, 255, 255, 0.015);
+    background: rgba(5, 6, 15, 0.35);
   }
-  .hitem { display: flex; align-items: center; border-radius: 10px; }
-  .hitem:hover { background: rgba(255,255,255,.04); }
-  .hitem.on { background: rgba(139,92,246,.18); }
-  .hsel { flex: 1; min-width: 0; text-align: left; background: transparent; border: none; color: inherit; padding: 8px 9px; cursor: pointer; }
-  .hsel span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .88rem; }
-  .hsel small { color: var(--muted); font-size: .7rem; }
-  .hdel { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 6px 8px; }
+  .hitem { display: flex; align-items: center; border-radius: 8px; }
+  .hitem:hover { background: rgba(255,255,255,.05); }
+  .hitem.on { background: rgba(139,92,246,.2); }
+  .hsel { flex: 1; min-width: 0; text-align: left; background: transparent; border: none; color: inherit; padding: 6px 8px; cursor: pointer; }
+  .hsel span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .85rem; }
+  .hsel small { color: var(--muted); font-size: .68rem; }
+  .hdel { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 5px 7px; }
   .hdel:hover { color: var(--red); }
   .side-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .clear {
     background: transparent; border: 1px solid var(--line); color: var(--muted);
-    border-radius: 10px; padding: 7px 8px; cursor: pointer; font-size: .8rem;
+    border-radius: 9px; padding: 6px 8px; cursor: pointer; font-size: .78rem;
   }
   .clear:hover { border-color: var(--cyan); color: var(--text); }
 
@@ -227,11 +267,11 @@
   select, input, textarea {
     font: inherit; font-size: 15px; color: var(--text);
     background: rgba(255,255,255,.05); border: 1px solid var(--line);
-    border-radius: 11px; padding: 10px 11px; outline: none;
+    border-radius: 11px; padding: 10px 11px; outline: none; width: 100%;
   }
+  #lang { width: auto; padding: 8px 10px; }
   select option { background: #0e1328; color: var(--text); }
   input:focus, textarea:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(61,224,255,.15); }
-  #lang { padding: 8px 10px; }
 
   #chatView { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
   #messages { flex: 1; overflow-y: auto; padding: 22px 18px; }
@@ -276,12 +316,12 @@
   #input { flex: 1; resize: none; min-height: 46px; max-height: 150px; overflow-y: auto; }
   .mic-btn {
     background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--text);
-    border-radius: 12px; padding: 0 14px; height: 46px; font-size: 1.05rem; cursor: pointer;
+    border-radius: 12px; padding: 0 14px; height: 46px; font-size: 1.05rem; cursor: pointer; width: auto;
   }
   .mic-btn:hover, .mic-btn.listening { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 16px rgba(61,224,255,.28); }
   #send {
     background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #04101a;
-    border: none; border-radius: 12px; padding: 0 20px; height: 46px; font-weight: 800; cursor: pointer;
+    border: none; border-radius: 12px; padding: 0 20px; height: 46px; font-weight: 800; cursor: pointer; width: auto;
   }
   #send:disabled { opacity: .5; cursor: wait; }
 
@@ -299,15 +339,16 @@
   .card:hover { border-color: rgba(61,224,255,.32); }
   .card h2 { margin: 0 0 6px; font-size: 1.15rem; }
   button { font: inherit; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--text); padding: 9px 13px; cursor: pointer; }
-  button.primary { background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #04101a; border: none; font-weight: 800; margin-top: 10px; }
+  button.primary { background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #04101a; border: none; font-weight: 800; margin-top: 12px; }
   button.small { padding: 6px 10px; font-size: .85rem; }
   button.danger { color: var(--red); }
   button:disabled { opacity: .55; cursor: wait; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .row3, .row4 { display: grid; gap: 8px; margin-bottom: 8px; align-items: center; }
   .row3 { grid-template-columns: 2fr 1fr auto; }
   .row4 { grid-template-columns: 2fr 1fr 1fr 1fr; }
   .row3 > span, .row4 > span { min-width: 0; }
-  label { display: block; font-size: .9rem; margin: 10px 0 4px; color: var(--muted); }
+  label { display: block; font-size: .88rem; margin: 8px 0 4px; color: var(--muted); }
   .hint { color: var(--muted); font-size: .9rem; }
   .result { margin-top: 12px; line-height: 1.6; }
   .warn { color: var(--red); }
@@ -330,8 +371,8 @@
     .bubble { max-width: 92%; }
     .hdr-badge { display: none; }
   }
-  @media (max-width: 560px) {
-    .row4 { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 600px) {
+    .row4, .grid2 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -355,19 +396,32 @@
 
     <button class="newbtn" id="newChat">+ New chat</button>
 
-    <div class="label" id="histLabel">History</div>
-    <input id="search" type="search" placeholder="Search history">
-    <div id="historyList"></div>
+    <!-- Scroll-down collapsible History menu -->
+    <details class="hist-drawer" id="histDrawer">
+      <summary>
+        <span id="histLabel">History</span>
+        <span class="hist-meta">
+          <span class="hist-count" id="histCount">0</span>
+          <span class="hist-chev">▼</span>
+        </span>
+      </summary>
+      <div class="hist-body">
+        <input id="search" type="search" placeholder="Search history">
+        <div id="historyList"></div>
+        <button class="clear" id="clearHist">Clear history</button>
+      </div>
+    </details>
+
     <div class="side-actions">
       <button class="clear" id="demoBtn" type="button">⚡ Demo data</button>
       <button class="clear" id="exportBtn" type="button">⬇ Export</button>
     </div>
-    <button class="clear" id="clearHist">Clear history</button>
 
     <button class="notif-btn" id="notifBtn" type="button">🔔 Allow notifications</button>
     <div class="notif-status" id="notifStatus"></div>
 
     <div class="label" id="toolsLabel">Tools</div>
+    <button class="tool-btn" data-tool="info"><span id="tInfo">My Info</span><small id="tInfoSub">Household profile & saved details</small></button>
     <button class="tool-btn" data-tool="debt"><span id="tDebt">Finance</span><small id="tDebtSub">Debt & EMI planner</small></button>
     <button class="tool-btn" data-tool="bill"><span id="tBill">Healthcare</span><small id="tBillSub">Hospital bill check (AI)</small></button>
     <button class="tool-btn" data-tool="family"><span id="tFamily">Family</span><small id="tFamilySub">Care rota</small></button>
@@ -468,6 +522,15 @@ const BENCH = [
 // ---------- Saved data ----------
 let S = Object.assign({
   sessions: [], cur: null, lang: "en", extra: 0,
+  profile: {
+    homeName: "",
+    city: "",
+    income: "",
+    familySize: "",
+    society: "",
+    emergencyContact: "",
+    notes: "",
+  },
   debts: [
     { name: "Credit card", balance: 60000, rate: 36, minPay: 3000 },
     { name: "Car loan", balance: 250000, rate: 9.5, minPay: 6000 },
@@ -499,6 +562,18 @@ const I18N = {
     notifDenied: "Notifications blocked in browser",
     notifUnsupported: "Notifications not supported here",
     tools: "Tools",
+    info: "My Info", infoSub: "Household profile & saved details", infoHeader: "My Info · Household Profile",
+    infoTitle: "My Household Details",
+    infoHint: "Fill in your home details once. Everything is saved automatically on this device and personalizes your reports and AI tips.",
+    lblHomeName: "Family / Household Name", phHomeName: "e.g. Sharma Family",
+    lblCity: "City & State", phCity: "e.g. Rajkot, Gujarat",
+    lblIncome: "Monthly Household Income (₹)", phIncome: "e.g. 85000",
+    lblFamilySize: "Number of Family Members", phFamilySize: "e.g. 4",
+    lblSociety: "Apartment / Society Name", phSociety: "e.g. Shanti Niketan Residency",
+    lblEmergency: "Emergency Contact (Name & Phone)", phEmergency: "e.g. Dr. Mehta · 9876543210",
+    lblNotes: "Important Home Notes (Allergies, Insurance, Tank size, etc.)", phNotes: "e.g. Star Health policy #4412, 1000L overhead tank",
+    saveInfoBtn: "Save Details",
+    infoSavedMsg: "All household details saved permanently on this device!",
     debt: "Finance", debtSub: "Debt & EMI planner", debtHeader: "Finance · Debt & EMI planner",
     bill: "Healthcare", billSub: "Hospital bill check (AI)", billHeader: "Healthcare · Hospital bill check",
     family: "Family", familySub: "Care rota", familyHeader: "Family · Care rota",
@@ -568,6 +643,18 @@ const I18N = {
     notifDenied: "ब्राउज़र में सूचनाएं बंद हैं",
     notifUnsupported: "यहां सूचनाएं समर्थित नहीं हैं",
     tools: "टूल",
+    info: "मेरी जानकारी", infoSub: "घर की प्रोफ़ाइल और सहेजे गए विवरण", infoHeader: "मेरी जानकारी · घरेलू प्रोफ़ाइल",
+    infoTitle: "मेरे घर का विवरण",
+    infoHint: "अपने घर की जानकारी एक बार भरें। सब कुछ इस डिवाइस पर अपने आप सहेजा जाता है और आपकी रिपोर्ट व AI सुझावों को बेहतर बनाता है।",
+    lblHomeName: "परिवार / घर का नाम", phHomeName: "जैसे शर्मा परिवार",
+    lblCity: "शहर और राज्य", phCity: "जैसे राजकोट, गुजरात",
+    lblIncome: "मासिक घरेलू आय (₹)", phIncome: "जैसे 85000",
+    lblFamilySize: "परिवार के सदस्यों की संख्या", phFamilySize: "जैसे 4",
+    lblSociety: "अपार्टमेंट / सोसाइटी का नाम", phSociety: "जैसे शांति निकेतन रेजीडेंसी",
+    lblEmergency: "आपातकालीन संपर्क (नाम और फ़ोन)", phEmergency: "जैसे डॉ. मेहता · 9876543210",
+    lblNotes: "महत्वपूर्ण घरेलू नोट्स (बीमा, एलर्जी, टंकी क्षमता आदि)", phNotes: "जैसे हेल्थ पॉलिसी #4412, 1000L पानी की टंकी",
+    saveInfoBtn: "जानकारी सहेजें",
+    infoSavedMsg: "घर की सभी जानकारी इस डिवाइस पर सहेज ली गई है!",
     debt: "वित्त", debtSub: "कर्ज और EMI योजना", debtHeader: "वित्त · कर्ज और EMI योजना",
     bill: "स्वास्थ्य", billSub: "अस्पताल बिल जांच (AI)", billHeader: "स्वास्थ्य · अस्पताल बिल जांच",
     family: "परिवार", familySub: "देखभाल सूची", familyHeader: "परिवार · देखभाल सूची",
@@ -636,6 +723,18 @@ const I18N = {
     notifDenied: "બ્રાઉઝરમાં સૂચનાઓ બંધ છે",
     notifUnsupported: "અહીં સૂચનાઓ ઉપલબ્ધ નથી",
     tools: "સાધનો",
+    info: "મારી માહિતી", infoSub: "ઘરની પ્રોફાઇલ અને સાચવેલી વિગતો", infoHeader: "મારી માહિતી · ઘરેલુ પ્રોફાઇલ",
+    infoTitle: "મારા ઘરની વિગતો",
+    infoHint: "તમારા ઘરની વિગતો એકવાર ભરો. બધું આ ડિવાઇસ પર આપમેળે સાચવવામાં આવે છે અને તમારા રિપોર્ટ તથા AI સલાહને વધુ સચોટ બનાવે છે.",
+    lblHomeName: "પરિવાર / ઘરનું નામ", phHomeName: "જેમ કે પટેલ પરિવાર",
+    lblCity: "શહેર અને રાજ્ય", phCity: "જેમ કે રાજકોટ, ગુજરાત",
+    lblIncome: "માસિક ઘરેલુ આવક (₹)", phIncome: "જેમ કે 85000",
+    lblFamilySize: "પરિવારના સભ્યોની સંખ્યા", phFamilySize: "જેમ કે 4",
+    lblSociety: "એપાર્ટમેન્ટ / સોસાયટીનું નામ", phSociety: "જેમ કે શાંતિ નિકેતન રેસિડેન્સી",
+    lblEmergency: "ઇમરજન્સી સંપર્ક (નામ અને ફોન)", phEmergency: "જેમ કે ડૉ. મહેતા · 9876543210",
+    lblNotes: "મહત્વની ઘરેલુ નોંધ (વીમો, એલર્જી, ટાંકી ક્ષમતા વગેરે)", phNotes: "જેમ કે હેલ્થ પોલિસી #4412, 1000L ટાંકી",
+    saveInfoBtn: "વિગતો સાચવો",
+    infoSavedMsg: "ઘરની બધી વિગતો આ ડિવાઇસ પર સુરક્ષિત રીતે સાચવવામાં આવી છે!",
     debt: "નાણાં", debtSub: "કરજ અને EMI આયોજન", debtHeader: "નાણાં · કરજ અને EMI આયોજન",
     bill: "આરોગ્ય", billSub: "હોસ્પિટલ બિલ તપાસ (AI)", billHeader: "આરોગ્ય · હોસ્પિટલ બિલ તપાસ",
     family: "કુટુંબ", familySub: "સંભાળ સમયપત્રક", familyHeader: "કુટુંબ · સંભાળ સમયપત્રક",
@@ -704,6 +803,18 @@ const I18N = {
     notifDenied: "உலாவியில் அறிவிப்புகள் தடுக்கப்பட்டுள்ளன",
     notifUnsupported: "இங்கு அறிவிப்புகள் ஆதரிக்கப்படவில்லை",
     tools: "கருவிகள்",
+    info: "என் தகவல்", infoSub: "குடும்ப விவரங்கள் & சேமிப்பு", infoHeader: "என் தகவல் · குடும்ப சுயவிவரம்",
+    infoTitle: "என் வீட்டு விவரங்கள்",
+    infoHint: "உங்கள் வீட்டு விவரங்களை ஒருமுறை உள்ளிடவும். அனைத்தும் இந்த சாதனத்தில் தானாகவே சேமிக்கப்படும்.",
+    lblHomeName: "குடும்பம் / வீட்டின் பெயர்", phHomeName: "எ.கா. குமார் குடும்பம்",
+    lblCity: "நகரம் & மாநிலம்", phCity: "எ.கா. சென்னை, தமிழ்நாடு",
+    lblIncome: "மாதாந்திர குடும்ப வருமானம் (₹)", phIncome: "எ.கா. 85000",
+    lblFamilySize: "குடும்ப உறுப்பினர்கள் எண்ணிக்கை", phFamilySize: "எ.கா. 4",
+    lblSociety: "அடுக்குமாடி குடியிருப்பு பெயர்", phSociety: "எ.கா. சாந்தி நிகேதன்",
+    lblEmergency: "அவசர தொடர்பு (பெயர் & எண்)", phEmergency: "எ.கா. டாக்டர் மேத்தா · 9876543210",
+    lblNotes: "முக்கிய வீட்டு குறிப்புகள் (காப்பீடு, ஒவ்வாமை போன்றவை)", phNotes: "எ.கா. சுகாதார காப்பீடு #4412",
+    saveInfoBtn: "விவரங்களைச் சேமி",
+    infoSavedMsg: "அனைத்து வீட்டு விவரங்களும் இந்த சாதனத்தில் சேமிக்கப்பட்டன!",
     debt: "நிதி", debtSub: "கடன் & EMI திட்டம்", debtHeader: "நிதி · கடன் & EMI திட்டம்",
     bill: "சுகாதாரம்", billSub: "மருத்துவமனை பில் சரிபார்ப்பு (AI)", billHeader: "சுகாதாரம் · மருத்துவமனை பில் சரிபார்ப்பு",
     family: "குடும்பம்", familySub: "பராமரிப்பு அட்டவணை", familyHeader: "குடும்பம் · பராமரிப்பு அட்டவணை",
@@ -772,6 +883,18 @@ const I18N = {
     notifDenied: "ബ്രൗസറിൽ അറിയിപ്പുകൾ തടഞ്ഞിരിക്കുന്നു",
     notifUnsupported: "ഇവിടെ അറിയിപ്പുകൾ ലഭ്യമല്ല",
     tools: "ടൂളുകൾ",
+    info: "എന്റെ വിവരങ്ങൾ", infoSub: "വീടിന്റെ പ്രൊഫൈൽ & വിവരങ്ങൾ", infoHeader: "എന്റെ വിവരങ്ങൾ · ഗാർഹിക പ്രൊഫൈൽ",
+    infoTitle: "എന്റെ വീടിന്റെ വിവരങ്ങൾ",
+    infoHint: "നിങ്ങളുടെ വീടിന്റെ വിവരങ്ങൾ ഒരിക്കൽ നൽകുക. എല്ലാം ഈ ഉപകരണത്തിൽ സ്വയമേവ സംരക്ഷിക്കപ്പെടും.",
+    lblHomeName: "കുടുംബം / വീടിന്റെ പേര്", phHomeName: "ഉദാ. നായർ കുടുംബം",
+    lblCity: "നഗരവും സംസ്ഥാനവും", phCity: "ഉദാ. കൊച്ചി, കേരളം",
+    lblIncome: "മാസ വരുമാനം (₹)", phIncome: "ഉദാ. 85000",
+    lblFamilySize: "കുടുംബാംഗങ്ങളുടെ എണ്ണം", phFamilySize: "ഉദാ. 4",
+    lblSociety: "അപ്പാർട്ട്മെന്റ് / സൊസൈറ്റി പേര്", phSociety: "ഉദാ. ശാന്തി നികേതൻ",
+    lblEmergency: "അടിയന്തര ബന്ധപ്പെടൽ (പേരും ഫോണും)", phEmergency: "ഉദാ. ഡോ. മേത്ത · 9876543210",
+    lblNotes: "പ്രധാന കുറിപ്പുകൾ (ഇൻഷുറൻസ്, അലർജി മുതലായവ)", phNotes: "ഉദാ. ഹെൽത്ത് പോളിസി #4412",
+    saveInfoBtn: "വിവരങ്ങൾ സേവ് ചെയ്യുക",
+    infoSavedMsg: "എല്ലാ വിവരങ്ങളും ഈ ഉപകരണത്തിൽ സംരക്ഷിച്ചു!",
     debt: "സാമ്പത്തികം", debtSub: "കടം & EMI പ്ലാനർ", debtHeader: "സാമ്പത്തികം · കടം & EMI പ്ലാനർ",
     bill: "ആരോഗ്യം", billSub: "ആശുപത്രി ബിൽ പരിശോധന (AI)", billHeader: "ആരോഗ്യം · ആശുപത്രി ബിൽ പരിശോധന",
     family: "കുടുംബം", familySub: "പരിചരണ പട്ടിക", familyHeader: "കുടുംബം · പരിചരണ പട്ടിക",
@@ -840,6 +963,18 @@ const I18N = {
     notifDenied: "బ్రౌజర్‌లో నోటిఫికేషన్లు బ్లాక్ చేయబడ్డాయి",
     notifUnsupported: "ఇక్కడ నోటిఫికేషన్లకు మద్దతు లేదు",
     tools: "సాధనాలు",
+    info: "నా సమాచారం", infoSub: "గృహ ప్రొఫైల్ & సేవ్ చేసిన వివరాలు", infoHeader: "నా సమాచారం · గృహ ప్రొఫైల్",
+    infoTitle: "నా ఇంటి వివరాలు",
+    infoHint: "మీ ఇంటి వివరాలను ఒకసారి నమోదు చేయండి. అన్నీ ఈ పరికరంలో స్వయంచాలకంగా సేవ్ చేయబడతాయి.",
+    lblHomeName: "కుటుంబం / ఇంటి పేరు", phHomeName: "ఉదా. శర్మ కుటుంబం",
+    lblCity: "నగరం & రాష్ట్రం", phCity: "ఉదా. హైదరాబాద్, తెలంగాణ",
+    lblIncome: "నెలవారీ కుటుంబ ఆదాయం (₹)", phIncome: "ఉదా. 85000",
+    lblFamilySize: "కుటుంబ సభ్యుల సంఖ్య", phFamilySize: "ఉదా. 4",
+    lblSociety: "అపార్ట్‌మెంట్ / సొసైటీ పేరు", phSociety: "ఉదా. శాంతి నికేతన్",
+    lblEmergency: "అత్యవసర సంప్రదింపు (పేరు & ఫోన్)", phEmergency: "ఉదా. డాక్టర్ మెహతా · 9876543210",
+    lblNotes: "ముఖ్యమైన ఇంటి గమనికలు (బీమా, అలెర్జీలు మొదలైనవి)", phNotes: "ఉదా. హెల్త్ పాలసీ #4412",
+    saveInfoBtn: "వివరాలు సేవ్ చేయండి",
+    infoSavedMsg: "ఇంటి వివరాలన్నీ ఈ పరికరంలో సేవ్ చేయబడ్డాయి!",
     debt: "ఆర్థికం", debtSub: "అప్పు & EMI ప్రణాళిక", debtHeader: "ఆర్థికం · అప్పు & EMI ప్రణాళిక",
     bill: "ఆరోగ్యం", billSub: "ఆసుపత్రి బిల్లు తనిఖీ (AI)", billHeader: "ఆరోగ్యం · ఆసుపత్రి బిల్లు తనిఖీ",
     family: "కుటుంబం", familySub: "సంరక్షణ షెడ్యూల్", familyHeader: "కుటుంబం · సంరక్షణ షెడ్యూల్",
@@ -908,6 +1043,18 @@ const I18N = {
     notifDenied: "ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ",
     notifUnsupported: "ಇಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳು ಲಭ್ಯವಿಲ್ಲ",
     tools: "ಸಾಧನಗಳು",
+    info: "ನನ್ನ ಮಾಹಿತಿ", infoSub: "ಮನೆಯ ಪ್ರೊಫೈಲ್ ಮತ್ತು ಉಳಿಸಿದ ವಿವರಗಳು", infoHeader: "ನನ್ನ ಮಾಹಿತಿ · ಮನೆಯ ಪ್ರೊಫೈಲ್",
+    infoTitle: "ನನ್ನ ಮನೆಯ ವಿವರಗಳು",
+    infoHint: "ನಿಮ್ಮ ಮನೆಯ ವಿವರಗಳನ್ನು ಒಮ್ಮೆ ನಮೂದಿಸಿ. ಎಲ್ಲವೂ ಈ ಸಾಧನದಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಯುತ್ತದೆ.",
+    lblHomeName: "ಕುಟುಂಬ / ಮನೆಯ ಹೆಸರು", phHomeName: "ಉದಾ. ಶರ್ಮಾ ಕುಟುಂಬ",
+    lblCity: "ನಗರ ಮತ್ತು ರಾಜ್ಯ", phCity: "ಉದಾ. ಬೆಂಗಳೂರು, ಕರ್ನಾಟಕ",
+    lblIncome: "ಮಾಸಿಕ ಕುಟುಂಬ ಆದಾಯ (₹)", phIncome: "ಉದಾ. 85000",
+    lblFamilySize: "ಕುಟುಂಬ ಸದಸ್ಯರ ಸಂಖ್ಯೆ", phFamilySize: "ಉದಾ. 4",
+    lblSociety: "ಅಪಾರ್ಟ್‌ಮೆಂಟ್ / ಸೊಸೈಟಿ ಹೆಸರು", phSociety: "ಉದಾ. ಶಾಂತಿ ನಿಕೇತನ",
+    lblEmergency: "ತುರ್ತು ಸಂಪರ್ಕ (ಹೆಸರು ಮತ್ತು ಫೋನ್)", phEmergency: "ಉದಾ. ಡಾ. ಮೆಹ್ತಾ · 9876543210",
+    lblNotes: "ಪ್ರಮುಖ ಮನೆಯ ಟಿಪ್ಪಣಿಗಳು (ವಿಮೆ, ಅಲರ್ಜಿ ಇತ್ಯಾದಿ)", phNotes: "ಉದಾ. ಆರೋಗ್ಯ ಪಾಲಿಸಿ #4412",
+    saveInfoBtn: "ವಿವರಗಳನ್ನು ಉಳಿಸಿ",
+    infoSavedMsg: "ಮನೆಯ ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ!",
     debt: "ಹಣಕಾಸು", debtSub: "ಸಾಲ ಮತ್ತು EMI ಯೋಜನೆ", debtHeader: "ಹಣಕಾಸು · ಸಾಲ ಮತ್ತು EMI ಯೋಜನೆ",
     bill: "ಆರೋಗ್ಯ", billSub: "ಆಸ್ಪತ್ರೆ ಬಿಲ್ ಪರಿಶೀಲನೆ (AI)", billHeader: "ಆರೋಗ್ಯ · ಆಸ್ಪತ್ರೆ ಬಿಲ್ ಪರಿಶೀಲನೆ",
     family: "ಕುಟುಂಬ", familySub: "ಆರೈಕೆ ವೇಳಾಪಟ್ಟಿ", familyHeader: "ಕುಟುಂಬ · ಆರೈಕೆ ವೇಳಾಪಟ್ಟಿ",
@@ -981,6 +1128,7 @@ function calcReadiness() {
   });
   const late = S.complaints.filter((c) => c.status !== "Resolved" && dBetween(c.reported, now) > 7).length;
   score -= late * 10;
+  if (S.profile && S.profile.homeName && S.profile.emergencyContact) score += 5;
   return Math.max(15, Math.min(100, score));
 }
 
@@ -993,6 +1141,7 @@ function updateReadiness() {
 
 function toolHeader(key) {
   const t = tr();
+  if (key === "info") return t.infoHeader;
   if (key === "debt") return t.debtHeader;
   if (key === "bill") return t.billHeader;
   if (key === "family") return t.familyHeader;
@@ -1012,6 +1161,8 @@ function applyLanguage() {
   $("toolDemoBtn").textContent = t.toolDemoBtn;
   $("exportBtn").textContent = t.exportBtn;
   $("toolsLabel").textContent = t.tools;
+  $("tInfo").textContent = t.info;
+  $("tInfoSub").textContent = t.infoSub;
   $("tDebt").textContent = t.debt;
   $("tDebtSub").textContent = t.debtSub;
   $("tBill").textContent = t.bill;
@@ -1111,13 +1262,25 @@ function autoGrowInput() {
 }
 
 // ---------- AI call ----------
+function profileSummary() {
+  const p = S.profile || {};
+  const parts = [];
+  if (p.homeName) parts.push(`Household: ${p.homeName}`);
+  if (p.city) parts.push(`Location: ${p.city}`);
+  if (p.income) parts.push(`Monthly Income: ₹${p.income}`);
+  if (p.familySize) parts.push(`Family Size: ${p.familySize}`);
+  if (p.society) parts.push(`Apartment: ${p.society}`);
+  if (p.notes) parts.push(`Notes: ${p.notes}`);
+  return parts.join(" | ");
+}
+
 async function ask(task, messages) {
   const t = tr();
   try {
     const r = await fetch("/api/ai", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ task, lang: S.lang, messages }),
+      body: JSON.stringify({ task, lang: S.lang, profile: profileSummary(), messages }),
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return { ok: false, error: d.error || t.aiErr };
@@ -1163,9 +1326,12 @@ function renderMessages() {
   const t = tr();
   const s = curSess();
   const list = s ? s.messages : [];
+  const greeting = S.profile && S.profile.homeName
+    ? `${t.welcomeTitle} (${S.profile.homeName})`
+    : t.welcomeTitle;
   let html = list.length ? "" : `
     <div class="welcome">
-      <h2>${esc(t.welcomeTitle)}</h2>
+      <h2>${esc(greeting)}</h2>
       <p>${esc(t.welcomeBody)}</p>
       <div class="chips">
         <button class="chip" data-q="${esc(t.chip1Q)}">${esc(t.chip1)}</button>
@@ -1199,13 +1365,14 @@ function renderSidebar() {
   const t = tr();
   const q = $("search").value.trim().toLowerCase();
   const items = S.sessions.filter((s) => !q || s.title.toLowerCase().includes(q));
+  $("histCount").textContent = S.sessions.length;
   $("historyList").innerHTML = items.length
     ? items.map((s) => `
         <div class="hitem ${s.id === S.cur && !tool ? "on" : ""}">
           <button class="hsel" data-id="${s.id}"><span>${esc(s.title)}</span><small>${esc(s.module)}</small></button>
           <button class="hdel" data-del="${s.id}" aria-label="Delete">✕</button>
         </div>`).join("")
-    : `<p class="hint" style="padding:4px 6px;margin:0">${esc(t.noHist)}</p>`;
+    : `<p class="hint" style="padding:4px 6px;margin:0;font-size:.82rem">${esc(t.noHist)}</p>`;
 
   document.querySelectorAll(".hsel").forEach((b) => (b.onclick = () => {
     S.cur = b.dataset.id; tool = null; save(); closeSidebar(); renderAll();
@@ -1222,6 +1389,15 @@ function renderSidebar() {
 // ---------- Demo & Export ----------
 function loadDemoData() {
   const t = tr();
+  S.profile = {
+    homeName: "Gohel Household",
+    city: "Rajkot, Gujarat",
+    income: "95000",
+    familySize: "4",
+    society: "Shanti Niketan Residency",
+    emergencyContact: "Dr. Patel · 9825012345",
+    notes: "Family Floater Health Policy #GK-8891, 1000L overhead tank",
+  };
   S.extra = 8000;
   S.debts = [
     { name: "Credit card", balance: 60000, rate: 36, minPay: 3000 },
@@ -1248,10 +1424,20 @@ function loadDemoData() {
 }
 
 function exportSummary() {
+  const p = S.profile || {};
   const lines = [
     "GHARKENDRA HOUSEHOLD REPORT",
     "Generated: " + new Date().toLocaleString(),
     "Home Readiness: " + calcReadiness() + "%",
+    "",
+    "HOUSEHOLD PROFILE:",
+    `- Name: ${p.homeName || "Not set"}`,
+    `- City: ${p.city || "Not set"}`,
+    `- Monthly Income: ${p.income ? inr(p.income) : "Not set"}`,
+    `- Family Size: ${p.familySize || "Not set"}`,
+    `- Society: ${p.society || "Not set"}`,
+    `- Emergency Contact: ${p.emergencyContact || "Not set"}`,
+    `- Notes: ${p.notes || "None"}`,
     "",
     "DEBTS:",
     ...S.debts.map((d) => `- ${d.name}: Balance ${inr(d.balance)}, Rate ${d.rate}%, Min ${inr(d.minPay)}/mo`),
@@ -1310,6 +1496,67 @@ function planDebts(debts, extra) {
 }
 
 const TOOLS = {
+  info: {
+    render() {
+      const t = tr();
+      const p = S.profile || {};
+      $("toolBody").innerHTML = `
+        <div class="card">
+          <h2>${esc(t.infoTitle)}</h2>
+          <p class="hint">${esc(t.infoHint)}</p>
+          <div class="grid2">
+            <div>
+              <label>${esc(t.lblHomeName)}</label>
+              <input data-pk="homeName" value="${esc(p.homeName || "")}" placeholder="${esc(t.phHomeName)}">
+            </div>
+            <div>
+              <label>${esc(t.lblCity)}</label>
+              <input data-pk="city" value="${esc(p.city || "")}" placeholder="${esc(t.phCity)}">
+            </div>
+            <div>
+              <label>${esc(t.lblIncome)}</label>
+              <input type="number" data-pk="income" value="${esc(p.income || "")}" placeholder="${esc(t.phIncome)}">
+            </div>
+            <div>
+              <label>${esc(t.lblFamilySize)}</label>
+              <input type="number" data-pk="familySize" value="${esc(p.familySize || "")}" placeholder="${esc(t.phFamilySize)}">
+            </div>
+            <div>
+              <label>${esc(t.lblSociety)}</label>
+              <input data-pk="society" value="${esc(p.society || "")}" placeholder="${esc(t.phSociety)}">
+            </div>
+            <div>
+              <label>${esc(t.lblEmergency)}</label>
+              <input data-pk="emergencyContact" value="${esc(p.emergencyContact || "")}" placeholder="${esc(t.phEmergency)}">
+            </div>
+          </div>
+          <label>${esc(t.lblNotes)}</label>
+          <textarea rows="3" data-pk="notes" placeholder="${esc(t.phNotes)}">${esc(p.notes || "")}</textarea>
+          <button class="primary" id="saveInfoBtn">${esc(t.saveInfoBtn)}</button>
+          <div id="infoOut" class="result"></div>
+        </div>`;
+      attachCardTilt();
+
+      const syncProfile = () => {
+        S.profile = S.profile || {};
+        document.querySelectorAll("[data-pk]").forEach((el) => {
+          S.profile[el.dataset.pk] = el.value.trim();
+        });
+        save();
+      };
+
+      document.querySelectorAll("[data-pk]").forEach((el) => {
+        el.oninput = syncProfile;
+      });
+
+      $("saveInfoBtn").onclick = () => {
+        syncProfile();
+        $("infoOut").innerHTML = `<span class="ok">✔ ${esc(t.infoSavedMsg)}</span>`;
+        logActivity(t.info, t.infoTitle, `${S.profile.homeName || "Household"} (${S.profile.city || ""})`);
+      };
+    },
+  },
+
   debt: {
     render() {
       const t = tr();
