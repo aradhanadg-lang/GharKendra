@@ -1,41 +1,137 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0b1a2e"/>
-      <stop offset="100%" stop-color="#05080f"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffe08a"/>
-      <stop offset="100%" stop-color="#c8891e"/>
-    </linearGradient>
-    <linearGradient id="teal" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#5ff0e0"/>
-      <stop offset="100%" stop-color="#1497a8"/>
-    </linearGradient>
-  </defs>
+<defs>
+<radialGradient id="bg" cx="50%" cy="38%" r="75%">
+<stop offset="0%" stop-color="#14264a"/>
+<stop offset="100%" stop-color="#05080f"/>
+</radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#ffe9a0"/>
+<stop offset="50%" stop-color="#e8b43a"/>
+<stop offset="100%" stop-color="#a8741a"/>
+</linearGradient>
+<linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#7ae6ff"/>
+<stop offset="100%" stop-color="#1a8fd6"/>
+</linearGradient>
+<linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#ffffff"/>
+<stop offset="100%" stop-color="#cfe9ff"/>
+</linearGradient>
+<radialGradient id="core" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#4fd1ff" stop-opacity="0.75"/>
+<stop offset="100%" stop-color="#4fd1ff" stop-opacity="0"/>
+</radialGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+<feGaussianBlur stdDeviation="4" result="b"/>
+<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>
 
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
 
-  <!-- Protective ring -->
-  <circle cx="256" cy="256" r="182" fill="none" stroke="#1d3a55" stroke-width="3" stroke-dasharray="4 10"/>
+<!-- tiny stars -->
 
-  <!-- Shield -->
-  <path d="M256 112 L360 150 V256 C360 326 316 376 256 400 C196 376 152 326 152 256 V150 Z"
-        fill="#0f2238" stroke="url(#gold)" stroke-width="10" stroke-linejoin="round"/>
+<g fill="#ffffff" opacity="0.6">
+<circle cx="60" cy="70" r="2"/><circle cx="450" cy="90" r="2.5"/>
+<circle cx="40" cy="250" r="1.8"/><circle cx="472" cy="270" r="2"/>
+<circle cx="90" cy="330" r="1.5"/><circle cx="430" cy="330" r="1.5"/>
+</g>
 
-  <!-- Home inside shield -->
-  <path d="M256 170 L318 222 V300 H194 V222 Z" fill="none" stroke="url(#teal)" stroke-width="12" stroke-linejoin="round"/>
-  <rect x="240" y="256" width="32" height="44" rx="4" fill="url(#gold)"/>
-  <circle cx="256" cy="232" r="10" fill="#ffe08a"/>
+<!-- corner brackets -->
 
-  <!-- Four module tiles around the ring -->
-  <rect x="80" y="216" width="60" height="60" rx="16" fill="#f0a030"/>
-  <rect x="372" y="216" width="60" height="60" rx="16" fill="#2fbf8f"/>
-  <rect x="226" y="66" width="60" height="60" rx="16" fill="#22c6ea"/>
-  <rect x="226" y="386" width="60" height="60" rx="16" fill="#f58a3a"/>
+<g fill="none" stroke-width="8" stroke-linecap="square" filter="url(#glow)">
+<path d="M104 44 H140 M104 44 V80" stroke="#22b8f0"/>
+<path d="M408 44 H372 M408 44 V80" stroke="#22b8f0"/>
+<path d="M104 276 V240 M104 276 H140" stroke="#f0b13a"/>
+<path d="M408 276 V240 M408 276 H372" stroke="#f0b13a"/>
+</g>
 
-  <!-- Wordmark -->
-  <text x="256" y="470" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="800">
-    <tspan fill="#ffffff">Ghar</tspan><tspan fill="#5ff0e0">Kendra</tspan>
-  </text>
+<!-- rings -->
+
+<circle cx="256" cy="160" r="122" fill="none" stroke="#1d4260" stroke-width="2.5" stroke-dasharray="3 9"/>
+<circle cx="256" cy="160" r="100" fill="none" stroke="#27608a" stroke-width="2"/>
+<circle cx="256" cy="160" r="84" fill="none" stroke="#e8b43a" stroke-width="1.5" stroke-dasharray="10 6" opacity="0.7"/>
+
+<!-- core glow -->
+
+<circle cx="256" cy="160" r="70" fill="url(#core)"/>
+
+<!-- compass star -->
+
+<g fill="url(#blue)" filter="url(#glow)">
+<polygon points="256,30 270,134 256,152 242,134"/>
+<polygon points="256,290 270,186 256,168 242,186"/>
+<polygon points="126,160 230,146 248,160 230,174"/>
+<polygon points="386,160 282,146 264,160 282,174"/>
+</g>
+<g fill="#2a7fb8" opacity="0.8">
+<polygon points="256,160 300,116 290,150"/>
+<polygon points="256,160 212,116 222,150"/>
+<polygon points="256,160 300,204 290,170"/>
+<polygon points="256,160 212,204 222,170"/>
+</g>
+
+<!-- gold hexagon -->
+
+<polygon points="256,104 306,132 306,188 256,216 206,188 206,132" fill="#0c1a30" stroke="url(#gold)" stroke-width="11" stroke-linejoin="round" filter="url(#glow)"/>
+<polygon points="256,134 282,149 282,171 256,186 230,171 230,149" fill="none" stroke="#5ff0ff" stroke-width="6" stroke-linejoin="round"/>
+<path d="M256 160 L282 140" stroke="#5ff0ff" stroke-width="5" stroke-linecap="round"/>
+<circle cx="282" cy="140" r="5" fill="#5ff0ff"/>
+<circle cx="256" cy="160" r="9" fill="#ffffff" filter="url(#glow)"/>
+
+<!-- tile: Finance (safe) -->
+
+<g filter="url(#glow)">
+<rect x="132" y="70" width="58" height="58" rx="15" fill="#f5a02e"/>
+<rect x="132" y="70" width="58" height="29" rx="15" fill="#ffffff" opacity="0.12"/>
+</g>
+<rect x="146" y="84" width="30" height="30" rx="4" fill="none" stroke="#fff" stroke-width="3.5"/>
+<circle cx="161" cy="99" r="6" fill="none" stroke="#fff" stroke-width="3"/>
+<circle cx="161" cy="99" r="1.8" fill="#fff"/>
+
+<!-- tile: Health (cross) -->
+
+<g filter="url(#glow)">
+<rect x="322" y="70" width="58" height="58" rx="15" fill="#2fc99a"/>
+<rect x="322" y="70" width="58" height="29" rx="15" fill="#ffffff" opacity="0.12"/>
+</g>
+<path d="M345 82 H357 V93 H368 V105 H357 V116 H345 V105 H334 V93 H345 Z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+
+<!-- tile: Docs -->
+
+<g filter="url(#glow)">
+<rect x="132" y="212" width="58" height="58" rx="15" fill="#28c8ee"/>
+<rect x="132" y="212" width="58" height="29" rx="15" fill="#ffffff" opacity="0.12"/>
+</g>
+<path d="M150 224 H166 L174 232 V258 H150 Z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+<line x1="156" y1="238" x2="168" y2="238" stroke="#fff" stroke-width="3"/>
+<line x1="156" y1="246" x2="168" y2="246" stroke="#fff" stroke-width="3"/>
+
+<!-- tile: Home / Apartment -->
+
+<g filter="url(#glow)">
+<rect x="322" y="212" width="58" height="58" rx="15" fill="#f58640"/>
+<rect x="322" y="212" width="58" height="29" rx="15" fill="#ffffff" opacity="0.12"/>
+</g>
+<path d="M336 258 V232 L351 222 L366 232 V258 Z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+<rect x="346" y="244" width="10" height="14" fill="#fff"/>
+
+<!-- divider -->
+
+<line x1="90" y1="328" x2="422" y2="328" stroke="#27608a" stroke-width="2"/>
+<circle cx="256" cy="328" r="8" fill="url(#gold)" filter="url(#glow)"/>
+
+<!-- wordmark -->
+
+<text x="256" y="394" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.5">
+<tspan fill="url(#bar)">Ghar</tspan><tspan fill="#22b8f0">Kendra</tspan>
+</text>
+
+<!-- tagline -->
+
+<text x="256" y="432" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="4" fill="#7fb0cf">FINANCE • HEALTH • DOCS • HOME</text>
+
+<!-- middle-class line -->
+
+<text x="256" y="470" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600" letter-spacing="2" fill="#e8b43a">ONE PLACE FOR EVERY MIDDLE-CLASS HOME</text>
 </svg>
