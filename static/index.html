@@ -33,6 +33,12 @@
     overflow: hidden;
   }
 
+  /* Custom scrollbars */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb { background: rgba(120, 200, 255, 0.25); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(61, 224, 255, 0.45); }
+
   /* ---------- Cosmic background ---------- */
   #cosmos { position: fixed; inset: 0; z-index: 0; }
   .aurora {
@@ -94,12 +100,12 @@
   .app.show { opacity: 1; transform: none; }
 
   .sidebar {
-    width: 290px; flex-shrink: 0;
+    width: 295px; flex-shrink: 0;
     background: var(--glass-strong);
     backdrop-filter: blur(18px);
     border-right: 1px solid var(--line);
     display: flex; flex-direction: column; gap: 10px; padding: 16px;
-    overflow: hidden;
+    overflow-y: auto;
   }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: .02em; }
   .brand img { width: 40px; height: 40px; border-radius: 12px; box-shadow: 0 0 18px rgba(61,224,255,.35); }
@@ -125,28 +131,39 @@
   .notif-btn:hover { background: rgba(255,200,87,.2); }
   .notif-status { font-size: .74rem; color: var(--muted); margin-top: -4px; }
 
-  .label { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+  .label { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
   .tool-btn {
     display: block; width: 100%; text-align: left;
     background: rgba(255,255,255,.03); color: var(--text);
     border: 1px solid var(--line); border-radius: 12px;
-    padding: 10px 12px; margin-bottom: 6px; cursor: pointer; font-size: .92rem;
+    padding: 9px 12px; margin-bottom: 5px; cursor: pointer; font-size: .9rem;
     transition: all .2s;
   }
   .tool-btn:hover { background: rgba(61,224,255,.08); border-color: rgba(61,224,255,.4); }
   .tool-btn.on { background: rgba(61,224,255,.14); border-color: var(--cyan); color: var(--cyan); }
   .tool-btn small { display: block; color: var(--muted); font-size: .72rem; margin-top: 2px; }
   #search {
-    width: 100%; padding: 9px 11px; border-radius: 10px;
+    width: 100%; padding: 8px 11px; border-radius: 10px;
     border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text); font-size: 14px;
   }
-  #historyList { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  #historyList {
+    max-height: 220px;
+    min-height: 90px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border: 1px solid rgba(120, 200, 255, 0.08);
+    border-radius: 10px;
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.015);
+  }
   .hitem { display: flex; align-items: center; border-radius: 10px; }
   .hitem:hover { background: rgba(255,255,255,.04); }
   .hitem.on { background: rgba(139,92,246,.18); }
-  .hsel { flex: 1; min-width: 0; text-align: left; background: transparent; border: none; color: inherit; padding: 9px 10px; cursor: pointer; }
-  .hsel span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .9rem; }
-  .hsel small { color: var(--muted); font-size: .72rem; }
+  .hsel { flex: 1; min-width: 0; text-align: left; background: transparent; border: none; color: inherit; padding: 8px 9px; cursor: pointer; }
+  .hsel span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .88rem; }
+  .hsel small { color: var(--muted); font-size: .7rem; }
   .hdel { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 6px 8px; }
   .hdel:hover { color: var(--red); }
   .clear {
@@ -154,7 +171,7 @@
     border-radius: 10px; padding: 8px; cursor: pointer;
   }
 
-  main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: rgba(5,6,15,.35); }
+  main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: rgba(5,6,15,.35); overflow: hidden; }
   header {
     display: flex; align-items: center; gap: 12px; padding: 14px 18px;
     background: var(--glass); backdrop-filter: blur(14px);
@@ -174,7 +191,7 @@
   input:focus, textarea:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(61,224,255,.15); }
   #lang { padding: 8px 10px; }
 
-  #chatView { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #chatView { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
   #messages { flex: 1; overflow-y: auto; padding: 22px 18px; }
   .welcome { text-align: center; max-width: 560px; margin: 50px auto; }
   .welcome h2 {
@@ -208,7 +225,7 @@
 
   .composer { padding: 14px; background: var(--glass); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
   .composer-inner { display: flex; gap: 10px; max-width: 860px; margin: 0 auto; }
-  #input { flex: 1; resize: none; min-height: 46px; max-height: 150px; }
+  #input { flex: 1; resize: none; min-height: 46px; max-height: 150px; overflow-y: auto; }
   #send {
     background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #04101a;
     border: none; border-radius: 12px; padding: 0 20px; font-weight: 800; cursor: pointer;
@@ -264,6 +281,12 @@
   <aside class="sidebar" id="sidebar">
     <div class="brand"><img src="/logo.svg" alt="" id="brandLogo"><div>GharKendra<small id="tagline">AI helper for every home</small></div></div>
     <button class="newbtn" id="newChat">+ New chat</button>
+
+    <div class="label" id="histLabel">History</div>
+    <input id="search" type="search" placeholder="Search history">
+    <div id="historyList"></div>
+    <button class="clear" id="clearHist">Clear history</button>
+
     <button class="notif-btn" id="notifBtn" type="button">🔔 Allow notifications</button>
     <div class="notif-status" id="notifStatus"></div>
 
@@ -273,11 +296,6 @@
     <button class="tool-btn" data-tool="family"><span id="tFamily">Family</span><small id="tFamilySub">Care rota</small></button>
     <button class="tool-btn" data-tool="routine"><span id="tRoutine">Routine</span><small id="tRoutineSub">Home safety checklist</small></button>
     <button class="tool-btn" data-tool="apartment"><span id="tApt">Apartment</span><small id="tAptSub">Complaints tracker</small></button>
-
-    <div class="label" id="histLabel">History</div>
-    <input id="search" type="search" placeholder="Search history">
-    <div id="historyList"></div>
-    <button class="clear" id="clearHist">Clear history</button>
   </aside>
 
   <main>
@@ -392,16 +410,18 @@ const I18N = {
   en: {
     tagline: "AI helper for every home",
     newChat: "+ New chat",
+    newChatTitle: "New chat",
+    modChat: "Chat",
     allowNotif: "🔔 Allow notifications",
     notifGranted: "Notifications enabled",
     notifDenied: "Notifications blocked in browser",
     notifUnsupported: "Notifications not supported here",
     tools: "Tools",
-    debt: "Finance", debtSub: "Debt & EMI planner",
-    bill: "Healthcare", billSub: "Hospital bill check (AI)",
-    family: "Family", familySub: "Care rota",
-    routine: "Routine", routineSub: "Home safety checklist",
-    apt: "Apartment", aptSub: "Complaints tracker",
+    debt: "Finance", debtSub: "Debt & EMI planner", debtHeader: "Finance · Debt & EMI planner",
+    bill: "Healthcare", billSub: "Hospital bill check (AI)", billHeader: "Healthcare · Hospital bill check",
+    family: "Family", familySub: "Care rota", familyHeader: "Family · Care rota",
+    routine: "Routine", routineSub: "Home safety checklist", routineHeader: "Routine · Home checklist",
+    apt: "Apartment", aptSub: "Complaints tracker", aptHeader: "Apartment · Complaints",
     history: "History",
     search: "Search history",
     clearHist: "Clear history",
@@ -415,20 +435,94 @@ const I18N = {
     chip2: "Plan a household budget", chip2Q: "How should I plan a monthly household budget?",
     chip3: "Draft a landlord message", chip3Q: "Write a short polite message to my landlord about a repair",
     thinking: "GharKendra is thinking",
+    aiErr: "The AI could not answer. Please try again.",
+    netErr: "No internet connection. Check your network and try again.",
+    // Debt tool
+    debtTitle: "Debt & EMI planner",
+    debtHint: "Edit any value. Minimums are paid on everything; extra money goes to the highest rate first.",
+    phBalance: "Balance ₹", phRate: "Rate % a year", phMin: "Min ₹/month",
+    debtCols: "Columns: name · balance ₹ · rate % a year · minimum ₹ a month",
+    extraLabel: "Extra money you can pay each month (₹)",
+    makePlan: "Make my plan",
+    addDebtWarn: "Add at least one debt.",
+    stuckWarn: (name) => `${name}: the minimum does not cover monthly interest. Raise it.`,
+    payOrder: "Pay in this order (highest rate first):",
+    debtFreeIn: "Debt-free in:",
+    monthsUnit: "months",
+    totalInterest: "Total interest:",
+    debtEstHint: "An estimate. Check against your statements.",
+    debtPlanTitle: "Debt plan",
+    // Bill tool
+    billTitle: "Hospital bill checker (AI)",
+    billHint: "One charge per line as <b>Item | Amount</b>. Local benchmarks are placeholders; replace them with your city's rates.",
+    billPh: "Room rent per day | 4500\nCT scan | 9000\nConsultation | 800",
+    checkBillBtn: "Check my bill",
+    pasteChargeWarn: "Paste at least one charge.",
+    totalParsed: "Total parsed:",
+    highChargeNotes: "High-charge notes:",
+    highChargeLine: (item, amt, label, typ) => `${item} (${amt}) is higher than typical ${label} (~${typ}).`,
+    noSpikes: "No obvious benchmark spikes found.",
+    checkingAi: "Checking with AI",
+    // Family tool
+    familyTitle: "Family care rota",
+    peopleLabel: "People:",
+    addPersonPh: "Add a person (e.g. Dadi)",
+    addBtn: "Add",
+    dutyPh: "Duty (e.g. Tuition pickup)",
+    addDutyBtn: "Add duty",
+    removeBtn: "Remove",
+    dutyCol: "Duty",
+    addDutiesHint: "Add duties to see the rota.",
+    emptySlots: (n, list) => `Empty slots (${n}): ${list}`,
+    allCovered: "Every duty is covered every day.",
+    dutyAddedTitle: "Duty added",
+    // Routine tool
+    routineTitle: "Home service & safety checklist",
+    routineHint: 'Press "Done today" after each job. Overdue tasks come first.',
+    everyDays: (d) => `Every ${d} days`,
+    neverDone: "Never done",
+    overdueBy: (d) => `Overdue by ${d} days`,
+    dueIn: (d) => `Due in ${d} days`,
+    dueOn: (date) => `Due ${date}`,
+    doneToday: "Done today",
+    newTaskPh: "New task (e.g. Pest control)",
+    everyDaysPh: "Every … days",
+    taskDoneTitle: "Task done",
+    taskDoneBody: (name, d) => `${name}. Next due in ${d} days.`,
+    notifRoutineTitle: "GharKendra Routine",
+    notifRoutineBody: (name, d) => `${name} — next due in ${d} days.`,
+    // Apartment tool
+    aptTitle: "Apartment complaints",
+    aptHint: "Issues open for more than 7 days are marked for escalation.",
+    openLbl: "Open:",
+    escalateLbl: "Escalate:",
+    avgResolveLbl: "Average days to resolve:",
+    noneYet: "none yet",
+    issuePh: "Issue (e.g. Lift stuck on 3rd floor)",
+    logBtn: "Log",
+    reportedOn: (date) => `reported ${date}`,
+    noComplaints: "No complaints logged yet.",
+    complaintLoggedTitle: "Complaint logged",
+    notifAptTitle: "GharKendra Apartment",
+    days: { Mon: "Mon", Tue: "Tue", Wed: "Wed", Thu: "Thu", Fri: "Fri", Sat: "Sat", Sun: "Sun" },
+    cats: { Lift: "Lift", Water: "Water", Electricity: "Electricity", Parking: "Parking", Cleaning: "Cleaning", Security: "Security", Other: "Other" },
+    statuses: { Reported: "Reported", "In progress": "In progress", Resolved: "Resolved" },
   },
   hi: {
     tagline: "हर घर के लिए AI सहायक",
     newChat: "+ नई चैट",
+    newChatTitle: "नई चैट",
+    modChat: "चैट",
     allowNotif: "🔔 सूचनाओं की अनुमति दें",
     notifGranted: "सूचनाएं चालू हैं",
     notifDenied: "ब्राउज़र में सूचनाएं बंद हैं",
     notifUnsupported: "यहां सूचनाएं समर्थित नहीं हैं",
     tools: "टूल",
-    debt: "वित्त", debtSub: "कर्ज और EMI योजना",
-    bill: "स्वास्थ्य", billSub: "अस्पताल बिल जांच (AI)",
-    family: "परिवार", familySub: "देखभाल सूची",
-    routine: "दिनचर्या", routineSub: "घर सुरक्षा सूची",
-    apt: "अपार्टमेंट", aptSub: "शिकायत ट्रैकर",
+    debt: "वित्त", debtSub: "कर्ज और EMI योजना", debtHeader: "वित्त · कर्ज और EMI योजना",
+    bill: "स्वास्थ्य", billSub: "अस्पताल बिल जांच (AI)", billHeader: "स्वास्थ्य · अस्पताल बिल जांच",
+    family: "परिवार", familySub: "देखभाल सूची", familyHeader: "परिवार · देखभाल सूची",
+    routine: "दिनचर्या", routineSub: "घर सुरक्षा सूची", routineHeader: "दिनचर्या · घर सुरक्षा सूची",
+    apt: "अपार्टमेंट", aptSub: "शिकायत ट्रैकर", aptHeader: "अपार्टमेंट · शिकायत ट्रैकर",
     history: "इतिहास",
     search: "इतिहास खोजें",
     clearHist: "इतिहास मिटाएं",
@@ -442,20 +536,89 @@ const I18N = {
     chip2: "घरेलू बजट बनाएं", chip2Q: "मासिक घरेलू बजट कैसे बनाना चाहिए?",
     chip3: "मकान मालिक को संदेश लिखें", chip3Q: "मरम्मत के लिए मकान मालिक को छोटा विनम्र संदेश लिखें",
     thinking: "घरकेंद्र सोच रहा है",
+    aiErr: "AI उत्तर नहीं दे सका। कृपया फिर प्रयास करें।",
+    netErr: "इंटरनेट कनेक्शन नहीं है। कृपया अपना नेटवर्क जांचें।",
+    debtTitle: "कर्ज और EMI योजना",
+    debtHint: "कोई भी मान बदलें। सभी पर न्यूनतम भुगतान होता है; अतिरिक्त राशि सबसे अधिक ब्याज दर वाले कर्ज में जाती है।",
+    phBalance: "बकाया ₹", phRate: "वार्षिक दर %", phMin: "न्यूनतम ₹/माह",
+    debtCols: "कॉलम: नाम · बकाया ₹ · वार्षिक दर % · न्यूनतम ₹/माह",
+    extraLabel: "हर महीने आप कितनी अतिरिक्त राशि दे सकते हैं (₹)",
+    makePlan: "मेरी योजना बनाएं",
+    addDebtWarn: "कम से कम एक कर्ज जोड़ें।",
+    stuckWarn: (name) => `${name}: न्यूनतम भुगतान मासिक ब्याज को पूरा नहीं करता। इसे बढ़ाएं।`,
+    payOrder: "इस क्रम में भुगतान करें (सबसे अधिक दर पहले):",
+    debtFreeIn: "कर्ज मुक्त होने में समय:",
+    monthsUnit: "महीने",
+    totalInterest: "कुल ब्याज:",
+    debtEstHint: "यह एक अनुमान है। अपने स्टेटमेंट से मिलान करें।",
+    debtPlanTitle: "कर्ज योजना",
+    billTitle: "अस्पताल बिल जांचकर्ता (AI)",
+    billHint: "प्रति पंक्ति एक शुल्क <b>आइटम | राशि</b> के रूप में लिखें। स्थानीय दरें उदाहरण हैं; अपने शहर की दरें जांचें।",
+    billPh: "Room rent per day | 4500\nCT scan | 9000\nConsultation | 800",
+    checkBillBtn: "मेरा बिल जांचें",
+    pasteChargeWarn: "कम से कम एक शुल्क दर्ज करें।",
+    totalParsed: "कुल राशि:",
+    highChargeNotes: "अधिक शुल्क नोट्स:",
+    highChargeLine: (item, amt, label, typ) => `${item} (${amt}) सामान्य ${label} (~${typ}) से अधिक है।`,
+    noSpikes: "कोई स्पष्ट अधिक शुल्क नहीं मिला।",
+    checkingAi: "AI से जांच हो रही है",
+    familyTitle: "पारिवारिक देखभाल सूची",
+    peopleLabel: "लोग:",
+    addPersonPh: "व्यक्ति जोड़ें (जैसे दादी)",
+    addBtn: "जोड़ें",
+    dutyPh: "काम (जैसे ट्यूशन से लाना)",
+    addDutyBtn: "काम जोड़ें",
+    removeBtn: "हटाएं",
+    dutyCol: "काम",
+    addDutiesHint: "सूची देखने के लिए काम जोड़ें।",
+    emptySlots: (n, list) => `खाली स्लॉट (${n}): ${list}`,
+    allCovered: "हर दिन सभी काम तय हैं।",
+    dutyAddedTitle: "काम जोड़ा गया",
+    routineTitle: "घर सेवा और सुरक्षा सूची",
+    routineHint: 'काम पूरा होने पर "आज पूरा किया" दबाएं। पुराने बकाया काम पहले दिखेंगे।',
+    everyDays: (d) => `हर ${d} दिन में`,
+    neverDone: "कभी नहीं किया",
+    overdueBy: (d) => `${d} दिन से बकाया`,
+    dueIn: (d) => `${d} दिन में बाकी`,
+    dueOn: (date) => `देय तिथि ${date}`,
+    doneToday: "आज पूरा किया",
+    newTaskPh: "नया काम (जैसे कीट नियंत्रण)",
+    everyDaysPh: "हर … दिन में",
+    taskDoneTitle: "काम पूरा हुआ",
+    taskDoneBody: (name, d) => `${name}। अगला समय ${d} दिन बाद।`,
+    notifRoutineTitle: "घरकेंद्र दिनचर्या",
+    notifRoutineBody: (name, d) => `${name} — अगला समय ${d} दिन बाद।`,
+    aptTitle: "अपार्टमेंट शिकायतें",
+    aptHint: "7 दिन से अधिक खुली शिकायतें आगे बढ़ाने के लिए चिह्नित होती हैं।",
+    openLbl: "खुली:",
+    escalateLbl: "आगे भेजें:",
+    avgResolveLbl: "औसत समाधान दिन:",
+    noneYet: "अभी कोई नहीं",
+    issuePh: "समस्या (जैसे तीसरी मंजिल पर लिफ्ट अटकी)",
+    logBtn: "दर्ज करें",
+    reportedOn: (date) => `दर्ज ${date}`,
+    noComplaints: "अभी कोई शिकायत दर्ज नहीं है।",
+    complaintLoggedTitle: "शिकायत दर्ज हुई",
+    notifAptTitle: "घरकेंद्र अपार्टमेंट",
+    days: { Mon: "सोम", Tue: "मंगल", Wed: "बुध", Thu: "गुरु", Fri: "शुक्र", Sat: "शनि", Sun: "रवि" },
+    cats: { Lift: "लिफ्ट", Water: "पानी", Electricity: "बिजली", Parking: "पार्किंग", Cleaning: "सफाई", Security: "सुरक्षा", Other: "अन्य" },
+    statuses: { Reported: "दर्ज", "In progress": "प्रगति पर", Resolved: "हल हो गया" },
   },
   gu: {
     tagline: "દરેક ઘર માટે AI મદદનીશ",
     newChat: "+ નવી ચેટ",
+    newChatTitle: "નવી ચેટ",
+    modChat: "ચેટ",
     allowNotif: "🔔 સૂચનાઓની મંજૂરી આપો",
     notifGranted: "સૂચનાઓ ચાલુ છે",
     notifDenied: "બ્રાઉઝરમાં સૂચનાઓ બંધ છે",
     notifUnsupported: "અહીં સૂચનાઓ ઉપલબ્ધ નથી",
     tools: "સાધનો",
-    debt: "નાણાં", debtSub: "કરજ અને EMI આયોજન",
-    bill: "આરોગ્ય", billSub: "હોસ્પિટલ બિલ તપાસ (AI)",
-    family: "કુટુંબ", familySub: "સંભાળ સમયપત્રક",
-    routine: "નિત્યક્રમ", routineSub: "ઘર સલામતી યાદી",
-    apt: "એપાર્ટમેન્ટ", aptSub: "ફરિયાદ ટ્રેકર",
+    debt: "નાણાં", debtSub: "કરજ અને EMI આયોજન", debtHeader: "નાણાં · કરજ અને EMI આયોજન",
+    bill: "આરોગ્ય", billSub: "હોસ્પિટલ બિલ તપાસ (AI)", billHeader: "આરોગ્ય · હોસ્પિટલ બિલ તપાસ",
+    family: "કુટુંબ", familySub: "સંભાળ સમયપત્રક", familyHeader: "કુટુંબ · સંભાળ સમયપત્રક",
+    routine: "નિત્યક્રમ", routineSub: "ઘર સલામતી યાદી", routineHeader: "નિત્યક્રમ · ઘર સલામતી યાદી",
+    apt: "એપાર્ટમેન્ટ", aptSub: "ફરિયાદ ટ્રેકર", aptHeader: "એપાર્ટમેન્ટ · ફરિયાદ ટ્રેકર",
     history: "ઇતિહાસ",
     search: "ઇતિહાસ શોધો",
     clearHist: "ઇતિહાસ સાફ કરો",
@@ -469,20 +632,89 @@ const I18N = {
     chip2: "ઘરનું બજેટ બનાવો", chip2Q: "માસિક ઘરેલુ બજેટ કેવી રીતે બનાવવું જોઈએ?",
     chip3: "મકાનમાલિકને સંદેશ લખો", chip3Q: "સમારકામ માટે મકાનમાલિકને ટૂંકો નમ્ર સંદેશ લખો",
     thinking: "ઘરકેન્દ્ર વિચારી રહ્યું છે",
+    aiErr: "AI જવાબ આપી શક્યું નથી. કૃપા કરીને ફરી પ્રયાસ કરો.",
+    netErr: "ઇન્ટરનેટ કનેક્શન નથી. તમારું નેટવર્ક તપાસો.",
+    debtTitle: "કરજ અને EMI આયોજન",
+    debtHint: "કોઈ પણ રકમ બદલો. બધા પર લઘુત્તમ ચૂકવણી થાય છે; વધારાની રકમ સૌથી વધુ દરવાળા કરજમાં જાય છે.",
+    phBalance: "બાકી ₹", phRate: "વાર્ષિક દર %", phMin: "લઘુત્તમ ₹/માસ",
+    debtCols: "કોલમ: નામ · બાકી ₹ · વાર્ષિક દર % · લઘુત્તમ ₹/માસ",
+    extraLabel: "દર મહિને તમે કેટલી વધારાની રકમ ચૂકવી શકો છો (₹)",
+    makePlan: "મારી યોજના બનાવો",
+    addDebtWarn: "ઓછામાં ઓછું એક કરજ ઉમેરો.",
+    stuckWarn: (name) => `${name}: લઘુત્તમ રકમ માસિક વ્યાજને આવરી લેતી નથી. તે વધારો.`,
+    payOrder: "આ ક્રમમાં ચૂકવણી કરો (સૌથી વધુ દર પહેલા):",
+    debtFreeIn: "કરજમુક્ત થવાનો સમય:",
+    monthsUnit: "મહિના",
+    totalInterest: "કુલ વ્યાજ:",
+    debtEstHint: "આ એક અંદાજ છે. તમારા સ્ટેટમેન્ટ સાથે ચકાસો.",
+    debtPlanTitle: "કરજ યોજના",
+    billTitle: "હોસ્પિટલ બિલ તપાસ (AI)",
+    billHint: "દરેક લાઇનમાં એક ખર્ચ <b>આઇટમ | રકમ</b> મુજબ લખો. સ્થાનિક દરો ઉદાહરણરૂપ છે.",
+    billPh: "Room rent per day | 4500\nCT scan | 9000\nConsultation | 800",
+    checkBillBtn: "મારું બિલ તપાસો",
+    pasteChargeWarn: "ઓછામાં ઓછો એક ખર્ચ લખો.",
+    totalParsed: "કુલ રકમ:",
+    highChargeNotes: "વધુ ખર્ચની નોંધ:",
+    highChargeLine: (item, amt, label, typ) => `${item} (${amt}) સામાન્ય ${label} (~${typ}) કરતાં વધુ છે.`,
+    noSpikes: "કોઈ સ્પષ્ટ વધુ ખર્ચ મળ્યો નથી.",
+    checkingAi: "AI દ્વારા તપાસ થઈ રહી છે",
+    familyTitle: "કુટુંબ સંભાળ સમયપત્રક",
+    peopleLabel: "લોકો:",
+    addPersonPh: "વ્યક્તિ ઉમેરો (જેમ કે દાદી)",
+    addBtn: "ઉમેરો",
+    dutyPh: "કામ (જેમ કે ટ્યુશનથી લાવવું)",
+    addDutyBtn: "કામ ઉમેરો",
+    removeBtn: "દૂર કરો",
+    dutyCol: "કામ",
+    addDutiesHint: "સમયપત્રક જોવા કામ ઉમેરો.",
+    emptySlots: (n, list) => `ખાલી જગ્યા (${n}): ${list}`,
+    allCovered: "દરેક દિવસે દરેક કામ માટે વ્યવસ્થા છે.",
+    dutyAddedTitle: "કામ ઉમેરાયું",
+    routineTitle: "ઘર સેવા અને સલામતી યાદી",
+    routineHint: 'દરેક કામ પછી "આજે પૂર્ણ કર્યું" દબાવો. બાકી કામ પહેલા દેખાશે.',
+    everyDays: (d) => `દર ${d} દિવસે`,
+    neverDone: "ક્યારેય કર્યું નથી",
+    overdueBy: (d) => `${d} દિવસથી બાકી`,
+    dueIn: (d) => `${d} દિવસમાં બાકી`,
+    dueOn: (date) => `તારીખ ${date}`,
+    doneToday: "આજે પૂર્ણ કર્યું",
+    newTaskPh: "નવું કામ (જેમ કે પેસ્ટ કંટ્રોલ)",
+    everyDaysPh: "દર … દિવસે",
+    taskDoneTitle: "કામ પૂર્ણ થયું",
+    taskDoneBody: (name, d) => `${name}. હવે પછી ${d} દિવસે.`,
+    notifRoutineTitle: "ઘરકેન્દ્ર નિત્યક્રમ",
+    notifRoutineBody: (name, d) => `${name} — હવે પછી ${d} દિવસે.`,
+    aptTitle: "એપાર્ટમેન્ટ ફરિયાદો",
+    aptHint: "7 દિવસથી વધુ ખુલ્લી ફરિયાદો આગળ મોકલવા માટે નોંધાય છે.",
+    openLbl: "ખુલ્લી:",
+    escalateLbl: "આગળ મોકલો:",
+    avgResolveLbl: "સરેરાશ ઉકેલના દિવસો:",
+    noneYet: "હજી કોઈ નહીં",
+    issuePh: "સમસ્યા (જેમ કે 3જા માળે લિફ્ટ અટકી)",
+    logBtn: "નોંધો",
+    reportedOn: (date) => `નોંધ્યું ${date}`,
+    noComplaints: "હજી કોઈ ફરિયાદ નોંધાઈ નથી.",
+    complaintLoggedTitle: "ફરિયાદ નોંધાઈ",
+    notifAptTitle: "ઘરકેન્દ્ર એપાર્ટમેન્ટ",
+    days: { Mon: "સોમ", Tue: "મંગળ", Wed: "બુધ", Thu: "ગુરુ", Fri: "શુક્ર", Sat: "શનિ", Sun: "રવિ" },
+    cats: { Lift: "લિફ્ટ", Water: "પાણી", Electricity: "વીજળી", Parking: "પાર્કિંગ", Cleaning: "સફાઈ", Security: "સુરક્ષા", Other: "અન્ય" },
+    statuses: { Reported: "નોંધાયેલ", "In progress": "પ્રગતિમાં", Resolved: "ઉકેલાયેલ" },
   },
   ta: {
     tagline: "ஒவ்வொரு வீட்டிற்கும் AI உதவியாளர்",
     newChat: "+ புதிய அரட்டை",
+    newChatTitle: "புதிய அரட்டை",
+    modChat: "அரட்டை",
     allowNotif: "🔔 அறிவிப்புகளை அனுமதி",
     notifGranted: "அறிவிப்புகள் இயக்கப்பட்டுள்ளன",
     notifDenied: "உலாவியில் அறிவிப்புகள் தடுக்கப்பட்டுள்ளன",
     notifUnsupported: "இங்கு அறிவிப்புகள் ஆதரிக்கப்படவில்லை",
     tools: "கருவிகள்",
-    debt: "நிதி", debtSub: "கடன் & EMI திட்டம்",
-    bill: "சுகாதாரம்", billSub: "மருத்துவமனை பில் சரிபார்ப்பு (AI)",
-    family: "குடும்பம்", familySub: "பராமரிப்பு அட்டவணை",
-    routine: "வழக்கம்", routineSub: "வீட்டு பாதுகாப்பு பட்டியல்",
-    apt: "குடியிருப்பு", aptSub: "புகார் கண்காணிப்பு",
+    debt: "நிதி", debtSub: "கடன் & EMI திட்டம்", debtHeader: "நிதி · கடன் & EMI திட்டம்",
+    bill: "சுகாதாரம்", billSub: "மருத்துவமனை பில் சரிபார்ப்பு (AI)", billHeader: "சுகாதாரம் · மருத்துவமனை பில் சரிபார்ப்பு",
+    family: "குடும்பம்", familySub: "பராமரிப்பு அட்டவணை", familyHeader: "குடும்பம் · பராமரிப்பு அட்டவணை",
+    routine: "வழக்கம்", routineSub: "வீட்டு பாதுகாப்பு பட்டியல்", routineHeader: "வழக்கம் · வீட்டு பாதுகாப்பு பட்டியல்",
+    apt: "குடியிருப்பு", aptSub: "புகார் கண்காணிப்பு", aptHeader: "குடியிருப்பு · புகார் கண்காணிப்பு",
     history: "வரலாறு",
     search: "வரலாற்றில் தேடு",
     clearHist: "வரலாற்றை அழி",
@@ -496,20 +728,89 @@ const I18N = {
     chip2: "வீட்டு பட்ஜெட் திட்டமிடு", chip2Q: "மாதாந்திர குடும்ப பட்ஜெட்டை எப்படி திட்டமிடுவது?",
     chip3: "வீட்டு உரிமையாளருக்கு செய்தி வரைக", chip3Q: "பழுதுபார்ப்பு குறித்து வீட்டு உரிமையாளருக்கு சிறு மரியாதையான செய்தி எழுது",
     thinking: "கர்கேந்திரா யோசிக்கிறது",
+    aiErr: "AI பதிலளிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+    netErr: "இணைய இணைப்பு இல்லை. உங்கள் நெட்வொர்க்கைச் சரிபார்க்கவும்.",
+    debtTitle: "கடன் & EMI திட்டம்",
+    debtHint: "எந்த மதிப்பையும் மாற்றலாம். அனைத்திற்கும் குறைந்தபட்சம் செலுத்தப்படும்; கூடுதல் தொகை அதிக வட்டி கடனுக்குச் செல்லும்.",
+    phBalance: "நிலுவை ₹", phRate: "ஆண்டு வட்டி %", phMin: "குறைந்தபட்சம் ₹/மாதம்",
+    debtCols: "நெடுவரிசைகள்: பெயர் · நிலுவை ₹ · ஆண்டு வட்டி % · குறைந்தபட்சம் ₹/மாதம்",
+    extraLabel: "ஒவ்வொரு மாதமும் செலுத்தக்கூடிய கூடுதல் தொகை (₹)",
+    makePlan: "என் திட்டத்தை உருவாக்கு",
+    addDebtWarn: "குறைந்தது ஒரு கடனையாவது சேர்க்கவும்.",
+    stuckWarn: (name) => `${name}: குறைந்தபட்ச தொகை மாத வட்டியை ஈடுகட்டவில்லை. அதிகரிக்கவும்.`,
+    payOrder: "இந்த வரிசையில் செலுத்தவும் (அதிக வட்டி முதலில்):",
+    debtFreeIn: "கடன் முடியும் காலம்:",
+    monthsUnit: "மாதங்கள்",
+    totalInterest: "மொத்த வட்டி:",
+    debtEstHint: "இது ஒரு மதிப்பீடு. உங்கள் அறிக்கைகளுடன் சரிபார்க்கவும்.",
+    debtPlanTitle: "கடன் திட்டம்",
+    billTitle: "மருத்துவமனை பில் சரிபார்ப்பு (AI)",
+    billHint: "ஒவ்வொரு வரியிலும் <b>பொருள் | தொகை</b> என உள்ளிடவும்.",
+    billPh: "Room rent per day | 4500\nCT scan | 9000\nConsultation | 800",
+    checkBillBtn: "என் பில்லைச் சரிபார்",
+    pasteChargeWarn: "குறைந்தது ஒரு கட்டணத்தையாவது உள்ளிடவும்.",
+    totalParsed: "மொத்தத் தொகை:",
+    highChargeNotes: "அதிக கட்டணக் குறிப்புகள்:",
+    highChargeLine: (item, amt, label, typ) => `${item} (${amt}) சாதாரண ${label} (~${typ}) விட அதிகமாக உள்ளது.`,
+    noSpikes: "குறிப்பிடத்தக்க அதிக கட்டணங்கள் எதுவும் இல்லை.",
+    checkingAi: "AI மூலம் சரிபார்க்கிறது",
+    familyTitle: "குடும்ப பராமரிப்பு அட்டவணை",
+    peopleLabel: "நபர்கள்:",
+    addPersonPh: "நபரைச் சேர்க்கவும் (எ.கா. பாட்டி)",
+    addBtn: "சேர்",
+    dutyPh: "பணி (எ.கா. டியூஷன் அழைப்பு)",
+    addDutyBtn: "பணி சேர்",
+    removeBtn: "நீக்கு",
+    dutyCol: "பணி",
+    addDutiesHint: "அட்டவணையைக் காண பணிகளைச் சேர்க்கவும்.",
+    emptySlots: (n, list) => `காலி இடங்கள் (${n}): ${list}`,
+    allCovered: "ஒவ்வொரு நாளும் அனைத்து பணிகளும் நிரப்பப்பட்டுள்ளன.",
+    dutyAddedTitle: "பணி சேர்க்கப்பட்டது",
+    routineTitle: "வீட்டு சேவை & பாதுகாப்பு பட்டியல்",
+    routineHint: 'பணி முடிந்ததும் "இன்று முடிந்தது" அழுத்தவும். நிலுவைப் பணிகள் முதலில் வரும்.',
+    everyDays: (d) => `ஒவ்வொரு ${d} நாட்களுக்கும்`,
+    neverDone: "செய்யப்படவில்லை",
+    overdueBy: (d) => `${d} நாட்கள் தாமதம்`,
+    dueIn: (d) => `${d} நாட்களில் உரியது`,
+    dueOn: (date) => `உரிய தேதி ${date}`,
+    doneToday: "இன்று முடிந்தது",
+    newTaskPh: "புதிய பணி (எ.கா. பூச்சி கட்டுப்பாடு)",
+    everyDaysPh: "ஒவ்வொரு … நாட்களுக்கும்",
+    taskDoneTitle: "பணி முடிந்தது",
+    taskDoneBody: (name, d) => `${name}. அடுத்தது ${d} நாட்களில்.`,
+    notifRoutineTitle: "கர்கேந்திரா வழக்கம்",
+    notifRoutineBody: (name, d) => `${name} — அடுத்தது ${d} நாட்களில்.`,
+    aptTitle: "குடியிருப்பு புகார்கள்",
+    aptHint: "7 நாட்களுக்கு மேல் திறந்திருக்கும் புகார்கள் மேல் நடவடிக்கைக்குக் குறிக்கப்படும்.",
+    openLbl: "திறந்தவை:",
+    escalateLbl: "மேல் நடவடிக்கை:",
+    avgResolveLbl: "சராசரி தீர்வு நாட்கள்:",
+    noneYet: "இன்னும் இல்லை",
+    issuePh: "பிரச்சனை (எ.கா. 3வது மாடியில் லிஃப்ட் நின்றது)",
+    logBtn: "பதிவு செய்",
+    reportedOn: (date) => `பதிவு ${date}`,
+    noComplaints: "இன்னும் புகார்கள் எதுவும் பதிவு செய்யப்படவில்லை.",
+    complaintLoggedTitle: "புகார் பதிவு செய்யப்பட்டது",
+    notifAptTitle: "கர்கேந்திரா குடியிருப்பு",
+    days: { Mon: "திங்கள்", Tue: "செவ்வாய்", Wed: "புதன்", Thu: "வியாழன்", Fri: "வெள்ளி", Sat: "சனி", Sun: "ஞாயிறு" },
+    cats: { Lift: "லிஃப்ட்", Water: "தண்ணீர்", Electricity: "மின்சாரம்", Parking: "வாகன நிறுத்தம்", Cleaning: "சுத்தம்", Security: "பாதுகாப்பு", Other: "மற்றவை" },
+    statuses: { Reported: "பதிவு செய்யப்பட்டது", "In progress": "செயலில் உள்ளது", Resolved: "தீர்க்கப்பட்டது" },
   },
   ml: {
     tagline: "എല്ലാ വീടിനും AI സഹായി",
     newChat: "+ പുതിയ ചാറ്റ്",
+    newChatTitle: "പുതിയ ചാറ്റ്",
+    modChat: "ചാറ്റ്",
     allowNotif: "🔔 അറിയിപ്പുകൾ അനുവദിക്കുക",
     notifGranted: "അറിയിപ്പുകൾ സജീവമാണ്",
     notifDenied: "ബ്രൗസറിൽ അറിയിപ്പുകൾ തടഞ്ഞിരിക്കുന്നു",
     notifUnsupported: "ഇവിടെ അറിയിപ്പുകൾ ലഭ്യമല്ല",
     tools: "ടൂളുകൾ",
-    debt: "സാമ്പത്തികം", debtSub: "കടം & EMI പ്ലാനർ",
-    bill: "ആരോഗ്യം", billSub: "ആശുപത്രി ബിൽ പരിശോധന (AI)",
-    family: "കുടുംബം", familySub: "പരിചരണ പട്ടിക",
-    routine: "ദിനചര്യ", routineSub: "വീട് സുരക്ഷാ ചെക്ക്‌ലിസ്റ്റ്",
-    apt: "അപ്പാർട്ട്മെന്റ്", aptSub: "പരാതി ട്രാക്കർ",
+    debt: "സാമ്പത്തികം", debtSub: "കടം & EMI പ്ലാനർ", debtHeader: "സാമ്പത്തികം · കടം & EMI പ്ലാനർ",
+    bill: "ആരോഗ്യം", billSub: "ആശുപത്രി ബിൽ പരിശോധന (AI)", billHeader: "ആരോഗ്യം · ആശുപത്രി ബിൽ പരിശോധന",
+    family: "കുടുംബം", familySub: "പരിചരണ പട്ടിക", familyHeader: "കുടുംബം · പരിചരണ പട്ടിക",
+    routine: "ദിനചര്യ", routineSub: "വീട് സുരക്ഷാ ചെക്ക്‌ലിസ്റ്റ്", routineHeader: "ദിനചര്യ · വീട് സുരക്ഷാ ചെക്ക്‌ലിസ്റ്റ്",
+    apt: "അപ്പാർട്ട്മെന്റ്", aptSub: "പരാതി ട്രാക്കർ", aptHeader: "അപ്പാർട്ട്മെന്റ് · പരാതി ട്രാക്കർ",
     history: "ചരിത്രം",
     search: "ചരിത്രം തിരയുക",
     clearHist: "ചരിത്രം മായ്ക്കുക",
@@ -523,20 +824,89 @@ const I18N = {
     chip2: "കുടുംബ ബജറ്റ് തയ്യാറാക്കുക", chip2Q: "മാസത്തെ കുടുംബ ബജറ്റ് എങ്ങനെ ആസൂത്രണം ചെയ്യാം?",
     chip3: "വീട്ടുടമയ്ക്ക് സന്ദേശം തയ്യാറാക്കുക", chip3Q: "അറ്റകുറ്റപ്പണിയെക്കുറിച്ച് വീട്ടുടമയ്ക്ക് ചെറിയ മാന്യമായ സന്ദേശം എഴുതുക",
     thinking: "ഘർകേന്ദ്ര ചിന്തിക്കുന്നു",
+    aiErr: "AI-ക്ക് മറുപടി നൽകാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+    netErr: "ഇന്റർനെറ്റ് കണക്ഷൻ ഇല്ല. നെറ്റ്‌വർക്ക് പരിശോധിക്കുക.",
+    debtTitle: "കടം & EMI പ്ലാനർ",
+    debtHint: "ഏത് മൂല്യവും മാറ്റാം. എല്ലാറ്റിനും മിനിമം അടയ്ക്കും; അധിക തുക ഉയർന്ന പലിശയുള്ള കടത്തിലേക്ക് പോകും.",
+    phBalance: "ബാക്കി ₹", phRate: "വാർഷിക നിരക്ക് %", phMin: "മിനിമം ₹/മാസം",
+    debtCols: "കോളങ്ങൾ: പേര് · ബാക്കി ₹ · വാർഷിക നിരക്ക് % · മിനിമം ₹/മാസം",
+    extraLabel: "ഓരോ മാസവും അടയ്ക്കാൻ കഴിയുന്ന അധിക തുക (₹)",
+    makePlan: "എന്റെ പ്ലാൻ ഉണ്ടാക്കുക",
+    addDebtWarn: "കുറഞ്ഞത് ഒരു കടമെങ്കിലും ചേർക്കുക.",
+    stuckWarn: (name) => `${name}: മിനിമം തുക മാസ പലിശയ്ക്ക് തികയില്ല. കൂട്ടുക.`,
+    payOrder: "ഈ ക്രമത്തിൽ അടയ്ക്കുക (ഉയർന്ന നിരക്ക് ആദ്യം):",
+    debtFreeIn: "കടം തീരുന്ന കാലാവധി:",
+    monthsUnit: "മാസം",
+    totalInterest: "ആകെ പലിശ:",
+    debtEstHint: "ഇതൊരു ഏകദേശ കണക്കാണ്. സ്റ്റേറ്റ്‌മെന്റുമായി പരിശോധിക്കുക.",
+    debtPlanTitle: "കടം പ്ലാൻ",
+    billTitle: "ആശുപത്രി ബിൽ പരിശോധന (AI)",
+    billHint: "ഓരോ വരിയിലും <b>ഇനം | തുക</b> എന്ന രീതിയിൽ നൽകുക.",
+    billPh: "Room rent per day | 4500\nCT scan | 9000\nConsultation | 800",
+    checkBillBtn: "ബിൽ പരിശോധിക്കുക",
+    pasteChargeWarn: "കുറഞ്ഞത് ഒരു നിരക്കെങ്കിലും നൽകുക.",
+    totalParsed: "ആകെ തുക:",
+    highChargeNotes: "ഉയർന്ന നിരക്ക് കുറിപ്പുകൾ:",
+    highChargeLine: (item, amt, label, typ) => `${item} (${amt}) സാധാരണ ${label} (~${typ}) നേക്കാൾ കൂടുതലാണ്.`,
+    noSpikes: "വലിയ നിരക്ക് വ്യത്യാസം കണ്ടെത്തിയില്ല.",
+    checkingAi: "AI പരിശോധിക്കുന്നു",
+    familyTitle: "കുടുംബ പരിചരണ പട്ടിക",
+    peopleLabel: "വ്യക്തികൾ:",
+    addPersonPh: "വ്യക്തിയെ ചേർക്കുക (ഉദാ. മുത്തശ്ശി)",
+    addBtn: "ചേർക്കുക",
+    dutyPh: "ചുമതല (ഉദാ. ട്യൂഷൻ പിക്കപ്പ്)",
+    addDutyBtn: "ചുമതല ചേർക്കുക",
+    removeBtn: "നീക്കം ചെയ്യുക",
+    dutyCol: "ചുമതല",
+    addDutiesHint: "പട്ടിക കാണാൻ ചുമതലകൾ ചേർക്കുക.",
+    emptySlots: (n, list) => `ഒഴിഞ്ഞ സമയങ്ങൾ (${n}): ${list}`,
+    allCovered: "എല്ലാ ദിവസവും എല്ലാ ചുമതലകളും പൂർണ്ണമാണ്.",
+    dutyAddedTitle: "ചുമതല ചേർത്തു",
+    routineTitle: "വീട് സുരക്ഷാ ചെക്ക്‌ലിസ്റ്റ്",
+    routineHint: '"ഇന്ന് പൂർത്തിയായി" അമർത്തുക. കാലഹരണപ്പെട്ടവ ആദ്യം വരും.',
+    everyDays: (d) => `ഓരോ ${d} ദിവസവും`,
+    neverDone: "ചെയ്തിട്ടില്ല",
+    overdueBy: (d) => `${d} ദിവസം വൈകി`,
+    dueIn: (d) => `${d} ദിവസത്തിനുള്ളിൽ`,
+    dueOn: (date) => `അവസാന തീയതി ${date}`,
+    doneToday: "ഇന്ന് പൂർത്തിയായി",
+    newTaskPh: "പുതിയ ജോലി (ഉദാ. പെസ്റ്റ് കൺട്രോൾ)",
+    everyDaysPh: "ഓരോ … ദിവസവും",
+    taskDoneTitle: "ജോലി പൂർത്തിയായി",
+    taskDoneBody: (name, d) => `${name}. അടുത്തത് ${d} ദിവസങ്ങൾക്ക് ശേഷം.`,
+    notifRoutineTitle: "ഘർകേന്ദ്ര ദിനചര്യ",
+    notifRoutineBody: (name, d) => `${name} — അടുത്തത് ${d} ദിവസങ്ങൾക്ക് ശേഷം.`,
+    aptTitle: "അപ്പാർട്ട്മെന്റ് പരാതികൾ",
+    aptHint: "7 ദിവസത്തിൽ കൂടുതൽ തുറന്നിരിക്കുന്ന പരാതികൾ ശ്രദ്ധയിൽപ്പെടുത്തും.",
+    openLbl: "തുറന്നവ:",
+    escalateLbl: "ശ്രദ്ധിക്കേണ്ടവ:",
+    avgResolveLbl: "ശരാശരി തീർപ്പാക്കൽ ദിവസം:",
+    noneYet: "ഇല്ല",
+    issuePh: "പ്രശ്നം (ഉദാ. മൂന്നാം നിലയിൽ ലിഫ്റ്റ് നിന്നു)",
+    logBtn: "രേഖപ്പെടുത്തുക",
+    reportedOn: (date) => `രേഖപ്പെടുത്തിയത് ${date}`,
+    noComplaints: "പരാതികളൊന്നുമില്ല.",
+    complaintLoggedTitle: "പരാതി രേഖപ്പെടുത്തി",
+    notifAptTitle: "ഘർകേന്ദ്ര അപ്പാർട്ട്മെന്റ്",
+    days: { Mon: "തിങ്കൾ", Tue: "ചൊവ്വ", Wed: "ബുധൻ", Thu: "വ്യാഴം", Fri: "വെള്ളി", Sat: "ശനി", Sun: "ഞായർ" },
+    cats: { Lift: "ലിഫ്റ്റ്", Water: "വെള്ളം", Electricity: "വൈദ്യുതി", Parking: "പാർക്കിംഗ്", Cleaning: "വൃത്തിയാക്കൽ", Security: "സുരക്ഷ", Other: "മറ്റുള്ളവ" },
+    statuses: { Reported: "രേഖപ്പെടുത്തിയത്", "In progress": "പുരോഗതിയിൽ", Resolved: "പരിഹരിച്ചു" },
   },
   te: {
     tagline: "ప్రతి ఇంటికి AI సహాయకుడు",
     newChat: "+ కొత్త చాట్",
+    newChatTitle: "కొత్త చాట్",
+    modChat: "చాట్",
     allowNotif: "🔔 నోటిఫికేషన్లను అనుమతించండి",
     notifGranted: "నోటిఫికేషన్లు ప్రారంభించబడ్డాయి",
     notifDenied: "బ్రౌజర్‌లో నోటిఫికేషన్లు బ్లాక్ చేయబడ్డాయి",
     notifUnsupported: "ఇక్కడ నోటిఫికేషన్లకు మద్దతు లేదు",
     tools: "సాధనాలు",
-    debt: "ఆర్థికం", debtSub: "అప్పు & EMI ప్రణాళిక",
-    bill: "ఆరోగ్యం", billSub: "ఆసుపత్రి బిల్లు తనిఖీ (AI)",
-    family: "కుటుంబం", familySub: "సంరక్షణ షెడ్యూల్",
-    routine: "దినచర్య", routineSub: "ఇంటి భద్రతా జాబితా",
-    apt: "అపార్ట్‌మెంట్", aptSub: "ఫిర్యాదుల ట్రాకర్",
+    debt: "ఆర్థికం", debtSub: "అప్పు & EMI ప్రణాళిక", debtHeader: "ఆర్థికం · అప్పు & EMI ప్రణాళిక",
+    bill: "ఆరోగ్యం", billSub: "ఆసుపత్రి బిల్లు తనిఖీ (AI)", billHeader: "ఆరోగ్యం · ఆసుపత్రి బిల్లు తనిఖీ",
+    family: "కుటుంబం", familySub: "సంరక్షణ షెడ్యూల్", familyHeader: "కుటుంబం · సంరక్షణ షెడ్యూల్",
+    routine: "దినచర్య", routineSub: "ఇంటి భద్రతా జాబితా", routineHeader: "దినచర్య · ఇంటి భద్రతా జాబితా",
+    apt: "అపార్ట్‌మెంట్", aptSub: "ఫిర్యాదుల ట్రాకర్", aptHeader: "అపార్ట్‌మెంట్ · ఫిర్యాదుల ట్రాకర్",
     history: "చరిత్ర",
     search: "చరిత్రలో వెతకండి",
     clearHist: "చరిత్రను క్లియర్ చేయండి",
@@ -550,20 +920,89 @@ const I18N = {
     chip2: "కుటుంబ బడ్జెట్ ప్లాన్ చేయండి", chip2Q: "నెలవారీ కుటుంబ బడ్జెట్ ఎలా ప్లాన్ చేయాలి?",
     chip3: "యజమానికి సందేశం రాయండి", chip3Q: "మరమ్మతు గురించి ఇంటి యజమానికి చిన్న మర్యాదపూర్వక సందేశం రాయండి",
     thinking: "ఘర్కేంద్ర ఆలోచిస్తోంది",
+    aiErr: "AI సమాధానం ఇవ్వలేకపోయింది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+    netErr: "ఇంటర్నెట్ కనెక్షన్ లేదు. మీ నెట్‌వర్క్‌ను తనిఖీ చేయండి.",
+    debtTitle: "అప్పు & EMI ప్రణాళిక",
+    debtHint: "ఏ విలువనైనా మార్చవచ్చు. అన్నింటికీ కనీస చెల్లింపు ఉంటుంది; అదనపు మొత్తం ఎక్కువ వడ్డీ ఉన్న అప్పుకు వెళ్తుంది.",
+    phBalance: "బకాయి ₹", phRate: "వార్షిక రేటు %", phMin: "కనీసం ₹/నెలకు",
+    debtCols: "నిలువు వరుసలు: పేరు · బకాయి ₹ · వార్షిక రేటు % · కనీసం ₹/నెలకు",
+    extraLabel: "ప్రతి నెలా మీరు చెల్లించగల అదనపు మొత్తం (₹)",
+    makePlan: "నా ప్రణాళిక రూపొందించండి",
+    addDebtWarn: "కనీసం ఒక అప్పునైనా జోడించండి.",
+    stuckWarn: (name) => `${name}: కనీస చెల్లింపు నెలవారీ వడ్డీని తీర్చడం లేదు. పెంచండి.`,
+    payOrder: "ఈ క్రమంలో చెల్లించండి (ఎక్కువ రేటు ముందుగా):",
+    debtFreeIn: "అప్పు తీరే సమయం:",
+    monthsUnit: "నెలలు",
+    totalInterest: "మొత్తం వడ్డీ:",
+    debtEstHint: "ఇది ఒక అంచనా మాత్రమే. మీ స్టేట్‌మెంట్లతో సరిచూసుకోండి.",
+    debtPlanTitle: "అప్పు ప్రణాళిక",
+    billTitle: "ఆసుపత్రి బిల్లు తనిఖీ (AI)",
+    billHint: "ప్రతి లైన్‌లో ఒక రుసుము <b>అంశం | మొత్తం</b> రూపంలో రాయండి.",
+    billPh: "Room rent per day | 4500\nCT scan | 9000\nConsultation | 800",
+    checkBillBtn: "నా బిల్లు తనిఖీ చేయండి",
+    pasteChargeWarn: "కనీసం ఒక రుసుమునైనా రాయండి.",
+    totalParsed: "మొత్తం:",
+    highChargeNotes: "ఎక్కువ రుసుము గమనికలు:",
+    highChargeLine: (item, amt, label, typ) => `${item} (${amt}) సాధారణ ${label} (~${typ}) కంటే ఎక్కువగా ఉంది.`,
+    noSpikes: "ఎక్కువ రుసుములు ఏవీ కనిపించలేదు.",
+    checkingAi: "AI ద్వారా తనిఖీ చేస్తోంది",
+    familyTitle: "కుటుంబ సంరక్షణ షెడ్యూల్",
+    peopleLabel: "వ్యక్తులు:",
+    addPersonPh: "వ్యక్తిని జోడించండి (ఉదా. అమ్మమ్మ)",
+    addBtn: "జోడించు",
+    dutyPh: "బాధ్యత (ఉదా. ట్యూషన్ పికప్)",
+    addDutyBtn: "బాధ్యత జోడించు",
+    removeBtn: "తీసివేయి",
+    dutyCol: "బాధ్యత",
+    addDutiesHint: "షెడ్యూల్ చూడటానికి బాధ్యతలు జోడించండి.",
+    emptySlots: (n, list) => `ఖాళీ సమయాలు (${n}): ${list}`,
+    allCovered: "ప్రతి రోజు అన్ని బాధ్యతలు పూర్తిగా ఉన్నాయి.",
+    dutyAddedTitle: "బాధ్యత జోడించబడింది",
+    routineTitle: "ఇంటి సేవ & భద్రతా జాబితా",
+    routineHint: 'పని పూర్తయ్యాక "ఈరోజు పూర్తయింది" నొక్కండి. ఆలస్యమైనవి ముందుగా వస్తాయి.',
+    everyDays: (d) => `ప్రతి ${d} రోజులకు`,
+    neverDone: "ఎప్పుడూ చేయలేదు",
+    overdueBy: (d) => `${d} రోజులు ఆలస్యం`,
+    dueIn: (d) => `${d} రోజులలో గడువు`,
+    dueOn: (date) => `గడువు ${date}`,
+    doneToday: "ఈరోజు పూర్తయింది",
+    newTaskPh: "కొత్త పని (ఉదా. పెస్ట్ కంట్రోల్)",
+    everyDaysPh: "ప్రతి … రోజులకు",
+    taskDoneTitle: "పని పూర్తయింది",
+    taskDoneBody: (name, d) => `${name}. తదుపరిది ${d} రోజుల తర్వాత.`,
+    notifRoutineTitle: "ఘర్కేంద్ర దినచర్య",
+    notifRoutineBody: (name, d) => `${name} — తదుపరిది ${d} రోజుల తర్వాత.`,
+    aptTitle: "అపార్ట్‌మెంట్ ఫిర్యాదులు",
+    aptHint: "7 రోజుల కంటే ఎక్కువగా తెరిచి ఉన్న ఫిర్యాదులు ఎస్కలేట్ చేయబడతాయి.",
+    openLbl: "తెరిచినవి:",
+    escalateLbl: "ఎస్కలేట్:",
+    avgResolveLbl: "సగటు పరిష్కార రోజులు:",
+    noneYet: "ఇంకా ఏదీ లేదు",
+    issuePh: "సమస్య (ఉదా. 3వ అంతస్తులో లిఫ్ట్ నిలిచింది)",
+    logBtn: "నమోదు చేయి",
+    reportedOn: (date) => `నమోదు ${date}`,
+    noComplaints: "ఇంకా ఫిర్యాదులు నమోదు కాలేదు.",
+    complaintLoggedTitle: "ఫిర్యాదు నమోదైంది",
+    notifAptTitle: "ఘర్కేంద్ర అపార్ట్‌మెంట్",
+    days: { Mon: "సోమ", Tue: "మంగళ", Wed: "బుధ", Thu: "గురు", Fri: "శుక్ర", Sat: "శని", Sun: "ఆది" },
+    cats: { Lift: "లిఫ్ట్", Water: "నీరు", Electricity: "విద్యుత్", Parking: "పార్కింగ్", Cleaning: "శుభ్రత", Security: "భద్రత", Other: "ఇతర" },
+    statuses: { Reported: "నమోదైంది", "In progress": "ప్రగతిలో ఉంది", Resolved: "పరిష్కరించబడింది" },
   },
   kn: {
     tagline: "ಪ್ರತಿ ಮನೆಗೂ AI ಸಹಾಯಕ",
     newChat: "+ ಹೊಸ ಚಾಟ್",
+    newChatTitle: "ಹೊಸ ಚಾಟ್",
+    modChat: "ಚಾಟ್",
     allowNotif: "🔔 ಅಧಿಸೂಚನೆಗಳನ್ನು ಅನುಮತಿಸಿ",
     notifGranted: "ಅಧಿಸೂಚನೆಗಳು ಸಕ್ರಿಯವಾಗಿವೆ",
     notifDenied: "ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ",
     notifUnsupported: "ಇಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳು ಲಭ್ಯವಿಲ್ಲ",
     tools: "ಸಾಧನಗಳು",
-    debt: "ಹಣಕಾಸು", debtSub: "ಸಾಲ ಮತ್ತು EMI ಯೋಜನೆ",
-    bill: "ಆರೋಗ್ಯ", billSub: "ಆಸ್ಪತ್ರೆ ಬಿಲ್ ಪರಿಶೀಲನೆ (AI)",
-    family: "ಕುಟುಂಬ", familySub: "ಆರೈಕೆ ವೇಳಾಪಟ್ಟಿ",
-    routine: "ದಿನಚರಿ", routineSub: "ಮನೆ ಸುರಕ್ಷತಾ ಪಟ್ಟಿ",
-    apt: "ಅಪಾರ್ಟ್‌ಮೆಂಟ್", aptSub: "ದೂರುಗಳ ಟ್ರ್ಯಾಕರ್",
+    debt: "ಹಣಕಾಸು", debtSub: "ಸಾಲ ಮತ್ತು EMI ಯೋಜನೆ", debtHeader: "ಹಣಕಾಸು · ಸಾಲ ಮತ್ತು EMI ಯೋಜನೆ",
+    bill: "ಆರೋಗ್ಯ", billSub: "ಆಸ್ಪತ್ರೆ ಬಿಲ್ ಪರಿಶೀಲನೆ (AI)", billHeader: "ಆರೋಗ್ಯ · ಆಸ್ಪತ್ರೆ ಬಿಲ್ ಪರಿಶೀಲನೆ",
+    family: "ಕುಟುಂಬ", familySub: "ಆರೈಕೆ ವೇಳಾಪಟ್ಟಿ", familyHeader: "ಕುಟುಂಬ · ಆರೈಕೆ ವೇಳಾಪಟ್ಟಿ",
+    routine: "ದಿನಚರಿ", routineSub: "ಮನೆ ಸುರಕ್ಷತಾ ಪಟ್ಟಿ", routineHeader: "ದಿನಚರಿ · ಮನೆ ಸುರಕ್ಷತಾ ಪಟ್ಟಿ",
+    apt: "ಅಪಾರ್ಟ್‌ಮೆಂಟ್", aptSub: "ದೂರುಗಳ ಟ್ರ್ಯಾಕರ್", aptHeader: "ಅಪಾರ್ಟ್‌ಮೆಂಟ್ · ದೂರುಗಳ ಟ್ರ್ಯಾಕರ್",
     history: "ಇತಿಹಾಸ",
     search: "ಇತಿಹಾಸ ಹುಡುಕಿ",
     clearHist: "ಇತಿಹಾಸ ಅಳಿಸಿ",
@@ -577,9 +1016,86 @@ const I18N = {
     chip2: "ಮನೆಯ ಬಜೆಟ್ ರೂಪಿಸಿ", chip2Q: "ಮಾಸಿಕ ಕುಟುಂಬ ಬಜೆಟ್ ಹೇಗೆ ಯೋಜಿಸಬೇಕು?",
     chip3: "ಮನೆ ಮಾಲೀಕರಿಗೆ ಸಂದೇಶ ಬರೆಯಿರಿ", chip3Q: "ದುರಸ್ತಿ ಕುರಿತು ಮನೆ ಮಾಲೀಕರಿಗೆ ಸಣ್ಣ ಸಭ್ಯ ಸಂದೇಶ ಬರೆಯಿರಿ",
     thinking: "ಘರ್ಕೇಂದ್ರ ಯೋಚಿಸುತ್ತಿದೆ",
+    aiErr: "AI ಉತ್ತರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    netErr: "ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವಿಲ್ಲ. ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್ ಪರಿಶೀಲಿಸಿ.",
+    debtTitle: "ಸಾಲ ಮತ್ತು EMI ಯೋಜನೆ",
+    debtHint: "ಯಾವುದೇ ಮೌಲ್ಯವನ್ನು ಬದಲಾಯಿಸಿ. ಎಲ್ಲದಕ್ಕೂ ಕನಿಷ್ಠ ಪಾವತಿ ಮಾಡಲಾಗುತ್ತದೆ; ಹೆಚ್ಚುವರಿ ಹಣ ಹೆಚ್ಚು ಬಡ್ಡಿಯ ಸಾಲಕ್ಕೆ ಹೋಗುತ್ತದೆ.",
+    phBalance: "ಬಾಕಿ ₹", phRate: "ವಾರ್ಷಿಕ ದರ %", phMin: "ಕನಿಷ್ಠ ₹/ತಿಂಗಳು",
+    debtCols: "ಕಾಲಮ್‌ಗಳು: ಹೆಸರು · ಬಾಕಿ ₹ · ವಾರ್ಷಿಕ ದರ % · ಕನಿಷ್ಠ ₹/ತಿಂಗಳು",
+    extraLabel: "ಪ್ರತಿ ತಿಂಗಳು ನೀವು ಪಾವತಿಸಬಹುದಾದ ಹೆಚ್ಚುವರಿ ಹಣ (₹)",
+    makePlan: "ನನ್ನ ಯೋಜನೆ ರಚಿಸಿ",
+    addDebtWarn: "ಕನಿಷ್ಠ ಒಂದು ಸಾಲವನ್ನು ಸೇರಿಸಿ.",
+    stuckWarn: (name) => `${name}: ಕನಿಷ್ಠ ಪಾವತಿ ಮಾಸಿಕ ಬಡ್ಡಿಯನ್ನು ಪೂರೈಸುವುದಿಲ್ಲ. ಹೆಚ್ಚಿಸಿ.`,
+    payOrder: "ಈ ಕ್ರಮದಲ್ಲಿ ಪಾವತಿಸಿ (ಹೆಚ್ಚು ದರ ಮೊದಲು):",
+    debtFreeIn: "ಸಾಲಮುಕ್ತವಾಗುವ ಅವಧಿ:",
+    monthsUnit: "ತಿಂಗಳುಗಳು",
+    totalInterest: "ಒಟ್ಟು ಬಡ್ಡಿ:",
+    debtEstHint: "ಇದು ಅಂದಾಜು ಮಾತ್ರ. ನಿಮ್ಮ ಸ್ಟೇಟ್‌ಮೆಂಟ್‌ಗಳೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ.",
+    debtPlanTitle: "ಸಾಲ ಯೋಜನೆ",
+    billTitle: "ಆಸ್ಪತ್ರೆ ಬಿಲ್ ಪರಿಶೀಲನೆ (AI)",
+    billHint: "ಪ್ರತಿ ಸಾಲಿನಲ್ಲಿ ಒಂದು ಶುಲ್ಕವನ್ನು <b>ವಸ್ತು | ಮೊತ್ತ</b> ಎಂದು ಬರೆಯಿರಿ.",
+    billPh: "Room rent per day | 4500\nCT scan | 9000\nConsultation | 800",
+    checkBillBtn: "ನನ್ನ ಬಿಲ್ ಪರಿಶೀಲಿಸಿ",
+    pasteChargeWarn: "ಕನಿಷ್ಠ ಒಂದು ಶುಲ್ಕವನ್ನು ನಮೂದಿಸಿ.",
+    totalParsed: "ಒಟ್ಟು ಮೊತ್ತ:",
+    highChargeNotes: "ಹೆಚ್ಚಿನ ಶುಲ್ಕದ ಟಿಪ್ಪಣಿಗಳು:",
+    highChargeLine: (item, amt, label, typ) => `${item} (${amt}) ಸಾಮಾನ್ಯ ${label} (~${typ}) ಗಿಂತ ಹೆಚ್ಚಾಗಿದೆ.`,
+    noSpikes: "ಯಾವುದೇ ಸ್ಪಷ್ಟ ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ ಕಂಡುಬಂದಿಲ್ಲ.",
+    checkingAi: "AI ಮೂಲಕ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ",
+    familyTitle: "ಕುಟುಂಬ ಆರೈಕೆ ವೇಳಾಪಟ್ಟಿ",
+    peopleLabel: "ವ್ಯಕ್ತಿಗಳು:",
+    addPersonPh: "ವ್ಯಕ್ತಿಯನ್ನು ಸೇರಿಸಿ (ಉದಾ. ಅಜ್ಜಿ)",
+    addBtn: "ಸೇರಿಸಿ",
+    dutyPh: "ಕೆಲಸ (ಉದಾ. ಟ್ಯೂಷನ್ ಪಿಕಪ್)",
+    addDutyBtn: "ಕೆಲಸ ಸೇರಿಸಿ",
+    removeBtn: "ತೆಗೆದುಹಾಕಿ",
+    dutyCol: "ಕೆಲಸ",
+    addDutiesHint: "ವೇಳಾಪಟ್ಟಿ ನೋಡಲು ಕೆಲಸಗಳನ್ನು ಸೇರಿಸಿ.",
+    emptySlots: (n, list) => `ಖಾಲಿ ಸ್ಥಳಗಳು (${n}): ${list}`,
+    allCovered: "ಪ್ರತಿ ದಿನವೂ ಎಲ್ಲಾ ಕೆಲಸಗಳಿಗೆ ವ್ಯವಸ್ಥೆ ಇದೆ.",
+    dutyAddedTitle: "ಕೆಲಸ ಸೇರಿಸಲಾಗಿದೆ",
+    routineTitle: "ಮನೆ ಸೇವೆ ಮತ್ತು ಸುರಕ್ಷತಾ ಪಟ್ಟಿ",
+    routineHint: 'ಕೆಲಸ ಮುಗಿದ ನಂತರ "ಇಂದು ಪೂರ್ಣವಾಗಿದೆ" ಒತ್ತಿ. ಬಾಕಿ ಕೆಲಸಗಳು ಮೊದಲು ಬರುತ್ತವೆ.',
+    everyDays: (d) => `ಪ್ರತಿ ${d} ದಿನಗಳಿಗೊಮ್ಮೆ`,
+    neverDone: "ಎಂದಿಗೂ ಮಾಡಿಲ್ಲ",
+    overdueBy: (d) => `${d} ದಿನಗಳಿಂದ ಬಾಕಿ`,
+    dueIn: (d) => `${d} ದಿನಗಳಲ್ಲಿ ಬಾಕಿ`,
+    dueOn: (date) => `ನಿಗದಿತ ದಿನಾಂಕ ${date}`,
+    doneToday: "ಇಂದು ಪೂರ್ಣವಾಗಿದೆ",
+    newTaskPh: "ಹೊಸ ಕೆಲಸ (ಉದಾ. ಕೀಟ ನಿಯಂತ್ರಣ)",
+    everyDaysPh: "ಪ್ರತಿ … ದಿನಗಳಿಗೊಮ್ಮೆ",
+    taskDoneTitle: "ಕೆಲಸ ಪೂರ್ಣವಾಗಿದೆ",
+    taskDoneBody: (name, d) => `${name}. ಮುಂದಿನದು ${d} ದಿನಗಳ ನಂತರ.`,
+    notifRoutineTitle: "ಘರ್ಕೇಂದ್ರ ದಿನಚರಿ",
+    notifRoutineBody: (name, d) => `${name} — ಮುಂದಿನದು ${d} ದಿನಗಳ ನಂತರ.`,
+    aptTitle: "ಅಪಾರ್ಟ್‌ಮೆಂಟ್ ದೂರುಗಳು",
+    aptHint: "7 ದಿನಗಳಿಗಿಂತ ಹೆಚ್ಚು ತೆರೆದಿರುವ ದೂರುಗಳು ಮೇಲಧಿಕಾರಿಗಳಿಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.",
+    openLbl: "ತೆರೆದಿರುವವು:",
+    escalateLbl: "ಮುಂದಕ್ಕೆ ಕಳುಹಿಸಿ:",
+    avgResolveLbl: "ಸರಾಸರಿ ಪರಿಹಾರ ದಿನಗಳು:",
+    noneYet: "ಇನ್ನೂ ಇಲ್ಲ",
+    issuePh: "ಸಮಸ್ಯೆ (ಉದಾ. 3ನೇ ಮಹಡಿಯಲ್ಲಿ ಲಿಫ್ಟ್ ನಿಂತಿದೆ)",
+    logBtn: "ದಾಖಲಿಸಿ",
+    reportedOn: (date) => `ದಾಖಲಿಸಿದ್ದು ${date}`,
+    noComplaints: "ಇನ್ನೂ ಯಾವುದೇ ದೂರು ದಾಖಲಾಗಿಲ್ಲ.",
+    complaintLoggedTitle: "ದೂರು ದಾಖಲಾಗಿದೆ",
+    notifAptTitle: "ಘರ್ಕೇಂದ್ರ ಅಪಾರ್ಟ್‌ಮೆಂಟ್",
+    days: { Mon: "ಸೋಮ", Tue: "ಮಂಗಳ", Wed: "ಬುಧ", Thu: "ಗುರು", Fri: "ಶುಕ್ರ", Sat: "ಶನಿ", Sun: "ಭಾನು" },
+    cats: { Lift: "ಲಿಫ್ಟ್", Water: "ನೀರು", Electricity: "ವಿದ್ಯುತ್", Parking: "ಪಾರ್ಕಿಂಗ್", Cleaning: "ಸ್ವಚ್ಛತೆ", Security: "ಸುರಕ್ಷತೆ", Other: "ಇತರೆ" },
+    statuses: { Reported: "ದಾಖಲಿಸಲಾಗಿದೆ", "In progress": "ಪ್ರಗತಿಯಲ್ಲಿದೆ", Resolved: "ಪರಿಹರಿಸಲಾಗಿದೆ" },
   },
 };
 const tr = () => I18N[S.lang] || I18N.en;
+
+function toolHeader(key) {
+  const t = tr();
+  if (key === "debt") return t.debtHeader;
+  if (key === "bill") return t.billHeader;
+  if (key === "family") return t.familyHeader;
+  if (key === "routine") return t.routineHeader;
+  if (key === "apartment") return t.aptHeader;
+  return "GharKendra";
+}
 
 function applyLanguage() {
   const t = tr();
@@ -618,9 +1134,11 @@ function updateNotifUI() {
     return;
   }
   if (Notification.permission === "granted") {
+    btn.disabled = false;
     btn.textContent = "🔔 " + t.notifGranted;
     st.textContent = t.notifGranted;
   } else if (Notification.permission === "denied") {
+    btn.disabled = false;
     btn.textContent = "🔕 " + t.notifDenied;
     st.textContent = t.notifDenied;
   } else {
@@ -650,6 +1168,7 @@ function notifyUser(title, body) {
 
 // ---------- AI call ----------
 async function ask(task, messages) {
+  const t = tr();
   try {
     const r = await fetch("/api/ai", {
       method: "POST",
@@ -657,10 +1176,10 @@ async function ask(task, messages) {
       body: JSON.stringify({ task, lang: S.lang, messages }),
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) return { ok: false, error: d.error || "The AI could not answer. Please try again." };
+    if (!r.ok) return { ok: false, error: d.error || t.aiErr };
     return { ok: true, text: d.reply };
   } catch (e) {
-    return { ok: false, error: "No internet connection. Check your network and try again." };
+    return { ok: false, error: t.netErr };
   }
 }
 
@@ -668,7 +1187,8 @@ async function ask(task, messages) {
 const curSess = () => S.sessions.find((s) => s.id === S.cur);
 
 function newChat() {
-  const s = { id: "c" + Date.now().toString(36), title: "New chat", module: "Chat", messages: [] };
+  const t = tr();
+  const s = { id: "c" + Date.now().toString(36), title: t.newChatTitle, module: t.modChat, messages: [] };
   S.sessions.unshift(s);
   S.cur = s.id;
   tool = null;
@@ -684,7 +1204,7 @@ async function sendChat(text) {
   const s = curSess();
   $("input").value = "";
   s.messages.push({ role: "user", text });
-  if (s.title === "New chat") s.title = text.slice(0, 40);
+  if (s.title === "New chat" || s.title === tr().newChatTitle) s.title = text.slice(0, 40);
   busy = true;
   renderAll();
   const r = await ask("general", s.messages);
@@ -735,7 +1255,7 @@ function renderSidebar() {
           <button class="hsel" data-id="${s.id}"><span>${esc(s.title)}</span><small>${esc(s.module)}</small></button>
           <button class="hdel" data-del="${s.id}" aria-label="Delete">✕</button>
         </div>`).join("")
-    : `<p class="hint" style="padding:0 6px">${esc(t.noHist)}</p>`;
+    : `<p class="hint" style="padding:4px 6px;margin:0">${esc(t.noHist)}</p>`;
 
   document.querySelectorAll(".hsel").forEach((b) => (b.onclick = () => {
     S.cur = b.dataset.id; tool = null; save(); closeSidebar(); renderAll();
@@ -767,23 +1287,23 @@ function planDebts(debts, extra) {
 
 const TOOLS = {
   debt: {
-    label: "Finance · Debt & EMI planner",
     render() {
+      const t = tr();
       $("toolBody").innerHTML = `
         <div class="card">
-          <h2>Debt & EMI planner</h2>
-          <p class="hint">Edit any value. Minimums are paid on everything; extra money goes to the highest rate first.</p>
+          <h2>${esc(t.debtTitle)}</h2>
+          <p class="hint">${esc(t.debtHint)}</p>
           ${S.debts.map((d, i) => `
             <div class="row4">
               <input data-i="${i}" data-k="name" value="${esc(d.name)}">
-              <input type="number" data-i="${i}" data-k="balance" value="${d.balance}" placeholder="Balance ₹">
-              <input type="number" step="0.1" data-i="${i}" data-k="rate" value="${d.rate}" placeholder="Rate % a year">
-              <input type="number" data-i="${i}" data-k="minPay" value="${d.minPay}" placeholder="Min ₹/month">
+              <input type="number" data-i="${i}" data-k="balance" value="${d.balance}" placeholder="${esc(t.phBalance)}">
+              <input type="number" step="0.1" data-i="${i}" data-k="rate" value="${d.rate}" placeholder="${esc(t.phRate)}">
+              <input type="number" data-i="${i}" data-k="minPay" value="${d.minPay}" placeholder="${esc(t.phMin)}">
             </div>`).join("")}
-          <p class="hint">Columns: name · balance ₹ · rate % a year · minimum ₹ a month</p>
-          <label>Extra money you can pay each month (₹)</label>
+          <p class="hint">${esc(t.debtCols)}</p>
+          <label>${esc(t.extraLabel)}</label>
           <input id="extra" type="number" value="${S.extra}">
-          <button class="primary" id="planBtn">Make my plan</button>
+          <button class="primary" id="planBtn">${esc(t.makePlan)}</button>
           <div id="debtOut" class="result"></div>
         </div>`;
       document.querySelectorAll("[data-i]").forEach((inp) => (inp.onchange = () => {
@@ -795,30 +1315,30 @@ const TOOLS = {
         const out = $("debtOut");
         const debts = S.debts.filter((d) => d.balance > 0);
         S.extra = +$("extra").value || 0; save();
-        if (!debts.length) { out.innerHTML = `<span class="warn">Add at least one debt.</span>`; return; }
+        if (!debts.length) { out.innerHTML = `<span class="warn">${esc(t.addDebtWarn)}</span>`; return; }
         const stuck = debts.find((d) => d.minPay <= d.balance * d.rate / 1200);
-        if (stuck) { out.innerHTML = `<span class="warn">${esc(stuck.name)}: the minimum does not cover monthly interest. Raise it.</span>`; return; }
+        if (stuck) { out.innerHTML = `<span class="warn">${esc(t.stuckWarn(stuck.name))}</span>`; return; }
         const r = planDebts(debts, S.extra);
         const order = [...debts].sort((a, b) => b.rate - a.rate).map((d) => d.name);
         out.innerHTML = `
-          <p><b>Pay in this order (highest rate first):</b> ${order.map(esc).join(" → ")}</p>
-          <p><b>Debt-free in:</b> ${r.months} months</p>
-          <p><b>Total interest:</b> ${inr(r.interest)}</p>
-          <p class="hint">An estimate. Check against your statements.</p>`;
-        logActivity("Finance", "Debt plan", `Debt-free in ${r.months} months. Total interest ${inr(r.interest)}. Order: ${order.join(" → ")}.`);
+          <p><b>${esc(t.payOrder)}</b> ${order.map(esc).join(" → ")}</p>
+          <p><b>${esc(t.debtFreeIn)}</b> ${r.months} ${esc(t.monthsUnit)}</p>
+          <p><b>${esc(t.totalInterest)}</b> ${inr(r.interest)}</p>
+          <p class="hint">${esc(t.debtEstHint)}</p>`;
+        logActivity(t.debt, t.debtPlanTitle, `${t.debtFreeIn} ${r.months} ${t.monthsUnit}. ${t.totalInterest} ${inr(r.interest)}. ${order.join(" → ")}.`);
       };
     },
   },
 
   bill: {
-    label: "Healthcare · Hospital bill check",
     render() {
+      const t = tr();
       $("toolBody").innerHTML = `
         <div class="card">
-          <h2>Hospital bill checker (AI)</h2>
-          <p class="hint">One charge per line as <b>Item | Amount</b>. Local benchmarks are placeholders; replace them with your city's rates.</p>
-          <textarea id="billText" rows="6" style="width:100%" placeholder="Room rent per day | 4500&#10;CT scan | 9000&#10;Consultation | 800"></textarea>
-          <button class="primary" id="billBtn">Check my bill</button>
+          <h2>${esc(t.billTitle)}</h2>
+          <p class="hint">${t.billHint}</p>
+          <textarea id="billText" rows="6" style="width:100%" placeholder="${esc(t.billPh)}"></textarea>
+          <button class="primary" id="billBtn">${esc(t.checkBillBtn)}</button>
           <div id="billOut" class="result"></div>
         </div>`;
       $("billBtn").onclick = checkBill;
@@ -826,36 +1346,36 @@ const TOOLS = {
   },
 
   family: {
-    label: "Family · Care rota",
     render() {
+      const t = tr();
       const names = [...new Set(S.duties.map((d) => d.name))];
       const gaps = [];
-      let table = `<p class="hint">Add duties to see the rota.</p>`;
+      let table = `<p class="hint">${esc(t.addDutiesHint)}</p>`;
       if (names.length) {
-        table = `<table><tr><th>Duty</th>${DAYS.map((d) => `<th>${d}</th>`).join("")}</tr>` +
+        table = `<table><tr><th>${esc(t.dutyCol)}</th>${DAYS.map((d) => `<th>${esc(t.days[d] || d)}</th>`).join("")}</tr>` +
           names.map((n) => `<tr><td>${esc(n)}</td>` + DAYS.map((day) => {
             const h = S.duties.find((d) => d.name === n && d.day === day);
-            if (!h) { gaps.push(`${day}: ${n}`); return `<td class="gap">—</td>`; }
+            if (!h) { gaps.push(`${t.days[day] || day}: ${n}`); return `<td class="gap">—</td>`; }
             return `<td class="cover">${esc(h.who)}</td>`;
           }).join("") + `</tr>`).join("") + `</table>`;
       }
       const gapHtml = gaps.length
-        ? `<p class="warn">Empty slots (${gaps.length}): ${gaps.map(esc).join("; ")}</p>`
-        : (names.length ? `<p class="ok">Every duty is covered every day.</p>` : "");
+        ? `<p class="warn">${esc(t.emptySlots(gaps.length, gaps.join("; ")))}</p>`
+        : (names.length ? `<p class="ok">${esc(t.allCovered)}</p>` : "");
 
       $("toolBody").innerHTML = `
         <div class="card">
-          <h2>Family care rota</h2>
-          <p class="hint">People: ${S.members.map(esc).join(", ")}</p>
-          <div class="row3"><input id="mName" placeholder="Add a person (e.g. Dadi)"><span></span><button class="small" id="mAdd">Add</button></div>
+          <h2>${esc(t.familyTitle)}</h2>
+          <p class="hint">${esc(t.peopleLabel)} ${S.members.map(esc).join(", ")}</p>
+          <div class="row3"><input id="mName" placeholder="${esc(t.addPersonPh)}"><span></span><button class="small" id="mAdd">${esc(t.addBtn)}</button></div>
           <div class="row3">
-            <input id="dName" placeholder="Duty (e.g. Tuition pickup)">
-            <select id="dDay">${DAYS.map((d) => `<option>${d}</option>`).join("")}</select>
+            <input id="dName" placeholder="${esc(t.dutyPh)}">
+            <select id="dDay">${DAYS.map((d) => `<option value="${d}">${esc(t.days[d] || d)}</option>`).join("")}</select>
             <select id="dWho">${S.members.map((m) => `<option>${esc(m)}</option>`).join("")}</select>
           </div>
-          <button class="small" id="dAdd">Add duty</button>
+          <button class="small" id="dAdd">${esc(t.addDutyBtn)}</button>
           <div style="margin-top:12px">${S.duties.map((d, i) => `
-            <div class="row3"><span>${d.day}: ${esc(d.name)}</span><span>${esc(d.who)}</span><button class="small danger" data-rmd="${i}">Remove</button></div>`).join("")}</div>
+            <div class="row3"><span>${esc(t.days[d.day] || d.day)}: ${esc(d.name)}</span><span>${esc(d.who)}</span><button class="small danger" data-rmd="${i}">${esc(t.removeBtn)}</button></div>`).join("")}</div>
           <div style="margin-top:12px">${table}</div>
           ${gapHtml}
         </div>`;
@@ -868,49 +1388,50 @@ const TOOLS = {
       $("dAdd").onclick = () => {
         const name = $("dName").value.trim();
         if (!name) return;
-        S.duties.push({ name, day: $("dDay").value, who: $("dWho").value });
-        save(); logActivity("Family", "Duty added", `${$("dDay").value}: ${name}`); renderAll();
+        const day = $("dDay").value;
+        S.duties.push({ name, day, who: $("dWho").value });
+        save(); logActivity(t.family, t.dutyAddedTitle, `${t.days[day] || day}: ${name}`); renderAll();
       };
       on("[data-rmd]", (el) => { S.duties.splice(+el.dataset.rmd, 1); save(); renderAll(); });
     },
   },
 
   routine: {
-    label: "Routine · Home checklist",
     render() {
-      const rows = S.tasks.map((t, i) => {
-        const due = t.last ? new Date(new Date(t.last).getTime() + t.every * 864e5).toISOString().slice(0, 10) : null;
+      const t = tr();
+      const rows = S.tasks.map((task, i) => {
+        const due = task.last ? new Date(new Date(task.last).getTime() + task.every * 864e5).toISOString().slice(0, 10) : null;
         const left = due ? dBetween(today(), due) : null;
         let st, tag;
-        if (left === null) { st = "Never done"; tag = "red"; }
-        else if (left < 0) { st = `Overdue by ${-left} days`; tag = "red"; }
-        else if (left <= 14) { st = `Due in ${left} days`; tag = "amber"; }
-        else { st = `Due ${due}`; tag = "green"; }
-        return { t, i, st, tag, rank: left === null ? -1e6 : left };
+        if (left === null) { st = t.neverDone; tag = "red"; }
+        else if (left < 0) { st = t.overdueBy(-left); tag = "red"; }
+        else if (left <= 14) { st = t.dueIn(left); tag = "amber"; }
+        else { st = t.dueOn(due); tag = "green"; }
+        return { t: task, i, st, tag, rank: left === null ? -1e6 : left };
       }).sort((a, b) => a.rank - b.rank);
 
       $("toolBody").innerHTML = `
         <div class="card">
-          <h2>Home service & safety checklist</h2>
-          <p class="hint">Press "Done today" after each job. Overdue tasks come first.</p>
+          <h2>${esc(t.routineTitle)}</h2>
+          <p class="hint">${esc(t.routineHint)}</p>
           ${rows.map((r) => `
             <div class="row3">
-              <span><b>${esc(r.t.name)}</b><br><small class="hint">Every ${r.t.every} days</small></span>
-              <span><span class="tag ${r.tag}">${r.st}</span></span>
-              <span><button class="small" data-done="${r.i}">Done today</button> <button class="small danger" data-rmt="${r.i}">✕</button></span>
+              <span><b>${esc(r.t.name)}</b><br><small class="hint">${esc(t.everyDays(r.t.every))}</small></span>
+              <span><span class="tag ${r.tag}">${esc(r.st)}</span></span>
+              <span><button class="small" data-done="${r.i}">${esc(t.doneToday)}</button> <button class="small danger" data-rmt="${r.i}">✕</button></span>
             </div>`).join("")}
           <div class="row3" style="margin-top:12px">
-            <input id="tName" placeholder="New task (e.g. Pest control)">
-            <input id="tDays" type="number" min="1" placeholder="Every … days">
-            <button class="small" id="tAdd">Add</button>
+            <input id="tName" placeholder="${esc(t.newTaskPh)}">
+            <input id="tDays" type="number" min="1" placeholder="${esc(t.everyDaysPh)}">
+            <button class="small" id="tAdd">${esc(t.addBtn)}</button>
           </div>
         </div>`;
 
       on("[data-done]", (el) => {
-        const t = S.tasks[+el.dataset.done];
-        t.last = today(); save();
-        logActivity("Routine", "Task done", `${t.name}. Next due in ${t.every} days.`);
-        notifyUser("GharKendra Routine", `${t.name} — next due in ${t.every} days.`);
+        const item = S.tasks[+el.dataset.done];
+        item.last = today(); save();
+        logActivity(t.routine, t.taskDoneTitle, t.taskDoneBody(item.name, item.every));
+        notifyUser(t.notifRoutineTitle, t.notifRoutineBody(item.name, item.every));
         renderAll();
       });
       on("[data-rmt]", (el) => { S.tasks.splice(+el.dataset.rmt, 1); save(); renderAll(); });
@@ -924,30 +1445,32 @@ const TOOLS = {
   },
 
   apartment: {
-    label: "Apartment · Complaints",
     render() {
+      const t = tr();
       const now = today();
       const open = S.complaints.filter((c) => c.status !== "Resolved");
       const late = open.filter((c) => dBetween(c.reported, now) > 7).length;
       const done = S.complaints.filter((c) => c.resolvedOn);
-      const avg = done.length ? (done.reduce((s, c) => s + dBetween(c.reported, c.resolvedOn), 0) / done.length).toFixed(1) : "none yet";
+      const avg = done.length ? (done.reduce((s, c) => s + dBetween(c.reported, c.resolvedOn), 0) / done.length).toFixed(1) : t.noneYet;
+      const catKeys = ["Lift", "Water", "Electricity", "Parking", "Cleaning", "Security", "Other"];
+      const stKeys = ["Reported", "In progress", "Resolved"];
 
       $("toolBody").innerHTML = `
         <div class="card">
-          <h2>Apartment complaints</h2>
-          <p class="hint">Issues open for more than 7 days are marked for escalation.</p>
-          <p>Open: <b>${open.length}</b> · Escalate: <b class="${late ? "warn" : "ok"}">${late}</b> · Average days to resolve: <b>${avg}</b></p>
+          <h2>${esc(t.aptTitle)}</h2>
+          <p class="hint">${esc(t.aptHint)}</p>
+          <p>${esc(t.openLbl)} <b>${open.length}</b> · ${esc(t.escalateLbl)} <b class="${late ? "warn" : "ok"}">${late}</b> · ${esc(t.avgResolveLbl)} <b>${esc(avg)}</b></p>
           <div class="row3">
-            <input id="cText" placeholder="Issue (e.g. Lift stuck on 3rd floor)">
-            <select id="cCat">${["Lift", "Water", "Electricity", "Parking", "Cleaning", "Security", "Other"].map((c) => `<option>${c}</option>`).join("")}</select>
-            <button class="small" id="cAdd">Log</button>
+            <input id="cText" placeholder="${esc(t.issuePh)}">
+            <select id="cCat">${catKeys.map((c) => `<option value="${c}">${esc(t.cats[c] || c)}</option>`).join("")}</select>
+            <button class="small" id="cAdd">${esc(t.logBtn)}</button>
           </div>
           <div style="margin-top:12px">${S.complaints.map((c, i) => `
             <div class="row3">
-              <span>${esc(c.text)}<br><small class="hint">${esc(c.cat)} · reported ${c.reported}</small></span>
-              <select data-st="${i}">${["Reported", "In progress", "Resolved"].map((s) => `<option ${s === c.status ? "selected" : ""}>${s}</option>`).join("")}</select>
+              <span>${esc(c.text)}<br><small class="hint">${esc(t.cats[c.cat] || c.cat)} · ${esc(t.reportedOn(c.reported))}</small></span>
+              <select data-st="${i}">${stKeys.map((s) => `<option value="${s}" ${s === c.status ? "selected" : ""}>${esc(t.statuses[s] || s)}</option>`).join("")}</select>
               <button class="small danger" data-rmc="${i}">✕</button>
-            </div>`).join("") || `<p class="hint">No complaints logged yet.</p>`}</div>
+            </div>`).join("") || `<p class="hint">${esc(t.noComplaints)}</p>`}</div>
         </div>`;
 
       $("cAdd").onclick = () => {
@@ -955,8 +1478,8 @@ const TOOLS = {
         if (!text) return;
         const cat = $("cCat").value;
         S.complaints.push({ text, cat, reported: today(), status: "Reported", resolvedOn: null });
-        save(); logActivity("Apartment", "Complaint logged", `${cat}: ${text}`);
-        notifyUser("GharKendra Apartment", `${cat}: ${text}`);
+        save(); logActivity(t.apt, t.complaintLoggedTitle, `${t.cats[cat] || cat}: ${text}`);
+        notifyUser(t.notifAptTitle, `${t.cats[cat] || cat}: ${text}`);
         renderAll();
       };
       document.querySelectorAll("[data-st]").forEach((sel) => (sel.onchange = () => {
@@ -971,9 +1494,10 @@ const TOOLS = {
 };
 
 async function checkBill() {
+  const t = tr();
   const raw = $("billText").value.trim();
   const out = $("billOut");
-  if (!raw) { out.innerHTML = `<span class="warn">Paste at least one charge.</span>`; return; }
+  if (!raw) { out.innerHTML = `<span class="warn">${esc(t.pasteChargeWarn)}</span>`; return; }
 
   let total = 0;
   const flags = [];
@@ -986,19 +1510,23 @@ async function checkBill() {
     const low = item.toLowerCase();
     const match = BENCH.find((b) => b.keys.some((k) => low.includes(k)));
     if (match && amt > match.typical * 1.5) {
-      flags.push(`${item} (${inr(amt)}) is higher than typical ${match.label} (~${inr(match.typical)}).`);
+      flags.push(t.highChargeLine(item, inr(amt), match.label, inr(match.typical)));
     }
   });
 
+  const spikesHtml = flags.length
+    ? `<p class="warn"><b>${esc(t.highChargeNotes)}</b><br>${flags.map(esc).join("<br>")}</p>`
+    : `<p class="ok">${esc(t.noSpikes)}</p>`;
+
   out.innerHTML = `
-    <p><b>Total parsed:</b> ${inr(total)}</p>
-    ${flags.length ? `<p class="warn"><b>High-charge notes:</b><br>${flags.map(esc).join("<br>")}</p>` : `<p class="ok">No obvious benchmark spikes found.</p>`}
-    <p class="typing">Checking with AI<span class="dots"></span></p>`;
+    <p><b>${esc(t.totalParsed)}</b> ${inr(total)}</p>
+    ${spikesHtml}
+    <p class="typing">${esc(t.checkingAi)}<span class="dots"></span></p>`;
 
   const r = await ask("bill", [{ role: "user", text: raw }]);
   out.innerHTML = `
-    <p><b>Total parsed:</b> ${inr(total)}</p>
-    ${flags.length ? `<p class="warn"><b>High-charge notes:</b><br>${flags.map(esc).join("<br>")}</p>` : `<p class="ok">No obvious benchmark spikes found.</p>`}
+    <p><b>${esc(t.totalParsed)}</b> ${inr(total)}</p>
+    ${spikesHtml}
     <div class="aireply">${r.ok ? fmt(r.text) : "⚠️ " + esc(r.error)}</div>`;
 }
 
@@ -1013,7 +1541,7 @@ function renderAll() {
   $("toolView").hidden = !showTool;
   if (showTool) {
     TOOLS[tool].render();
-    $("title").textContent = TOOLS[tool].label;
+    $("title").textContent = toolHeader(tool);
   } else {
     renderMessages();
   }
