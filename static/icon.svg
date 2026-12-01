@@ -1,49 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" width="360" height="440">
-  <rect x="12" y="12" width="336" height="416" rx="44" fill="#060B16" stroke="#1E293B" stroke-width="2.5" />
-  <rect x="24" y="24" width="312" height="392" rx="34" fill="none" stroke="#132238" stroke-width="1.5" />
-  <path d="M 38 60 L 38 38 L 60 38" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" />
-  <path d="M 300 38 L 322 38 L 322 60" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" />
-  <path d="M 38 380 L 38 402 L 60 402" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" />
-  <path d="M 322 380 L 322 402 L 300 402" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" />
-  <g transform="translate(20, 8)">
-    <circle cx="160" cy="160" r="108" fill="none" stroke="#172A45" stroke-width="1.5" stroke-dasharray="6 6" />
-    <circle cx="160" cy="160" r="86" fill="none" stroke="#1E3A5F" stroke-width="1.25" />
-    <polygon points="160,38 184,126 272,114 198,160 282,206 194,194 160,282 126,194 38,206 122,160 48,114 136,126" fill="#0B162B" stroke="#0284C7" stroke-width="2" stroke-linejoin="round" />
-    <polygon points="160,50 180,132 254,88 196,154 270,160 196,166 254,232 180,188 160,270 140,188 66,232 124,166 50,160 124,154 66,88 140,132" fill="none" stroke="#38BDF8" stroke-width="2.75" stroke-linejoin="round" />
-    <polygon points="160,78 171,149 242,160 171,171 160,242 149,171 78,160 149,149" fill="#091324" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round" />
-    <line x1="108" y1="108" x2="212" y2="212" stroke="#334155" stroke-width="1.75" />
-    <line x1="212" y1="108" x2="108" y2="212" stroke="#334155" stroke-width="1.75" />
-    <g>
-      <circle cx="108" cy="108" r="16" fill="#060B16" stroke="#F59E0B" stroke-width="2.5" />
-      <polygon points="108,99 116,108 108,117 100,108" fill="#F59E0B" />
-    </g>
-    <g>
-      <circle cx="212" cy="108" r="16" fill="#060B16" stroke="#10B981" stroke-width="2.5" />
-      <rect x="210" y="100" width="4" height="16" rx="1" fill="#10B981" />
-      <rect x="204" y="106" width="16" height="4" rx="1" fill="#10B981" />
-    </g>
-    <g>
-      <circle cx="108" cy="212" r="16" fill="#060B16" stroke="#22D3EE" stroke-width="2.5" />
-      <rect x="102" y="204" width="12" height="16" rx="1.5" fill="none" stroke="#22D3EE" stroke-width="2" />
-      <line x1="105" y1="209" x2="111" y2="209" stroke="#22D3EE" stroke-width="1.6" />
-      <line x1="105" y1="214" x2="111" y2="214" stroke="#22D3EE" stroke-width="1.6" />
-    </g>
-    <g>
-      <circle cx="212" cy="212" r="16" fill="#060B16" stroke="#FB923C" stroke-width="2.5" />
-      <polygon points="212,202 221,210 218,210 218,221 206,221 206,210 203,210" fill="none" stroke="#FB923C" stroke-width="2" stroke-linejoin="round" />
-    </g>
-    <circle cx="160" cy="160" r="28" fill="#060B16" stroke="#38BDF8" stroke-width="2.5" />
-    <polygon points="160,136 167,153 184,160 167,167 160,184 153,167 136,160 153,153" fill="#0F172A" stroke="#F59E0B" stroke-width="2.5" stroke-linejoin="round" />
-    <circle cx="160" cy="160" r="6" fill="#F8FAFC" />
-    <circle cx="160" cy="160" r="2.5" fill="#0284C7" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5d37a"/>
+      <stop offset="100%" stop-color="#b8862b"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4fd1ff"/>
+      <stop offset="100%" stop-color="#1a8fd6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" rx="110" fill="#0a0f1c"/>
+
+  <!-- Corner brackets -->
+  <g fill="none" stroke-width="7" stroke-linecap="square">
+    <path d="M118 52 H148 M118 52 V82" stroke="#1ea7e0"/>
+    <path d="M394 52 H364 M394 52 V82" stroke="#1ea7e0"/>
+    <path d="M118 262 V232 M118 262 H148" stroke="#e8b43a"/>
+    <path d="M394 262 V232 M394 262 H364" stroke="#e8b43a"/>
   </g>
-  <line x1="88" y1="306" x2="272" y2="306" stroke="#1E293B" stroke-width="1.5" />
-  <circle cx="180" cy="306" r="3" fill="#F59E0B" />
-  <text x="180" y="348" text-anchor="middle" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="1.2">
-    <tspan fill="#F8FAFC">Ghar</tspan><tspan fill="#38BDF8">Kendra</tspan>
+
+  <!-- Emblem: outer rings -->
+  <circle cx="256" cy="180" r="118" fill="none" stroke="#1d3a55" stroke-width="3" stroke-dasharray="6 8"/>
+  <circle cx="256" cy="180" r="96" fill="none" stroke="#1e4a66" stroke-width="2"/>
+
+  <!-- Compass spikes -->
+  <g fill="url(#blue)">
+    <polygon points="256,56 266,160 256,176 246,160"/>
+    <polygon points="256,304 266,200 256,184 246,200"/>
+    <polygon points="132,180 230,170 246,180 230,190"/>
+    <polygon points="380,180 282,170 266,180 282,190"/>
+  </g>
+
+  <!-- Gold hexagon with inner core -->
+  <polygon points="256,128 302,154 302,206 256,232 210,206 210,154"
+           fill="#0f1e33" stroke="url(#gold)" stroke-width="10" stroke-linejoin="round"/>
+  <polygon points="256,162 280,176 280,204 256,218 232,204 232,176"
+           fill="none" stroke="#4fd1ff" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="256" cy="190" r="8" fill="#ffffff"/>
+
+  <!-- Four feature tiles -->
+  <!-- Finance (top-left) -->
+  <rect x="150" y="90" width="50" height="50" rx="12" fill="#f0a030"/>
+  <rect x="164" y="104" width="22" height="22" rx="3" fill="none" stroke="#fff" stroke-width="3"/>
+  <circle cx="175" cy="115" r="4" fill="#fff"/>
+  <!-- Healthcare (top-right) -->
+  <rect x="312" y="90" width="50" height="50" rx="12" fill="#2fbf8f"/>
+  <path d="M331 102 H344 V115 H357 V128 H344 V141 H331 V128 H318 V115 H331 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Docs (bottom-left) -->
+  <rect x="150" y="240" width="50" height="50" rx="12" fill="#22c6ea"/>
+  <rect x="165" y="252" width="20" height="26" rx="2" fill="none" stroke="#fff" stroke-width="3"/>
+  <line x1="170" y1="260" x2="180" y2="260" stroke="#fff" stroke-width="2.5"/>
+  <line x1="170" y1="267" x2="180" y2="267" stroke="#fff" stroke-width="2.5"/>
+  <line x1="170" y1="274" x2="180" y2="274" stroke="#fff" stroke-width="2.5"/>
+  <!-- Home / Apartment (bottom-right) -->
+  <rect x="312" y="240" width="50" height="50" rx="12" fill="#f58a3a"/>
+  <rect x="325" y="254" width="24" height="30" fill="none" stroke="#fff" stroke-width="3"/>
+  <line x1="331" y1="264" x2="337" y2="264" stroke="#fff" stroke-width="3"/>
+  <line x1="331" y1="273" x2="337" y2="273" stroke="#fff" stroke-width="3"/>
+
+  <!-- Gold divider -->
+  <line x1="120" y1="318" x2="392" y2="318" stroke="#1d3a55" stroke-width="2"/>
+  <circle cx="256" cy="318" r="7" fill="#e8b43a"/>
+
+  <!-- Wordmark -->
+  <text x="256" y="382" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
+        font-size="58" font-weight="800" letter-spacing="-1">
+    <tspan fill="#ffffff">Ghar</tspan><tspan fill="#1ea7e0">Kendra</tspan>
   </text>
-  <text x="180" y="376" text-anchor="middle" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" letter-spacing="2.2" fill="#94A3B8">
+
+  <!-- Tagline -->
+  <text x="256" y="418" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
+        font-size="15" font-weight="700" letter-spacing="3" fill="#6f9bb8">
     FINANCE • HEALTH • DOCS • HOME
   </text>
-</svg>
+</svg>>
 
