@@ -6,121 +6,257 @@
 <title>GharKendra – AI Helper for Every Home</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/logo.png" type="image/png">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#05060f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GharKendra">
 <style>
   [hidden] { display: none !important; }
   * { box-sizing: border-box; }
   :root {
-    --navy: #0b1220; --navy2: #15223a; --cyan: #22b8e8; --gold: #e8b233;
-    --green: #2fbf8f; --ink: #1b2535; --muted: #6b7a90; --line: #dfe6ef;
-    --bg: #f4f7fb; --red: #b42318;
+    --void: #05060f;
+    --glass: rgba(18, 24, 48, 0.55);
+    --glass-strong: rgba(14, 19, 40, 0.82);
+    --line: rgba(120, 200, 255, 0.16);
+    --cyan: #3de0ff;
+    --violet: #8b5cf6;
+    --gold: #ffc857;
+    --green: #3ef0b0;
+    --red: #ff6b8a;
+    --text: #e8eeff;
+    --muted: #8a97b8;
   }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); background: var(--bg); height: 100vh; height: 100dvh; overflow: hidden; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--text);
+    background: var(--void);
+    overflow: hidden;
+  }
 
-  /* Splash: logo transition on start */
-  #splash { position: fixed; inset: 0; z-index: 99; background: var(--navy); display: flex; align-items: center; justify-content: center; transition: opacity .8s ease, visibility .8s; }
+  /* ---------- Cosmic background ---------- */
+  #cosmos { position: fixed; inset: 0; z-index: 0; }
+  .aurora {
+    position: fixed; inset: -20%; z-index: 0; pointer-events: none; opacity: .55;
+    background:
+      radial-gradient(40% 35% at 20% 25%, rgba(61,224,255,.28), transparent 70%),
+      radial-gradient(38% 32% at 80% 30%, rgba(139,92,246,.30), transparent 70%),
+      radial-gradient(45% 40% at 55% 85%, rgba(255,200,87,.16), transparent 70%);
+    filter: blur(40px);
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+    100% { transform: translate3d(3%, 2%, 0) scale(1.08); }
+  }
+
+  /* ---------- Splash: logo transition ---------- */
+  #splash {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--void);
+    transition: opacity .9s ease, visibility .9s;
+  }
   #splash.hide { opacity: 0; visibility: hidden; }
-  #splash img { width: min(72vw, 340px); animation: pop 1.8s ease both; }
-  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.04); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  #splash .logoWrap {
+    position: relative;
+    width: min(70vw, 340px);
+    animation: logoIn 1.6s cubic-bezier(.2,.8,.2,1) both, logoOut .9s ease 1.9s forwards;
+  }
+  #splash img {
+    width: 100%; border-radius: 28px;
+    box-shadow: 0 0 60px rgba(61,224,255,.45), 0 0 140px rgba(139,92,246,.35);
+  }
+  #splash .ring {
+    position: absolute; inset: -30px; border-radius: 50%;
+    border: 1px solid rgba(61,224,255,.35);
+    animation: ping 2s ease-out infinite;
+  }
+  @keyframes logoIn {
+    0% { transform: scale(.4) rotate(-8deg); opacity: 0; filter: blur(12px); }
+    60% { transform: scale(1.05) rotate(0deg); opacity: 1; filter: blur(0); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes logoOut {
+    to { transform: translate(-38vw, -44vh) scale(.14); opacity: 0; }
+  }
+  @keyframes ping {
+    0% { transform: scale(.9); opacity: .8; }
+    100% { transform: scale(1.35); opacity: 0; }
+  }
 
-  .app { display: flex; height: 100%; }
+  /* ---------- App shell ---------- */
+  .app {
+    position: relative; z-index: 1;
+    display: flex; height: 100%;
+    opacity: 0; transform: scale(.98);
+    transition: opacity .9s ease .6s, transform .9s ease .6s;
+  }
+  .app.show { opacity: 1; transform: none; }
 
-  /* Sidebar */
-  .sidebar { width: 280px; flex-shrink: 0; background: var(--navy); color: #e6eef8; display: flex; flex-direction: column; gap: 10px; padding: 14px; overflow: hidden; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
-  .brand img { width: 38px; height: 38px; border-radius: 8px; }
-  .newbtn { background: var(--cyan); color: #06202b; border: none; border-radius: 10px; padding: 10px; font-weight: 700; cursor: pointer; font-size: .95rem; }
-  .label { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: #8ea3bf; margin-top: 6px; }
-  .tool-btn { display: block; width: 100%; text-align: left; background: transparent; color: #e6eef8; border: 1px solid #243554; border-radius: 10px; padding: 9px 10px; margin-bottom: 6px; cursor: pointer; font-size: .92rem; }
-  .tool-btn:hover { background: var(--navy2); }
-  .tool-btn.on { background: var(--navy2); border-color: var(--cyan); color: var(--cyan); }
-  #search { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #243554; background: var(--navy2); color: #e6eef8; font-size: 14px; }
+  .sidebar {
+    width: 290px; flex-shrink: 0;
+    background: var(--glass-strong);
+    backdrop-filter: blur(18px);
+    border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 10px; padding: 16px;
+    overflow: hidden;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: .02em; }
+  .brand img { width: 40px; height: 40px; border-radius: 12px; box-shadow: 0 0 18px rgba(61,224,255,.35); }
+  .brand small { display: block; color: var(--muted); font-weight: 500; font-size: .72rem; letter-spacing: .04em; }
+
+  .newbtn {
+    background: linear-gradient(135deg, var(--cyan), var(--violet));
+    color: #04101a; border: none; border-radius: 12px;
+    padding: 11px; font-weight: 800; cursor: pointer; font-size: .95rem;
+    box-shadow: 0 6px 24px rgba(61,224,255,.25);
+  }
+  .label { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+  .tool-btn {
+    display: block; width: 100%; text-align: left;
+    background: rgba(255,255,255,.03); color: var(--text);
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 6px; cursor: pointer; font-size: .92rem;
+    transition: all .2s;
+  }
+  .tool-btn:hover { background: rgba(61,224,255,.08); border-color: rgba(61,224,255,.4); }
+  .tool-btn.on { background: rgba(61,224,255,.14); border-color: var(--cyan); color: var(--cyan); }
+  .tool-btn small { display: block; color: var(--muted); font-size: .72rem; margin-top: 2px; }
+  #search {
+    width: 100%; padding: 9px 11px; border-radius: 10px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text); font-size: 14px;
+  }
   #historyList { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
   .hitem { display: flex; align-items: center; border-radius: 10px; }
-  .hitem.on { background: var(--navy2); }
-  .hsel { flex: 1; min-width: 0; text-align: left; background: transparent; border: none; color: inherit; padding: 8px 10px; cursor: pointer; }
+  .hitem:hover { background: rgba(255,255,255,.04); }
+  .hitem.on { background: rgba(139,92,246,.18); }
+  .hsel { flex: 1; min-width: 0; text-align: left; background: transparent; border: none; color: inherit; padding: 9px 10px; cursor: pointer; }
   .hsel span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .9rem; }
-  .hsel small { color: #8ea3bf; font-size: .72rem; }
-  .hdel { background: transparent; border: none; color: #8ea3bf; cursor: pointer; padding: 6px 8px; }
-  .hint { color: var(--muted); font-size: .88rem; }
-  .clear { background: transparent; border: 1px solid #243554; color: #8ea3bf; border-radius: 8px; padding: 7px; cursor: pointer; }
+  .hsel small { color: var(--muted); font-size: .72rem; }
+  .hdel { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 6px 8px; }
+  .hdel:hover { color: var(--red); }
+  .clear {
+    background: transparent; border: 1px solid var(--line); color: var(--muted);
+    border-radius: 10px; padding: 8px; cursor: pointer;
+  }
 
-  /* Main */
-  main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: rgba(5,6,15,.35); }
+  header {
+    display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+    background: var(--glass); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
   header h1 { margin: 0; font-size: 1.05rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .menu { display: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 1.1rem; cursor: pointer; }
-  select, input, textarea { font: inherit; font-size: 15px; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: #fff; color: var(--ink); }
-  #lang { padding: 7px 8px; }
+  .menu {
+    display: none; background: var(--glass); color: var(--text);
+    border: 1px solid var(--line); border-radius: 10px; padding: 6px 11px; font-size: 1.1rem; cursor: pointer;
+  }
+  select, input, textarea {
+    font: inherit; font-size: 15px; color: var(--text);
+    background: rgba(255,255,255,.05); border: 1px solid var(--line);
+    border-radius: 11px; padding: 10px 11px; outline: none;
+  }
+  select option { background: #0e1328; color: var(--text); }
+  input:focus, textarea:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(61,224,255,.15); }
+  #lang { padding: 8px 10px; }
 
   #chatView { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-  #messages { flex: 1; overflow-y: auto; padding: 18px 16px; }
-  .welcome { text-align: center; max-width: 520px; margin: 40px auto; }
-  .welcome h2 { color: var(--navy2); margin: 0 0 8px; }
-  .msg { display: flex; margin: 10px 0; }
-  .msg.user { justify-content: flex-end; }
-  .bubble { max-width: 80%; padding: 11px 14px; border-radius: 16px; line-height: 1.55; background: #fff; border: 1px solid var(--line); overflow-wrap: anywhere; }
-  .msg.user .bubble { background: var(--cyan); color: #06202b; border: none; border-bottom-right-radius: 4px; }
-  .msg.ai .bubble { border-bottom-left-radius: 4px; }
-  .typing { color: var(--muted); font-style: italic; }
-  .composer { display: flex; gap: 8px; padding: 12px; background: #fff; border-top: 1px solid var(--line); }
-  #input { flex: 1; resize: none; min-height: 44px; max-height: 140px; }
-  #send { background: var(--navy2); color: #fff; border: none; border-radius: 10px; padding: 0 18px; font-weight: 700; cursor: pointer; }
+  #messages { flex: 1; overflow-y: auto; padding: 22px 18px; }
+  .welcome { text-align: center; max-width: 560px; margin: 50px auto; }
+  .welcome h2 {
+    font-size: 2rem; margin: 0 0 10px;
+    background: linear-gradient(90deg, var(--cyan), var(--violet), var(--gold));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .welcome p { color: var(--muted); line-height: 1.6; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
+  .chip {
+    background: var(--glass); border: 1px solid var(--line); color: var(--text);
+    border-radius: 999px; padding: 8px 14px; cursor: pointer; font-size: .88rem;
+  }
+  .chip:hover { border-color: var(--cyan); }
 
-  #toolView { flex: 1; overflow-y: auto; padding: 16px; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-  .card h2 { margin: 0 0 6px; font-size: 1.1rem; color: var(--navy2); }
-  button { font: inherit; border-radius: 9px; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 9px 13px; cursor: pointer; }
-  button.primary { background: var(--cyan); color: #06202b; border: none; font-weight: 700; margin-top: 10px; }
+  .msg { display: flex; margin: 12px 0; }
+  .msg.user { justify-content: flex-end; }
+  .bubble {
+    max-width: 78%; padding: 12px 15px; border-radius: 18px; line-height: 1.6;
+    background: var(--glass); border: 1px solid var(--line);
+    backdrop-filter: blur(10px); overflow-wrap: anywhere;
+  }
+  .msg.user .bubble {
+    background: linear-gradient(135deg, rgba(61,224,255,.9), rgba(139,92,246,.9));
+    color: #04101a; border: none; font-weight: 500; border-bottom-right-radius: 5px;
+  }
+  .msg.ai .bubble { border-bottom-left-radius: 5px; }
+  .typing { color: var(--muted); font-style: italic; }
+  .dots::after { content: ""; animation: dots 1.4s steps(4) infinite; }
+  @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+  .composer { padding: 14px; background: var(--glass); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+  .composer-inner { display: flex; gap: 10px; max-width: 860px; margin: 0 auto; }
+  #input { flex: 1; resize: none; min-height: 46px; max-height: 150px; }
+  #send {
+    background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #04101a;
+    border: none; border-radius: 12px; padding: 0 20px; font-weight: 800; cursor: pointer;
+  }
+  #send:disabled { opacity: .5; cursor: wait; }
+
+  #toolView { flex: 1; overflow-y: auto; padding: 18px; }
+  .card { background: var(--glass); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin: 0 auto 14px; max-width: 880px; backdrop-filter: blur(12px); }
+  .card h2 { margin: 0 0 6px; font-size: 1.15rem; }
+  button { font: inherit; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--text); padding: 9px 13px; cursor: pointer; }
+  button.primary { background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #04101a; border: none; font-weight: 800; margin-top: 10px; }
   button.small { padding: 6px 10px; font-size: .85rem; }
   button.danger { color: var(--red); }
-  button:disabled { opacity: .6; cursor: wait; }
+  button:disabled { opacity: .55; cursor: wait; }
   .row3, .row4 { display: grid; gap: 8px; margin-bottom: 8px; align-items: center; }
   .row3 { grid-template-columns: 2fr 1fr auto; }
   .row4 { grid-template-columns: 2fr 1fr 1fr 1fr; }
   .row3 > span, .row4 > span { min-width: 0; }
-  label { display: block; font-size: .9rem; margin: 10px 0 4px; }
+  label { display: block; font-size: .9rem; margin: 10px 0 4px; color: var(--muted); }
+  .hint { color: var(--muted); font-size: .9rem; }
   .result { margin-top: 12px; line-height: 1.6; }
   .warn { color: var(--red); }
-  .ok { color: #17724f; }
-  .aireply { white-space: pre-wrap; background: #f1f8fc; border-left: 4px solid var(--cyan); padding: 12px; border-radius: 10px; margin-top: 10px; }
+  .ok { color: var(--green); }
+  .aireply { white-space: pre-wrap; background: rgba(61,224,255,.07); border-left: 3px solid var(--cyan); padding: 13px; border-radius: 12px; margin-top: 10px; line-height: 1.6; }
   .tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
-  .tag.red { background: #fde3e0; color: var(--red); }
-  .tag.amber { background: #fff1c2; color: #7a5a00; }
-  .tag.green { background: #d8f5ea; color: #17724f; }
+  .tag.red { background: rgba(255,107,138,.15); color: var(--red); }
+  .tag.amber { background: rgba(255,200,87,.15); color: var(--gold); }
+  .tag.green { background: rgba(62,240,176,.15); color: var(--green); }
   table { width: 100%; border-collapse: collapse; font-size: .88rem; }
-  th, td { border: 1px solid var(--line); padding: 6px; text-align: center; }
-  th { background: #e4f6fb; color: var(--navy2); }
-  td.gap { background: #fde3e0; color: var(--red); font-weight: 700; }
-  td.cover { background: #e6f7f0; }
+  th, td { border: 1px solid var(--line); padding: 7px; text-align: center; }
+  th { background: rgba(61,224,255,.1); }
+  td.gap { background: rgba(255,107,138,.14); color: var(--red); font-weight: 700; }
+  td.cover { background: rgba(62,240,176,.1); }
 
   @media (max-width: 860px) {
-    .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; transform: translateX(-100%); transition: transform .2s; }
+    .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; transform: translateX(-100%); transition: transform .25s; }
     .sidebar.open { transform: none; }
     .menu { display: inline-block; }
+    .bubble { max-width: 92%; }
   }
   @media (max-width: 560px) {
     .row4 { grid-template-columns: 1fr 1fr; }
-    .bubble { max-width: 92%; }
   }
 </style>
 </head>
 <body>
-<div id="splash"><img src="/logo.png" alt="GharKendra"></div>
+<canvas id="cosmos"></canvas>
+<div class="aurora"></div>
 
-<div class="app">
+<div id="splash"><div class="logoWrap"><div class="ring"></div><img src="/logo.png" alt="GharKendra"></div></div>
+
+<div class="app" id="app">
   <aside class="sidebar" id="sidebar">
-    <div class="brand"><img src="/logo.png" alt="">GharKendra</div>
+    <div class="brand"><img src="/logo.png" alt="" id="brandLogo"><div>GharKendra<small>AI helper for every home</small></div></div>
     <button class="newbtn" id="newChat">+ New chat</button>
 
     <div class="label">Tools</div>
-    <button class="tool-btn" data-tool="debt">Finance · Debt & EMI</button>
-    <button class="tool-btn" data-tool="bill">Healthcare · Bill check</button>
-    <button class="tool-btn" data-tool="family">Family · Care rota</button>
-    <button class="tool-btn" data-tool="routine">Routine · Home checklist</button>
-    <button class="tool-btn" data-tool="apartment">Apartment · Complaints</button>
+    <button class="tool-btn" data-tool="debt">Finance<small>Debt & EMI planner</small></button>
+    <button class="tool-btn" data-tool="bill">Healthcare<small>Hospital bill check (AI)</small></button>
+    <button class="tool-btn" data-tool="family">Family<small>Care rota</small></button>
+    <button class="tool-btn" data-tool="routine">Routine<small>Home safety checklist</small></button>
+    <button class="tool-btn" data-tool="apartment">Apartment<small>Complaints tracker</small></button>
 
     <div class="label">History</div>
     <input id="search" type="search" placeholder="Search history">
@@ -143,22 +279,58 @@
       </select>
     </header>
 
-    <section id="chatView">
+    <section id="chatView" style="display:flex;flex-direction:column;flex:1;min-height:0">
       <div id="messages"></div>
       <div class="composer">
-        <textarea id="input" rows="1" placeholder="Ask anything…"></textarea>
-        <button id="send">Send</button>
+        <div class="composer-inner">
+          <textarea id="input" rows="1" placeholder="Ask anything…"></textarea>
+          <button id="send">Send</button>
+        </div>
       </div>
     </section>
 
     <section id="toolView" hidden>
-      <button class="small" id="backChat" style="margin-bottom:12px">← Back to chat</button>
+      <div style="max-width:880px;margin:0 auto 12px">
+        <button class="small" id="backChat">← Back to chat</button>
+      </div>
       <div id="toolBody"></div>
     </section>
   </main>
 </div>
 
 <script>
+// ---------- Starfield background ----------
+(function stars() {
+  const c = document.getElementById("cosmos");
+  const ctx = c.getContext("2d");
+  let w, h, pts;
+  function size() {
+    w = c.width = innerWidth; h = c.height = innerHeight;
+    pts = Array.from({ length: Math.round((w * h) / 5000) }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 1.4 + 0.2, s: Math.random() * 0.4 + 0.05,
+      a: Math.random(),
+    }));
+  }
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of pts) {
+      p.a += 0.01;
+      p.y += p.s;
+      if (p.y > h) p.y = 0;
+      const alpha = 0.35 + Math.sin(p.a) * 0.35;
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(220,240,255,${alpha})`;
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  addEventListener("resize", size);
+  size(); frame();
+})();
+
+// ---------- Helpers ----------
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (s) => esc(s).replace(/\n/g, "<br>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -196,7 +368,7 @@ let S = Object.assign({
 }, JSON.parse(localStorage.getItem("gharkendra") || "{}"));
 
 const save = () => localStorage.setItem("gharkendra", JSON.stringify(S));
-let tool = null;   // null = chat view, otherwise a tool name
+let tool = null;
 let busy = false;
 
 // ---------- AI call ----------
@@ -228,8 +400,8 @@ function newChat() {
   $("input").focus();
 }
 
-async function sendChat() {
-  const text = $("input").value.trim();
+async function sendChat(text) {
+  text = (text ?? $("input").value).trim();
   if (!text || busy) return;
   if (!curSess()) newChat();
   const s = curSess();
@@ -251,14 +423,20 @@ function renderMessages() {
   let html = list.length ? "" : `
     <div class="welcome">
       <h2>Namaste 🙏</h2>
-      <p>Ask me anything: school work, money, health, home or a quick question. I reply in the language you select above.</p>
-      <p class="hint">Use the tools on the left for debt planning, bill checks, family rota, home checklists and apartment complaints.</p>
+      <p>Ask me anything: studies, money, health, home or a quick question. I reply in the language you choose above.</p>
+      <div class="chips">
+        <button class="chip" data-q="Explain photosynthesis simply">Explain photosynthesis</button>
+        <button class="chip" data-q="How should I plan a monthly household budget?">Plan a household budget</button>
+        <button class="chip" data-q="Write a short polite message to my landlord about a repair">Draft a landlord message</button>
+      </div>
     </div>`;
   html += list.map((m) => `<div class="msg ${m.role === "user" ? "user" : "ai"}"><div class="bubble">${fmt(m.text)}</div></div>`).join("");
-  if (busy) html += `<div class="msg ai"><div class="bubble typing">GharKendra is thinking…</div></div>`;
+  if (busy) html += `<div class="msg ai"><div class="bubble typing">GharKendra is thinking<span class="dots"></span></div></div>`;
   $("messages").innerHTML = html;
   $("messages").scrollTop = $("messages").scrollHeight;
+  document.querySelectorAll(".chip").forEach((c) => (c.onclick = () => sendChat(c.dataset.q)));
   $("title").textContent = s ? s.title : "GharKendra";
+  $("send").disabled = busy;
 }
 
 // ---------- Sidebar history ----------
@@ -278,7 +456,7 @@ function renderSidebar() {
           <button class="hsel" data-id="${s.id}"><span>${esc(s.title)}</span><small>${esc(s.module)}</small></button>
           <button class="hdel" data-del="${s.id}" aria-label="Delete">✕</button>
         </div>`).join("")
-    : `<p class="hint" style="color:#8ea3bf">No history yet.</p>`;
+    : `<p class="hint" style="padding:0 6px">No history yet.</p>`;
 
   document.querySelectorAll(".hsel").forEach((b) => (b.onclick = () => {
     S.cur = b.dataset.id; tool = null; save(); closeSidebar(); renderAll();
@@ -310,12 +488,12 @@ function planDebts(debts, extra) {
 
 const TOOLS = {
   debt: {
-    label: "Finance: Debt & EMI planner",
+    label: "Finance · Debt & EMI planner",
     render() {
       $("toolBody").innerHTML = `
         <div class="card">
           <h2>Debt & EMI planner</h2>
-          <p class="hint">Change any value. Minimums are paid on everything; extra money goes to the highest rate first.</p>
+          <p class="hint">Edit any value. Minimums are paid on everything; extra money goes to the highest rate first.</p>
           ${S.debts.map((d, i) => `
             <div class="row4">
               <input data-i="${i}" data-k="name" value="${esc(d.name)}">
@@ -354,12 +532,12 @@ const TOOLS = {
   },
 
   bill: {
-    label: "Healthcare: Hospital bill check",
+    label: "Healthcare · Hospital bill check",
     render() {
       $("toolBody").innerHTML = `
         <div class="card">
           <h2>Hospital bill checker (AI)</h2>
-          <p class="hint">One charge per line as <b>Item | Amount</b>. Local benchmark rates are placeholders; replace them with your city's rates.</p>
+          <p class="hint">One charge per line as <b>Item | Amount</b>. Local benchmarks are placeholders; replace them with your city's rates.</p>
           <textarea id="billText" rows="6" style="width:100%" placeholder="Room rent per day | 4500&#10;CT scan | 9000&#10;Consultation | 800"></textarea>
           <button class="primary" id="billBtn">Check my bill</button>
           <div id="billOut" class="result"></div>
@@ -369,7 +547,7 @@ const TOOLS = {
   },
 
   family: {
-    label: "Family: Care rota",
+    label: "Family · Care rota",
     render() {
       const names = [...new Set(S.duties.map((d) => d.name))];
       const gaps = [];
@@ -419,7 +597,7 @@ const TOOLS = {
   },
 
   routine: {
-    label: "Routine: Home checklist",
+    label: "Routine · Home checklist",
     render() {
       const rows = S.tasks.map((t, i) => {
         const due = t.last ? new Date(new Date(t.last).getTime() + t.every * 864e5).toISOString().slice(0, 10) : null;
@@ -438,7 +616,7 @@ const TOOLS = {
           <p class="hint">Press "Done today" after each job. Overdue tasks come first.</p>
           ${rows.map((r) => `
             <div class="row3">
-              <span><b>${esc(r.t.name)}</b><br><small>Every ${r.t.every} days</small></span>
+              <span><b>${esc(r.t.name)}</b><br><small class="hint">Every ${r.t.every} days</small></span>
               <span><span class="tag ${r.tag}">${r.st}</span></span>
               <span><button class="small" data-done="${r.i}">Done today</button> <button class="small danger" data-rmt="${r.i}">✕</button></span>
             </div>`).join("")}
@@ -466,7 +644,7 @@ const TOOLS = {
   },
 
   apartment: {
-    label: "Apartment: Complaints",
+    label: "Apartment · Complaints",
     render() {
       const now = today();
       const open = S.complaints.filter((c) => c.status !== "Resolved");
@@ -486,7 +664,7 @@ const TOOLS = {
           </div>
           <div style="margin-top:12px">${S.complaints.map((c, i) => `
             <div class="row3">
-              <span>${esc(c.text)}<br><small>${esc(c.cat)} · reported ${c.reported}</small></span>
+              <span>${esc(c.text)}<br><small class="hint">${esc(c.cat)} · reported ${c.reported}</small></span>
               <select data-st="${i}">${["Reported", "In progress", "Resolved"].map((s) => `<option ${s === c.status ? "selected" : ""}>${s}</option>`).join("")}</select>
               <button class="small danger" data-rmc="${i}">✕</button>
             </div>`).join("") || `<p class="hint">No complaints logged yet.</p>`}</div>
@@ -528,7 +706,7 @@ async function checkBill() {
   const head = `
     <p><b>Total of the bill:</b> ${inr(total)}</p>
     ${flags.length ? `<p class="warn"><b>Check these:</b> ${flags.map(esc).join("; ")}</p>` : `<p class="ok">No charge far above the benchmarks.</p>`}`;
-  out.innerHTML = head + `<p class="hint">GharKendra AI is reviewing the bill…</p>`;
+  out.innerHTML = head + `<p class="hint">GharKendra AI is reviewing the bill<span class="dots"></span></p>`;
 
   const r = await ask("bill", [{ role: "user", text: raw }]);
   out.innerHTML = head + (r.ok
@@ -554,7 +732,7 @@ function closeSidebar() { $("sidebar").classList.remove("open"); }
 
 // ---------- Events ----------
 $("newChat").onclick = () => { tool = null; newChat(); closeSidebar(); };
-$("send").onclick = sendChat;
+$("send").onclick = () => sendChat();
 $("input").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
 });
@@ -570,10 +748,13 @@ $("clearHist").onclick = () => {
 $("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
 $("lang").onchange = (e) => { S.lang = e.target.value; save(); };
 
-// ---------- Start ----------
+// ---------- Start: logo transition into the app ----------
 $("lang").value = S.lang;
 renderAll();
-setTimeout(() => $("splash").classList.add("hide"), 2200);
+setTimeout(() => {
+  $("splash").classList.add("hide");
+  $("app").classList.add("show");
+}, 2600);
 </script>
 </body>
 </html>
