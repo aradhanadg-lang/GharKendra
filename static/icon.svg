@@ -1,137 +1,227 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs>
-<radialGradient id="bg" cx="50%" cy="38%" r="75%">
-<stop offset="0%" stop-color="#14264a"/>
-<stop offset="100%" stop-color="#05080f"/>
-</radialGradient>
-<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0%" stop-color="#ffe9a0"/>
-<stop offset="50%" stop-color="#e8b43a"/>
-<stop offset="100%" stop-color="#a8741a"/>
-</linearGradient>
-<linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0%" stop-color="#7ae6ff"/>
-<stop offset="100%" stop-color="#1a8fd6"/>
-</linearGradient>
-<linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0%" stop-color="#ffffff"/>
-<stop offset="100%" stop-color="#cfe9ff"/>
-</linearGradient>
-<radialGradient id="core" cx="50%" cy="50%" r="50%">
-<stop offset="0%" stop-color="#4fd1ff" stop-opacity="0.75"/>
-<stop offset="100%" stop-color="#4fd1ff" stop-opacity="0"/>
-</radialGradient>
-<filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-<feGaussianBlur stdDeviation="4" result="b"/>
-<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-</filter>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 480" width="420" height="480">
+  <defs>
+    
+    <linearGradient id="cyanGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="50%" stop-color="#0EA5E9" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="brightCyan" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7DD3FC" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="50%" stop-color="#EAB308" />
+      <stop offset="100%" stop-color="#CA8A04" />
+    </linearGradient>
+    <radialGradient id="coreAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0284C7" stop-opacity="0.28" />
+      <stop offset="70%" stop-color="#0B192C" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#07101E" stop-opacity="0" />
+    </radialGradient>
+    <filter id="neonLine" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
 
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  
+  <rect width="420" height="480" rx="28" fill="#07101E" />
 
-<!-- tiny stars -->
+  
+  <circle cx="210" cy="195" r="155" fill="url(#coreAura)" />
 
-<g fill="#ffffff" opacity="0.6">
-<circle cx="60" cy="70" r="2"/><circle cx="450" cy="90" r="2.5"/>
-<circle cx="40" cy="250" r="1.8"/><circle cx="472" cy="270" r="2"/>
-<circle cx="90" cy="330" r="1.5"/><circle cx="430" cy="330" r="1.5"/>
-</g>
+  
+  <g stroke="#38BDF8" fill="none" stroke-linejoin="round" opacity="0.85">
+    
+    <polyline points="136,104 210,48 284,104" stroke-width="1.4" />
+    <polyline points="244,74 244,61 253,61 253,81" stroke-width="1.2" />
+    
+    <polyline points="145,107 210,58 275,107" stroke-width="0.9" opacity="0.8" />
+    <polyline points="154,110 210,68 266,110" stroke-width="0.8" opacity="0.65" />
+    <polyline points="164,114 210,79 256,114" stroke-width="0.7" opacity="0.5" />
+  </g>
 
-<!-- corner brackets -->
+  
+  <g stroke="#38BDF8" fill="none" filter="url(#neonLine)">
+    
+    <path d="M 102 98 L 102 68 L 132 68" stroke-width="1.3" />
+    <path d="M 107 92 L 107 73 L 126 73" stroke-width="0.75" opacity="0.75" />
+    <rect x="111" y="77" width="3" height="3" fill="#38BDF8" />
+    
+    <path d="M 318 98 L 318 68 L 288 68" stroke-width="1.3" />
+    <path d="M 313 92 L 313 73 L 294 73" stroke-width="0.75" opacity="0.75" />
+    <rect x="306" y="77" width="3" height="3" fill="#38BDF8" />
+    
+    <path d="M 102 292 L 102 322 L 132 322" stroke-width="1.3" />
+    <path d="M 107 298 L 107 317 L 126 317" stroke-width="0.75" opacity="0.75" />
+    <rect x="111" y="310" width="3" height="3" fill="#38BDF8" />
+    
+    <path d="M 318 292 L 318 322 L 288 322" stroke-width="1.3" />
+    <path d="M 313 298 L 313 317 L 294 317" stroke-width="0.75" opacity="0.75" />
+    <rect x="306" y="310" width="3" height="3" fill="#38BDF8" />
+  </g>
 
-<g fill="none" stroke-width="8" stroke-linecap="square" filter="url(#glow)">
-<path d="M104 44 H140 M104 44 V80" stroke="#22b8f0"/>
-<path d="M408 44 H372 M408 44 V80" stroke="#22b8f0"/>
-<path d="M104 276 V240 M104 276 H140" stroke="#f0b13a"/>
-<path d="M408 276 V240 M408 276 H372" stroke="#f0b13a"/>
-</g>
+  
+  <g transform="translate(210, 195)">
+    <circle r="134" fill="none" stroke="#1E3A5F" stroke-width="0.8" stroke-dasharray="2 3" />
+    <circle r="126" fill="none" stroke="#38BDF8" stroke-width="0.9" opacity="0.55" />
+    <circle r="118" fill="none" stroke="#0EA5E9" stroke-width="1.1" stroke-dasharray="14 6 3 6" opacity="0.8" />
+    <circle r="108" fill="none" stroke="#1D4ED8" stroke-width="0.75" stroke-dasharray="1 4" />
+    <circle r="96" fill="none" stroke="#38BDF8" stroke-width="0.7" opacity="0.45" />
 
-<!-- rings -->
+    
+    <line x1="0" y1="-142" x2="0" y2="-112" stroke="#38BDF8" stroke-width="1" />
+    <line x1="0" y1="112" x2="0" y2="142" stroke="#38BDF8" stroke-width="1" />
+    <line x1="-142" y1="0" x2="-112" y2="0" stroke="#38BDF8" stroke-width="1" />
+    <line x1="112" y1="0" x2="142" y2="0" stroke="#38BDF8" stroke-width="1" />
+    <circle cx="0" cy="-142" r="1.8" fill="#7DD3FC" />
+    <circle cx="0" cy="142" r="1.8" fill="#7DD3FC" />
+    <circle cx="-142" cy="0" r="1.8" fill="#7DD3FC" />
+    <circle cx="142" cy="0" r="1.8" fill="#7DD3FC" />
 
-<circle cx="256" cy="160" r="122" fill="none" stroke="#1d4260" stroke-width="2.5" stroke-dasharray="3 9"/>
-<circle cx="256" cy="160" r="100" fill="none" stroke="#27608a" stroke-width="2"/>
-<circle cx="256" cy="160" r="84" fill="none" stroke="#e8b43a" stroke-width="1.5" stroke-dasharray="10 6" opacity="0.7"/>
+    
+    <g stroke="#38BDF8" stroke-width="0.55" opacity="0.45" fill="none">
+      <polygon points="0,-92 65,-65 92,0 65,65 0,92 -65,65 -92,0 -65,-65" />
+      <polygon points="0,-92 92,0 0,92 -92,0" />
+      <polygon points="-65,-65 65,-65 65,65 -65,65" />
+      <line x1="-88" y1="-36" x2="88" y2="36" />
+      <line x1="-88" y1="36" x2="88" y2="-36" />
+      <line x1="-36" y1="-88" x2="36" y2="88" />
+      <line x1="36" y1="-88" x2="-36" y2="88" />
+    </g>
 
-<!-- core glow -->
+    
+    <g stroke="#38BDF8" fill="#0B1D36" fill-opacity="0.7" stroke-linejoin="round" filter="url(#neonLine)">
+      
+      <polygon points="0,0 24,-10 56,-56 10,-24" stroke-width="1" />
+      <line x1="0" y1="0" x2="56" y2="-56" stroke-width="0.7" />
+      
+      <polygon points="0,0 10,24 56,56 24,10" stroke-width="1" />
+      <line x1="0" y1="0" x2="56" y2="56" stroke-width="0.7" />
+      
+      <polygon points="0,0 -24,10 -56,56 -10,24" stroke-width="1" />
+      <line x1="0" y1="0" x2="-56" y2="56" stroke-width="0.7" />
+      
+      <polygon points="0,0 -10,-24 -56,-56 -24,-10" stroke-width="1" />
+      <line x1="0" y1="0" x2="-56" y2="-56" stroke-width="0.7" />
+    </g>
 
-<circle cx="256" cy="160" r="70" fill="url(#core)"/>
+    
+    <g stroke="#7DD3FC" fill="#0D2544" fill-opacity="0.85" stroke-linejoin="round" filter="url(#neonLine)">
+      
+      <polygon points="0,0 -16,-36 0,-102 16,-36" stroke-width="1.15" />
+      <line x1="0" y1="-34" x2="0" y2="-102" stroke="#E0F2FE" stroke-width="0.75" />
+      <line x1="-16" y1="-36" x2="0" y2="-68" stroke-width="0.6" />
+      <line x1="16" y1="-36" x2="0" y2="-68" stroke-width="0.6" />
 
-<!-- compass star -->
+      
+      <polygon points="0,0 -16,36 0,102 16,36" stroke-width="1.15" />
+      <line x1="0" y1="34" x2="0" y2="102" stroke="#E0F2FE" stroke-width="0.75" />
+      <line x1="-16" y1="36" x2="0" y2="68" stroke-width="0.6" />
+      <line x1="16" y1="36" x2="0" y2="68" stroke-width="0.6" />
 
-<g fill="url(#blue)" filter="url(#glow)">
-<polygon points="256,30 270,134 256,152 242,134"/>
-<polygon points="256,290 270,186 256,168 242,186"/>
-<polygon points="126,160 230,146 248,160 230,174"/>
-<polygon points="386,160 282,146 264,160 282,174"/>
-</g>
-<g fill="#2a7fb8" opacity="0.8">
-<polygon points="256,160 300,116 290,150"/>
-<polygon points="256,160 212,116 222,150"/>
-<polygon points="256,160 300,204 290,170"/>
-<polygon points="256,160 212,204 222,170"/>
-</g>
+      
+      <polygon points="0,0 36,-16 102,0 36,16" stroke-width="1.15" />
+      <line x1="34" y1="0" x2="102" y2="0" stroke="#E0F2FE" stroke-width="0.75" />
+      <line x1="36" y1="-16" x2="68" y2="0" stroke-width="0.6" />
+      <line x1="36" y1="16" x2="68" y2="0" stroke-width="0.6" />
 
-<!-- gold hexagon -->
+      
+      <polygon points="0,0 -36,-16 -102,0 -36,16" stroke-width="1.15" />
+      <line x1="-34" y1="0" x2="-102" y2="0" stroke="#E0F2FE" stroke-width="0.75" />
+      <line x1="-36" y1="-16" x2="-68" y2="0" stroke-width="0.6" />
+      <line x1="-36" y1="16" x2="-68" y2="0" stroke-width="0.6" />
+    </g>
 
-<polygon points="256,104 306,132 306,188 256,216 206,188 206,132" fill="#0c1a30" stroke="url(#gold)" stroke-width="11" stroke-linejoin="round" filter="url(#glow)"/>
-<polygon points="256,134 282,149 282,171 256,186 230,171 230,149" fill="none" stroke="#5ff0ff" stroke-width="6" stroke-linejoin="round"/>
-<path d="M256 160 L282 140" stroke="#5ff0ff" stroke-width="5" stroke-linecap="round"/>
-<circle cx="282" cy="140" r="5" fill="#5ff0ff"/>
-<circle cx="256" cy="160" r="9" fill="#ffffff" filter="url(#glow)"/>
+    
+    <g>
+      
+      <polygon points="0,-46 40,-23 40,23 0,46 -40,23 -40,-23" fill="#07101E" stroke="#38BDF8" stroke-width="1.3" stroke-linejoin="round" />
+      
+      <polygon points="0,-40 35,-20 35,20 0,40 -35,20 -35,-20" fill="none" stroke="url(#goldRim)" stroke-width="3.2" stroke-linejoin="round" />
+      
+      <polygon points="0,-33 29,-16.5 29,16.5 0,33 -29,16.5 -29,-16.5" fill="#0B192E" stroke="#FDE047" stroke-width="0.8" stroke-linejoin="round" />
+      
+      <polygon points="0,-24 21,-12 21,12 0,24 -21,12 -21,-12" fill="#071324" stroke="#0EA5E9" stroke-width="2.4" stroke-linejoin="round" />
+      
+      <polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8" fill="#091B34" stroke="#7DD3FC" stroke-width="0.9" stroke-linejoin="round" />
+      
+      <circle cx="0" cy="0" r="6.5" fill="url(#goldRim)" />
+      <circle cx="0" cy="0" r="3" fill="#FEF08A" />
+      <line x1="4" y1="-2.5" x2="15" y2="-9" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" />
+      <circle cx="15" cy="-9" r="2.2" fill="#7DD3FC" />
+    </g>
 
-<!-- tile: Finance (safe) -->
+    
 
-<g filter="url(#glow)">
-<rect x="132" y="70" width="58" height="58" rx="15" fill="#f5a02e"/>
-<rect x="132" y="70" width="58" height="29" rx="15" fill="#ffffff" opacity="0.12"/>
-</g>
-<rect x="146" y="84" width="30" height="30" rx="4" fill="none" stroke="#fff" stroke-width="3.5"/>
-<circle cx="161" cy="99" r="6" fill="none" stroke="#fff" stroke-width="3"/>
-<circle cx="161" cy="99" r="1.8" fill="#fff"/>
+    
+    <g transform="translate(-74, -74)" filter="url(#neonLine)">
+      <rect x="-24" y="-24" width="48" height="48" rx="12" fill="#071222" stroke="#38BDF8" stroke-width="1.1" />
+      <rect x="-20" y="-20" width="40" height="40" rx="9" fill="#0B1E38" stroke="#7DD3FC" stroke-width="1.2" />
+      
+      <rect x="-11" y="-11" width="22" height="20" rx="2.5" fill="none" stroke="#7DD3FC" stroke-width="1.2" />
+      <line x1="-7" y1="9" x2="-7" y2="12" stroke="#7DD3FC" stroke-width="1.3" stroke-linecap="round" />
+      <line x1="7" y1="9" x2="7" y2="12" stroke="#7DD3FC" stroke-width="1.3" stroke-linecap="round" />
+      
+      <circle cx="0" cy="-1" r="5" fill="none" stroke="#7DD3FC" stroke-width="1.1" />
+      <circle cx="0" cy="-1" r="1.5" fill="#7DD3FC" />
+      <line x1="0" y1="-6" x2="0" y2="-4" stroke="#7DD3FC" stroke-width="1" />
+      <line x1="0" y1="2" x2="0" y2="4" stroke="#7DD3FC" stroke-width="1" />
+      <line x1="-5" y1="-1" x2="-3" y2="-1" stroke="#7DD3FC" stroke-width="1" />
+      <line x1="3" y1="-1" x2="5" y2="-1" stroke="#7DD3FC" stroke-width="1" />
+    </g>
 
-<!-- tile: Health (cross) -->
+    
+    <g transform="translate(74, -74)" filter="url(#neonLine)">
+      <rect x="-24" y="-24" width="48" height="48" rx="12" fill="#071222" stroke="#38BDF8" stroke-width="1.1" />
+      <rect x="-20" y="-20" width="40" height="40" rx="9" fill="#0B1E38" stroke="#7DD3FC" stroke-width="1.2" />
+      
+      <path d="M -3.5 -11 H 3.5 V -3.5 H 11 V 3.5 H 3.5 V 11 H -3.5 V 3.5 H -11 V -3.5 H -3.5 Z" fill="none" stroke="#7DD3FC" stroke-width="1.3" stroke-linejoin="round" />
+    </g>
 
-<g filter="url(#glow)">
-<rect x="322" y="70" width="58" height="58" rx="15" fill="#2fc99a"/>
-<rect x="322" y="70" width="58" height="29" rx="15" fill="#ffffff" opacity="0.12"/>
-</g>
-<path d="M345 82 H357 V93 H368 V105 H357 V116 H345 V105 H334 V93 H345 Z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+    
+    <g transform="translate(-74, 74)" filter="url(#neonLine)">
+      <rect x="-24" y="-24" width="48" height="48" rx="12" fill="#071222" stroke="#38BDF8" stroke-width="1.1" />
+      <rect x="-20" y="-20" width="40" height="40" rx="9" fill="#0B1E38" stroke="#7DD3FC" stroke-width="1.2" />
+      
+      <path d="M -9 -12 H 3 L 8 -7 V 11 H -9 Z" fill="none" stroke="#7DD3FC" stroke-width="1.2" stroke-linejoin="round" />
+      <polyline points="3,-12 3,-7 8,-7" fill="none" stroke="#7DD3FC" stroke-width="1" />
+      
+      <path d="M -1.5 -5.5 C -2.8 -7 -5 -6 -5 -4.2 C -5 -2.5 -1.5 -0.5 -1.5 -0.5 C -1.5 -0.5 2 -2.5 2 -4.2 C 2 -6 -0.2 -7 -1.5 -5.5 Z" fill="none" stroke="#7DD3FC" stroke-width="1" />
+      <line x1="-5.5" y1="3" x2="3.5" y2="3" stroke="#7DD3FC" stroke-width="1.1" stroke-linecap="round" />
+      <line x1="-5.5" y1="6.5" x2="2" y2="6.5" stroke="#7DD3FC" stroke-width="1.1" stroke-linecap="round" />
+      
+      <circle cx="7" cy="7" r="4.5" fill="#0B1E38" stroke="#7DD3FC" stroke-width="1" />
+      <path d="M 7 5.8 C 6.2 4.8 4.8 5.4 4.8 6.6 C 4.8 7.7 7 9 7 9 C 7 9 9.2 7.7 9.2 6.6 C 9.2 5.4 7.8 4.8 7 5.8 Z" fill="#7DD3FC" />
+    </g>
 
-<!-- tile: Docs -->
+    
+    <g transform="translate(74, 74)" filter="url(#neonLine)">
+      <rect x="-24" y="-24" width="48" height="48" rx="12" fill="#071222" stroke="#38BDF8" stroke-width="1.1" />
+      <rect x="-20" y="-20" width="40" height="40" rx="9" fill="#0B1E38" stroke="#7DD3FC" stroke-width="1.2" />
+      
+      <path d="M -9.5 -3 A 10 10 0 1 1 2 9.8" fill="none" stroke="#7DD3FC" stroke-width="1.25" stroke-linecap="round" />
+      <polyline points="8.5,-5.5 10.2,-2.2 7,-1.5" fill="none" stroke="#7DD3FC" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+      
+      <polyline points="0,-6.5 0,0 4.5,2.5" fill="none" stroke="#7DD3FC" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+      
+      <circle cx="6.5" cy="6.5" r="4.8" fill="#0B1E38" stroke="#7DD3FC" stroke-width="1.1" />
+      <polyline points="4.3,6.5 5.9,8.1 8.8,5" fill="none" stroke="#7DD3FC" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
 
-<g filter="url(#glow)">
-<rect x="132" y="212" width="58" height="58" rx="15" fill="#28c8ee"/>
-<rect x="132" y="212" width="58" height="29" rx="15" fill="#ffffff" opacity="0.12"/>
-</g>
-<path d="M150 224 H166 L174 232 V258 H150 Z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
-<line x1="156" y1="238" x2="168" y2="238" stroke="#fff" stroke-width="3"/>
-<line x1="156" y1="246" x2="168" y2="246" stroke="#fff" stroke-width="3"/>
+  
+  <text x="210" y="392" text-anchor="middle" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="0.5">
+    <tspan fill="#F8FAFC">Ghar</tspan><tspan fill="url(#brightCyan)">Kendra</tspan>
+  </text>
 
-<!-- tile: Home / Apartment -->
-
-<g filter="url(#glow)">
-<rect x="322" y="212" width="58" height="58" rx="15" fill="#f58640"/>
-<rect x="322" y="212" width="58" height="29" rx="15" fill="#ffffff" opacity="0.12"/>
-</g>
-<path d="M336 258 V232 L351 222 L366 232 V258 Z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
-<rect x="346" y="244" width="10" height="14" fill="#fff"/>
-
-<!-- divider -->
-
-<line x1="90" y1="328" x2="422" y2="328" stroke="#27608a" stroke-width="2"/>
-<circle cx="256" cy="328" r="8" fill="url(#gold)" filter="url(#glow)"/>
-
-<!-- wordmark -->
-
-<text x="256" y="394" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.5">
-<tspan fill="url(#bar)">Ghar</tspan><tspan fill="#22b8f0">Kendra</tspan>
-</text>
-
-<!-- tagline -->
-
-<text x="256" y="432" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="4" fill="#7fb0cf">FINANCE • HEALTH • DOCS • HOME</text>
-
-<!-- middle-class line -->
-
-<text x="256" y="470" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600" letter-spacing="2" fill="#e8b43a">ONE PLACE FOR EVERY MIDDLE-CLASS HOME</text>
+  
+  <text x="210" y="418" text-anchor="middle" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Arial, sans-serif" font-size="11.2" font-weight="600" letter-spacing="1.6" fill="#94A3B8">
+    FINANCE • HEALTHCARE • ROUTINES • FAMILYDOCS
+  </text>
 </svg>
