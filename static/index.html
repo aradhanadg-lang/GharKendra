@@ -254,6 +254,17 @@
     border-radius: 9px; padding: 6px 8px; cursor: pointer; font-size: .78rem;
   }
   .clear:hover { border-color: var(--cyan); color: var(--text); }
+  .sos-side-btn {
+    background: rgba(255, 107, 138, 0.14);
+    border: 1px solid rgba(255, 107, 138, 0.42);
+    color: var(--red);
+    font-weight: 800;
+    border-radius: 9px;
+    padding: 6px 8px;
+    cursor: pointer;
+    font-size: .78rem;
+  }
+  .sos-side-btn:hover { background: rgba(255, 107, 138, 0.24); }
 
   main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: rgba(5,6,15,.35); overflow: hidden; position: relative; }
   .scroll-bar-top {
@@ -354,6 +365,44 @@
   }
   .card:hover { border-color: rgba(61,224,255,.32); }
   .card h2 { margin: 0 0 6px; font-size: 1.15rem; }
+  .sub-section {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .jar-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px;
+  }
+  .jar-card {
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .jar-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .jar-pct {
+    font-size: .78rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    background: rgba(61,224,255,.14); color: var(--cyan);
+  }
+  .jar-amt { font-size: 1.1rem; font-weight: 800; color: var(--green); margin: 6px 0 4px; }
+  .jar-card small { display: block; color: var(--muted); font-size: .78rem; line-height: 1.4; }
+  .sos-banner {
+    background: linear-gradient(135deg, rgba(255,107,138,.18), rgba(255,200,87,.12));
+    border: 1px solid rgba(255,107,138,.45);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .helplines {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+  }
+  .helpline-pill {
+    background: rgba(5,6,15,.55); border: 1px solid rgba(255,107,138,.35);
+    border-radius: 12px; padding: 10px; text-align: center;
+  }
+  .helpline-pill strong { display: block; font-size: 1.15rem; color: var(--red); }
+  .helpline-pill small { color: var(--muted); font-size: .78rem; }
+
   .prof-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
   .prof-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
   .prof-item {
@@ -398,8 +447,11 @@
     .bubble { max-width: 92%; }
     .hdr-badge { display: none; }
   }
+  @media (max-width: 720px) {
+    .jar-grid { grid-template-columns: 1fr 1fr; }
+  }
   @media (max-width: 600px) {
-    .row4, .grid2, .prof-list { grid-template-columns: 1fr; }
+    .row4, .grid2, .prof-list, .helplines, .jar-grid { grid-template-columns: 1fr; }
     .mitra-row { flex-direction: column; align-items: stretch; }
   }
 </style>
@@ -482,15 +534,15 @@
 
     <div class="side-actions">
       <button class="clear" id="demoBtn" type="button">⚡ Demo data</button>
-      <button class="clear" id="exportBtn" type="button">⬇ Export</button>
+      <button class="sos-side-btn" id="sosBtn" type="button">🆘 SOS Card</button>
     </div>
 
     <button class="notif-btn" id="notifBtn" type="button">🔔 Allow notifications</button>
     <div class="notif-status" id="notifStatus"></div>
 
     <div class="label" id="toolsLabel">Tools</div>
-    <button class="tool-btn" data-tool="debt"><span id="tDebt">Finance</span><small id="tDebtSub">Debt & EMI planner</small></button>
-    <button class="tool-btn" data-tool="bill"><span id="tBill">Healthcare</span><small id="tBillSub">Hospital bill check (AI)</small></button>
+    <button class="tool-btn" data-tool="debt"><span id="tDebt">Finance</span><small id="tDebtSub">6-Jar split & EMI planner</small></button>
+    <button class="tool-btn" data-tool="bill"><span id="tBill">Healthcare</span><small id="tBillSub">Food/Medicine check & bills</small></button>
     <button class="tool-btn" data-tool="scam"><span id="tScam">Scam Shield</span><small id="tScamSub">SMS, UPI & link scam check</small></button>
     <button class="tool-btn" data-tool="routine"><span id="tRoutine">Routine</span><small id="tRoutineSub">Home safety checklist</small></button>
     <button class="tool-btn" data-tool="apartment"><span id="tApt">Apartment</span><small id="tAptSub">Complaints tracker</small></button>
@@ -578,6 +630,20 @@ const today = () => new Date().toISOString().slice(0, 10);
 const dBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 const on = (sel, fn) => document.querySelectorAll(sel).forEach((el) => (el.onclick = () => fn(el)));
 
+const FSSAI_STATES = {
+  "00": "Central FSSAI Authority",
+  "01": "Andhra Pradesh", "02": "Arunachal Pradesh", "03": "Assam", "04": "Bihar",
+  "05": "Chhattisgarh", "06": "Goa", "07": "Gujarat", "08": "Haryana",
+  "09": "Himachal Pradesh", "10": "Jammu & Kashmir", "11": "Jharkhand", "12": "Karnataka",
+  "13": "Kerala", "14": "Madhya Pradesh", "15": "Maharashtra", "16": "Manipur",
+  "17": "Meghalaya", "18": "Mizoram", "19": "Nagaland", "20": "Odisha",
+  "21": "Punjab", "22": "Rajasthan", "23": "Sikkim", "24": "Tamil Nadu",
+  "25": "Tripura", "26": "Uttar Pradesh", "27": "Uttarakhand", "28": "West Bengal",
+  "29": "Andaman & Nicobar", "30": "Chandigarh", "31": "Dadra & Nagar Haveli",
+  "32": "Daman & Diu", "33": "Delhi", "34": "Lakshadweep", "35": "Puducherry",
+  "36": "Telangana", "37": "Ladakh",
+};
+
 const BENCH = [
   { keys: ["room rent", "room per day", "ward"], typical: 3000, label: "room rent per day" },
   { keys: ["icu"], typical: 12000, label: "ICU per day" },
@@ -598,7 +664,7 @@ const SCAM_RULES = [
 
 // ---------- Saved data ----------
 let S = Object.assign({
-  sessions: [], cur: null, lang: "en", extra: 0, onboardSeen: false,
+  sessions: [], cur: null, lang: "en", extra: 0, jarNeedsPct: 55, jarIncomeOverride: "", onboardSeen: false,
   profile: {
     homeName: "", city: "", income: "", familySize: "", society: "", emergencyContact: "", notes: "",
   },
@@ -625,7 +691,12 @@ const I18N = {
     tagline: "AI helper for every home",
     scoreLbl: "Home Readiness", scoreSub: "Live household index", readySuffix: "Ready",
     newChat: "+ New chat", newChatTitle: "New chat", modChat: "Chat",
-    demoBtn: "⚡ Demo data", toolDemoBtn: "⚡ Load sample data", exportBtn: "⬇ Export",
+    demoBtn: "⚡ Demo data", toolDemoBtn: "⚡ Load sample data", sosBtn: "🆘 SOS Card",
+    sos: "SOS Emergency", sosHeader: "SOS · Instant Family Rescue Card",
+    sosTitle: "Household Emergency & SOS Card",
+    sosHint: "Instant rescue card built from your saved Profile. Copy and send to family or neighbors in 1 tap during an emergency.",
+    sosCopyBtn: "📋 Copy SOS Alert", sosSpeakBtn: "🔊 Read Aloud", sosCopied: "Emergency SOS card copied! Paste into WhatsApp or SMS.",
+    helpline1: "National Emergency", helpline2: "Medical Ambulance", helpline3: "Cyber / UPI Fraud",
     demoLoaded: "Sample household scenario loaded for demo.",
     allowNotif: "🔔 Allow notifications",
     notifGranted: "Notifications enabled",
@@ -648,8 +719,35 @@ const I18N = {
     lblSociety: "Apartment / Society Name", phSociety: "e.g. Shanti Niketan Residency",
     lblEmergency: "Emergency Contact (Name & Phone)", phEmergency: "e.g. Dr. Mehta · 9876543210",
     lblNotes: "Important Home Notes (Allergies, Insurance, Tank size, etc.)", phNotes: "e.g. Health policy #4412, 1000L overhead tank",
-    debt: "Finance", debtSub: "Debt & EMI planner", debtHeader: "Finance · Debt & EMI planner",
-    bill: "Healthcare", billSub: "Hospital bill check (AI)", billHeader: "Healthcare · Hospital bill check",
+    debt: "Finance", debtSub: "6-Jar split & EMI planner", debtHeader: "Finance · 6-Jar Money Split & EMI",
+    jarTitle: "6-Jar Money Allocation (Simple Mindset)",
+    jarHint: "Split every monthly income into six clear jars so bills, savings, learning, and fun each get a fair share.",
+    jarIncomeLbl: "Monthly Income to Split (₹)",
+    jarNeedsLbl: "Daily Needs Share (%)",
+    jarAskBtn: "Ask Mitra About My 6 Jars",
+    jarLogTitle: "6-Jar Money Plan",
+    jar1Name: "Daily Needs", jar1Desc: "Rent, groceries, bills, transport & essentials",
+    jar2Name: "Wealth & Investments", jar2Desc: "Long-term investing — keep principal growing",
+    jar3Name: "Big Goals & Emergency", jar3Desc: "Emergency fund, travel, appliances & home goals",
+    jar4Name: "Learning & Skills", jar4Desc: "Books, courses, skills & self-growth",
+    jar5Name: "Fun & Treats", jar5Desc: "Guilt-free outings, dining & hobbies",
+    jar6Name: "Giving & Charity", jar6Desc: "Donations, gifts & helping others",
+    bill: "Healthcare", billSub: "Food/Medicine check & bills", billHeader: "Healthcare · Authenticity & Bill Check",
+    verifyTitle: "Food & Medicine Authenticity Verifier (Mitra AI)",
+    verifyHint: "Verify packaged food (14-digit FSSAI license) or medicine strips (CDSCO Schedule H2 QR code, batch & packaging red flags) before consuming.",
+    verifyTypeLbl: "Item Category",
+    verifyOptFood: "Packaged Food / Nutrition (FSSAI)",
+    verifyOptMed: "Medicine / Tablet Strip (CDSCO QR & Batch)",
+    verifyNameLbl: "Product / Medicine Name & Brand",
+    verifyNamePh: "e.g. Dolo 650mg (Micro Labs) or Amul Pure Ghee",
+    verifyCodeLbl: "14-Digit FSSAI No. or Medicine Batch / QR Status",
+    verifyCodePh: "e.g. 10012021000071 or Batch: DL650A2 · QR code present",
+    verifyDetailsLbl: "Packaging Observations (Spelling, Seal, Expiry, Seller)",
+    verifyDetailsPh: "e.g. Bought from local chemist, QR code scans to manufacturer site, hologram intact",
+    verifyBtn: "Verify Fake or Real",
+    verifySampleBtn: "⚡ Fill Sample Pack",
+    verifyEmptyWarn: "Enter the food or medicine name first.",
+    verifyLogTitle: "Authenticity Check",
     scam: "Scam Shield", scamSub: "SMS, UPI & link scam check", scamHeader: "Scam Shield · Message & Link Check",
     routine: "Routine", routineSub: "Home safety checklist", routineHeader: "Routine · Home checklist",
     apt: "Apartment", aptSub: "Complaints tracker", aptHeader: "Apartment · Complaints",
@@ -695,7 +793,7 @@ const I18N = {
     routineTitle: "Home service & safety checklist",
     routineHint: 'Press "Done today" after each job. Overdue tasks come first.',
     everyDays: (d) => `Every ${d} days`, neverDone: "Never done",
-    overdueBy: (d) => `${d} days overdue`, dueIn: (d) => `Due in ${d} days`,
+    overdueBy: (d) => `${d} days overdue`, dueIn: (d) => `${d} days`,
     dueOn: (date) => `Due ${date}`, doneToday: "Done today",
     newTaskPh: "New task (e.g. Pest control)", everyDaysPh: "Every … days", addBtn: "Add",
     taskDoneTitle: "Task done", taskDoneBody: (name, d) => `${name}. Next due in ${d} days.`,
@@ -714,7 +812,12 @@ const I18N = {
     tagline: "हर घर के लिए AI सहायक",
     scoreLbl: "होम रेडीनेस", scoreSub: "लाइव घरेलू इंडेक्स", readySuffix: "तैयार",
     newChat: "+ नई चैट", newChatTitle: "नई चैट", modChat: "चैट",
-    demoBtn: "⚡ डेमो डेटा", toolDemoBtn: "⚡ नमूना डेटा भरें", exportBtn: "⬇ एक्सपोर्ट",
+    demoBtn: "⚡ डेमो डेटा", toolDemoBtn: "⚡ नमूना डेटा भरें", sosBtn: "🆘 SOS कार्ड",
+    sos: "SOS आपातकाल", sosHeader: "SOS · आपातकालीन परिवार बचाव कार्ड",
+    sosTitle: "घरेलू आपातकालीन और SOS कार्ड",
+    sosHint: "आपकी सहेजी गई प्रोफ़ाइल से बना तुरंत बचाव कार्ड। आपातकाल में 1 टैप में परिवार को भेजें।",
+    sosCopyBtn: "📋 SOS संदेश कॉपी करें", sosSpeakBtn: "🔊 जोर से पढ़ें", sosCopied: "SOS संदेश कॉपी हो गया! WhatsApp या SMS में पेस्ट करें।",
+    helpline1: "राष्ट्रीय आपातकाल", helpline2: "एम्बुलेंस सेवा", helpline3: "साइबर / UPI धोखाधड़ी",
     demoLoaded: "डेमो के लिए नमूना घरेलू डेटा लोड किया गया।",
     allowNotif: "🔔 सूचनाओं की अनुमति दें",
     notifGranted: "सूचनाएं चालू हैं",
@@ -737,8 +840,35 @@ const I18N = {
     lblSociety: "अपार्टमेंट / सोसाइटी का नाम", phSociety: "जैसे शांति निकेतन रेजीडेंसी",
     lblEmergency: "आपातकालीन संपर्क (नाम और फ़ोन)", phEmergency: "जैसे डॉ. मेहता · 9876543210",
     lblNotes: "महत्वपूर्ण घरेलू नोट्स", phNotes: "जैसे हेल्थ पॉलिसी #4412, 1000L टंकी",
-    debt: "वित्त", debtSub: "कर्ज और EMI योजना", debtHeader: "वित्त · कर्ज और EMI योजना",
-    bill: "स्वास्थ्य", billSub: "अस्पताल बिल जांच (AI)", billHeader: "स्वास्थ्य · अस्पताल बिल जांच",
+    debt: "वित्त", debtSub: "6-जार बांट व EMI योजना", debtHeader: "वित्त · 6-जार पैसा बांट व EMI",
+    jarTitle: "6-जार पैसा बांट योजना",
+    jarHint: "अपनी मासिक आय को छह आसान जार में बांटें ताकि खर्च, निवेश, लक्ष्य, पढ़ाई और मस्ती सबका हिस्सा तय रहे।",
+    jarIncomeLbl: "बांटने के लिए मासिक आय (₹)",
+    jarNeedsLbl: "रोज़मर्रा की ज़रूरतें (%)",
+    jarAskBtn: "अपने 6 जार पर मित्र से पूछें",
+    jarLogTitle: "6-जार पैसा योजना",
+    jar1Name: "रोज़मर्रा की ज़रूरतें", jar1Desc: "किराया, राशन, बिल, सफर और जरूरी खर्च",
+    jar2Name: "निवेश और संपत्ति", jar2Desc: "लंबे समय का निवेश — मूलधन बढ़ता रहे",
+    jar3Name: "बड़े लक्ष्य और इमरजेंसी", jar3Desc: "इमरजेंसी फंड, यात्रा और घर के बड़े लक्ष्य",
+    jar4Name: "सीखना और कौशल", jar4Desc: "किताबें, कोर्स और खुद को बेहतर बनाना",
+    jar5Name: "मस्ती और शौक", jar5Desc: "बिना तनाव घूमना-फिरना और शौक",
+    jar6Name: "दान और मदद", jar6Desc: "दान, उपहार और दूसरों की सहायता",
+    bill: "स्वास्थ्य", billSub: "असली-नकली भोजन/दवा व बिल जांच", billHeader: "स्वास्थ्य · भोजन/दवा व बिल जांच",
+    verifyTitle: "भोजन और दवा असली-नकली जांचकर्ता (Mitra AI)",
+    verifyHint: "पैकेट बंद भोजन (14-अंकों का FSSAI नंबर) या दवा की पट्टी (CDSCO QR कोड, बैच और पैकिंग) की जांच करें कि वह असली है या नकली।",
+    verifyTypeLbl: "श्रेणी चुनें",
+    verifyOptFood: "पैकेट बंद भोजन / खाद्य पदार्थ (FSSAI)",
+    verifyOptMed: "दवा / टैबलेट स्ट्रिप (CDSCO QR व बैच)",
+    verifyNameLbl: "उत्पाद / दवा का नाम और ब्रांड",
+    verifyNamePh: "जैसे Dolo 650mg (Micro Labs) या अमूल घी",
+    verifyCodeLbl: "14-अंकों का FSSAI नंबर या दवा बैच / QR स्थिति",
+    verifyCodePh: "जैसे 10012021000071 या Batch: DL650A2 · QR मौजूद",
+    verifyDetailsLbl: "पैकिंग विवरण (स्पेलिंग, सील, एक्सपायरी, दुकान)",
+    verifyDetailsPh: "जैसे लाइसेंस प्राप्त केमिस्ट से खरीदा, QR कंपनी की साइट खोलता है",
+    verifyBtn: "असली या नकली जांचें",
+    verifySampleBtn: "⚡ नमूना पैक भरें",
+    verifyEmptyWarn: "पहले भोजन या दवा का नाम लिखें।",
+    verifyLogTitle: "असली-नकली जांच",
     scam: "स्कैम शील्ड", scamSub: "SMS, UPI और लिंक जांच", scamHeader: "स्कैम शील्ड · संदेश व लिंक जांच",
     routine: "दिनचर्या", routineSub: "घर सुरक्षा सूची", routineHeader: "दिनचर्या · घर सुरक्षा सूची",
     apt: "अपार्टमेंट", aptSub: "शिकायत ट्रैकर", aptHeader: "अपार्टमेंट · शिकायत ट्रैकर",
@@ -803,7 +933,12 @@ const I18N = {
     tagline: "દરેક ઘર માટે AI મદદનીશ",
     scoreLbl: "હોમ રેડીનેસ", scoreSub: "લાઇવ ઘરેલુ ઇન્ડેક્સ", readySuffix: "તૈયાર",
     newChat: "+ નવી ચેટ", newChatTitle: "નવી ચેટ", modChat: "ચેટ",
-    demoBtn: "⚡ ડેમો ડેટા", toolDemoBtn: "⚡ નમૂના ડેટા ભરો", exportBtn: "⬇ એક્સપોર્ટ",
+    demoBtn: "⚡ ડેમો ડેટા", toolDemoBtn: "⚡ નમૂના ડેટા ભરો", sosBtn: "🆘 SOS કાર્ડ",
+    sos: "SOS કટોકટી", sosHeader: "SOS · તાત્કાલિક પરિવાર બચાવ કાર્ડ",
+    sosTitle: "ઘરેલુ કટોકટી અને SOS કાર્ડ",
+    sosHint: "તમારી સાચવેલી પ્રોફાઇલમાંથી બનેલું બચાવ કાર્ડ. કટોકટીમાં 1 ટેપમાં પરિવારને મોકલો.",
+    sosCopyBtn: "📋 SOS સંદેશ કોપી કરો", sosSpeakBtn: "🔊 મોટેથી વાંચો", sosCopied: "SOS કાર્ડ કોપી થઈ ગયું! WhatsApp અથવા SMS માં પેસ્ટ કરો.",
+    helpline1: "રાષ્ટ્રીય કટોકટી", helpline2: "એમ્બ્યુલન્સ", helpline3: "સાયબર / UPI છેતરપિંડી",
     demoLoaded: "ડેમો માટે નમૂના ઘરેલુ ડેટા લોડ થયો છે.",
     allowNotif: "🔔 સૂચનાઓની મંજૂરી આપો",
     notifGranted: "સૂચનાઓ ચાલુ છે",
@@ -826,8 +961,35 @@ const I18N = {
     lblSociety: "એપાર્ટમેન્ટ / સોસાયટીનું નામ", phSociety: "જેમ કે શાંતિ નિકેતન રેસિડેન્સી",
     lblEmergency: "ઇમરજન્સી સંપર્ક (નામ અને ફોન)", phEmergency: "જેમ કે ડૉ. મહેતા · 9876543210",
     lblNotes: "મહત્વની ઘરેલુ નોંધ", phNotes: "જેમ કે હેલ્થ પોલિસી #4412, 1000L ટાંકી",
-    debt: "નાણાં", debtSub: "કરજ અને EMI આયોજન", debtHeader: "નાણાં · કરજ અને EMI આયોજન",
-    bill: "આરોગ્ય", billSub: "હોસ્પિટલ બિલ તપાસ (AI)", billHeader: "આરોગ્ય · હોસ્પિટલ બિલ તપાસ",
+    debt: "નાણાં", debtSub: "6-જાર વહેંચણી અને EMI", debtHeader: "નાણાં · 6-જાર નાણાં વહેંચણી અને EMI",
+    jarTitle: "6-જાર નાણાં વહેંચણી યોજના",
+    jarHint: "તમારી માસિક આવકને છ સરળ જારમાં વહેંચો જેથી જરૂરિયાત, બચત, અભ્યાસ અને મોજમજાનો હિસ્સો નક્કી રહે.",
+    jarIncomeLbl: "વહેંચવા માટે માસિક આવક (₹)",
+    jarNeedsLbl: "રોજિંદી જરૂરિયાતો (%)",
+    jarAskBtn: "તમારા 6 જાર વિશે મિત્રને પૂછો",
+    jarLogTitle: "6-જાર નાણાં યોજના",
+    jar1Name: "રોજિંદી જરૂરિયાતો", jar1Desc: "ભાડું, કરિયાણું, બિલ, મુસાફરી અને જરૂરી ખર્ચ",
+    jar2Name: "રોકાણ અને સંપત્તિ", jar2Desc: "લાંબા ગાળાનું રોકાણ — મૂડી વધતી રહે",
+    jar3Name: "મોટા લક્ષ્યો અને ઇમરજન્સી", jar3Desc: "ઇમરજન્સી ફંડ, પ્રવાસ અને ઘરના લક્ષ્યો",
+    jar4Name: "શીખવું અને કૌશલ્ય", jar4Desc: "પુસ્તકો, કોર્સ અને પોતાનો વિકાસ",
+    jar5Name: "મોજમજા અને શોખ", jar5Desc: "ચિંતા વગર હરવું-ફરવું અને શોખ",
+    jar6Name: "દાન અને મદદ", jar6Desc: "દાન, ભેટ અને અન્યને મદદ",
+    bill: "આરોગ્ય", billSub: "અસલી-નકલી ખોરાક/દવા અને બિલ", billHeader: "આરોગ્ય · ખોરાક/દવા અને બિલ તપાસ",
+    verifyTitle: "ખોરાક અને દવા અસલી-નકલી તપાસ (Mitra AI)",
+    verifyHint: "પેકેજ્ડ ફૂડ (14-અંકનો FSSAI નંબર) અથવા દવાની સ્ટ્રિપ (CDSCO QR કોડ, બેચ અને પેકિંગ) અસલી છે કે નકલી તે તપાસો.",
+    verifyTypeLbl: "શ્રેણી પસંદ કરો",
+    verifyOptFood: "પેકેજ્ડ ખોરાક / ખાદ્ય પદાર્થ (FSSAI)",
+    verifyOptMed: "દવા / ટેબ્લેટ સ્ટ્રિપ (CDSCO QR અને બેચ)",
+    verifyNameLbl: "ઉત્પાદન / દવાનું નામ અને બ્રાન્ડ",
+    verifyNamePh: "જેમ કે Dolo 650mg (Micro Labs) અથવા અમૂલ ઘી",
+    verifyCodeLbl: "14-અંકનો FSSAI નંબર અથવા દવા બેચ / QR સ્થિતિ",
+    verifyCodePh: "જેમ કે 10012021000071 અથવા Batch: DL650A2 · QR હાજર",
+    verifyDetailsLbl: "પેકિંગ વિગતો (સ્પેલિંગ, સીલ, એક્સપાયરી, વિક્રેતા)",
+    verifyDetailsPh: "જેમ કે લાઇસન્સ ધરાવતા કેમિસ્ટ પાસેથી લીધેલ, QR કંપનીની સાઇટ ખોલે છે",
+    verifyBtn: "અસલી કે નકલી તપાસો",
+    verifySampleBtn: "⚡ નમૂના પેક ભરો",
+    verifyEmptyWarn: "પહેલા ખોરાક અથવા દવાનું નામ લખો.",
+    verifyLogTitle: "અસલી-નકલી તપાસ",
     scam: "સ્કેમ શીલ્ડ", scamSub: "SMS, UPI અને લિંક તપાસ", scamHeader: "સ્કેમ શીલ્ડ · સંદેશ અને લિંક તપાસ",
     routine: "નિત્યક્રમ", routineSub: "ઘર સલામતી યાદી", routineHeader: "નિત્યક્રમ · ઘર સલામતી યાદી",
     apt: "એપાર્ટમેન્ટ", aptSub: "ફરિયાદ ટ્રેકર", aptHeader: "એપાર્ટમેન્ટ · ફરિયાદ ટ્રેકર",
@@ -892,7 +1054,12 @@ const I18N = {
     tagline: "ஒவ்வொரு வீட்டிற்கும் AI உதவியாளர்",
     scoreLbl: "வீட்டுத் தயார்நிலை", scoreSub: "நேரடி குறியீடு", readySuffix: "தயார்",
     newChat: "+ புதிய அரட்டை", newChatTitle: "புதிய அரட்டை", modChat: "அரட்டை",
-    demoBtn: "⚡ டெமோ தரவு", toolDemoBtn: "⚡ மாதிரி தரவு", exportBtn: "⬇ ஏற்றுமதி",
+    demoBtn: "⚡ டெமோ தரவு", toolDemoBtn: "⚡ மாதிரி தரவு", sosBtn: "🆘 SOS அட்டை",
+    sos: "SOS அவசரம்", sosHeader: "SOS · அவசர குடும்ப பாதுகாப்பு அட்டை",
+    sosTitle: "குடும்ப அவசர & SOS அட்டை",
+    sosHint: "உங்கள் சுயவிவரத்திலிருந்து உருவாக்கப்பட்ட அவசர அட்டை. 1 தட்டலில் குடும்பத்தினருக்கு நகலெடுத்து அனுப்பவும்.",
+    sosCopyBtn: "📋 SOS செய்தியை நகலெடு", sosSpeakBtn: "🔊 சத்தமாக படி", sosCopied: "SOS செய்தி நகலெடுக்கப்பட்டது!",
+    helpline1: "தேசிய அவசர எண்", helpline2: "ஆம்புலன்ஸ்", helpline3: "சைபர் / UPI மோசடி",
     demoLoaded: "டெமோவிற்கான மாதிரி குடும்பத் தரவு ஏற்றப்பட்டது.",
     allowNotif: "🔔 அறிவிப்புகளை அனுமதி",
     notifGranted: "அறிவிப்புகள் இயக்கப்பட்டுள்ளன",
@@ -915,8 +1082,35 @@ const I18N = {
     lblSociety: "அடுக்குமாடி குடியிருப்பு பெயர்", phSociety: "எ.கா. சாந்தி நிகேதன்",
     lblEmergency: "அவசர தொடர்பு", phEmergency: "எ.கா. டாக்டர் மேத்தா · 9876543210",
     lblNotes: "முக்கிய வீட்டு குறிப்புகள்", phNotes: "எ.கா. சுகாதார காப்பீடு #4412",
-    debt: "நிதி", debtSub: "கடன் & EMI திட்டம்", debtHeader: "நிதி · கடன் & EMI திட்டம்",
-    bill: "சுகாதாரம்", billSub: "மருத்துவமனை பில் சரிபார்ப்பு (AI)", billHeader: "சுகாதாரம் · மருத்துவமனை பில் சரிபார்ப்பு",
+    debt: "நிதி", debtSub: "6-ஜாடி பிரிப்பு & EMI", debtHeader: "நிதி · 6-ஜாடி பணப் பிரிப்பு & EMI",
+    jarTitle: "6-ஜாடி பணப் பிரிப்புத் திட்டம்",
+    jarHint: "மாத வருமானத்தை ஆறு எளிய ஜாடிகளில் பிரித்து செலவு, முதலீடு, இலக்கு, கற்றல் மற்றும் மகிழ்ச்சிக்கு ஒதுக்கவும்.",
+    jarIncomeLbl: "பிரிக்க வேண்டிய மாத வருமானம் (₹)",
+    jarNeedsLbl: "அன்றாடத் தேவைகள் (%)",
+    jarAskBtn: "6 ஜாடிகள் குறித்து மித்ராவிடம் கேள்",
+    jarLogTitle: "6-ஜாடி பணத் திட்டம்",
+    jar1Name: "அன்றாடத் தேவைகள்", jar1Desc: "வாடகை, மளிகை, பில்கள், போக்குவரத்து",
+    jar2Name: "முதலீடு & சொத்து", jar2Desc: "நீண்டகால முதலீடு — முதல் வளரட்டும்",
+    jar3Name: "பெரிய இலக்குகள் & அவசரம்", jar3Desc: "அவசர நிதி, பயணம் மற்றும் வீட்டு இலக்குகள்",
+    jar4Name: "கற்றல் & திறன்கள்", jar4Desc: "புத்தகங்கள், படிப்புகள் மற்றும் திறன் வளர்ப்பு",
+    jar5Name: "மகிழ்ச்சி & கொண்டாட்டம்", jar5Desc: "கரிசனமின்றி பொழுதுபோக்கு மற்றும் விருந்து",
+    jar6Name: "கொடை & உதவி", jar6Desc: "நன்கொடை, பரிசுகள் மற்றும் பிறருக்கு உதவி",
+    bill: "சுகாதாரம்", billSub: "உணவு/மருந்து & பில் சரிபார்ப்பு", billHeader: "சுகாதாரம் · உணவு/மருந்து & பில் சரிபார்ப்பு",
+    verifyTitle: "உணவு & மருந்து உண்மைத்தன்மை சரிபார்ப்பு (Mitra AI)",
+    verifyHint: "உணவுப் பொட்டலம் (14-இலக்க FSSAI எண்) அல்லது மருந்து அட்டை (CDSCO QR குறியீடு, பேட்ச்) உண்மையானதா அல்லது போலியா எனச் சரிபார்க்கவும்.",
+    verifyTypeLbl: "வகை",
+    verifyOptFood: "உணவுப் பொருள் (FSSAI)",
+    verifyOptMed: "மருந்து / மாத்திரை அட்டை (CDSCO QR & பேட்ச்)",
+    verifyNameLbl: "பொருள் / மருந்தின் பெயர் & பிராண்ட்",
+    verifyNamePh: "எ.கா. Dolo 650mg அல்லது Amul Ghee",
+    verifyCodeLbl: "14-இலக்க FSSAI எண் அல்லது மருந்து பேட்ச் / QR நிலை",
+    verifyCodePh: "எ.கா. 10012021000071 அல்லது Batch: DL650A2",
+    verifyDetailsLbl: "பேக்கிங் விவரங்கள் (எழுத்துப்பிழை, சீல், காலாவதி)",
+    verifyDetailsPh: "எ.கா. உரிமம் பெற்ற மருந்தகத்தில் வாங்கியது, QR குறியீடு உள்ளது",
+    verifyBtn: "உண்மையா போலியா சரிபார்",
+    verifySampleBtn: "⚡ மாதிரி விவரம் நிரப்பு",
+    verifyEmptyWarn: "முதலில் உணவு அல்லது மருந்தின் பெயரை உள்ளிடவும்.",
+    verifyLogTitle: "உண்மைத்தன்மை சரிபார்ப்பு",
     scam: "மோசடி கவசம்", scamSub: "SMS, UPI & இணைப்பு சரிபார்ப்பு", scamHeader: "மோசடி கவசம் · செய்தி சரிபார்ப்பு",
     routine: "வழக்கம்", routineSub: "வீட்டு பாதுகாப்பு பட்டியல்", routineHeader: "வழக்கம் · வீட்டு பாதுகாப்பு பட்டியல்",
     apt: "குடியிருப்பு", aptSub: "புகார் கண்காணிப்பு", aptHeader: "குடியிருப்பு · புகார் கண்காணிப்பு",
@@ -981,7 +1175,12 @@ const I18N = {
     tagline: "എല്ലാ വീടിനും AI സഹായി",
     scoreLbl: "ഹോം റെഡിനസ്", scoreSub: "തത്സമയ സൂചിക", readySuffix: "സജ്ജം",
     newChat: "+ പുതിയ ചാറ്റ്", newChatTitle: "പുതിയ ചാറ്റ്", modChat: "ചാറ്റ്",
-    demoBtn: "⚡ ഡെമോ ഡാറ്റ", toolDemoBtn: "⚡ സാമ്പിൾ ഡാറ്റ", exportBtn: "⬇ എക്സ്പോർട്ട്",
+    demoBtn: "⚡ ഡെമോ ഡാറ്റ", toolDemoBtn: "⚡ സാമ്പിൾ ഡാറ്റ", sosBtn: "🆘 SOS കാർഡ്",
+    sos: "SOS അടിയന്തരം", sosHeader: "SOS · അടിയന്തര കുടുംബ രക്ഷാ കാർഡ്",
+    sosTitle: "ഗാർഹിക അടിയന്തര & SOS കാർഡ്",
+    sosHint: "നിങ്ങളുടെ പ്രൊഫൈലിൽ നിന്ന് തയ്യാറാക്കിയ രക്ഷാ കാർഡ്. 1 ടാപ്പിൽ കുടുംബത്തിന് അയയ്ക്കുക.",
+    sosCopyBtn: "📋 SOS സന്ദേശം പകർത്തുക", sosSpeakBtn: "🔊 ഉറക്കെ വായിക്കുക", sosCopied: "SOS സന്ദേശം പകർത്തി!",
+    helpline1: "ദേശീയ എമർജൻസി", helpline2: "ആംബുലൻസ്", helpline3: "സൈബർ / UPI തട്ടിപ്പ്",
     demoLoaded: "ഡെമോയ്ക്കുള്ള സാമ്പിൾ ഡാറ്റ ചേർത്തു.",
     allowNotif: "🔔 അറിയിപ്പുകൾ അനുവദിക്കുക",
     notifGranted: "അറിയിപ്പുകൾ സജീവമാണ്",
@@ -1004,8 +1203,35 @@ const I18N = {
     lblSociety: "അപ്പാർട്ട്മെന്റ് / സൊസൈറ്റി പേര്", phSociety: "ഉദാ. ശാന്തി നികേതൻ",
     lblEmergency: "അടിയന്തര ബന്ധപ്പെടൽ", phEmergency: "ഉദാ. ഡോ. മേത്ത · 9876543210",
     lblNotes: "പ്രധാന കുറിപ്പുകൾ", phNotes: "ഉദാ. ഹെൽത്ത് പോളിസി #4412",
-    debt: "സാമ്പത്തികം", debtSub: "കടം & EMI പ്ലാനർ", debtHeader: "സാമ്പത്തികം · കടം & EMI പ്ലാനർ",
-    bill: "ആരോഗ്യം", billSub: "ആശുപത്രി ബിൽ പരിശോധന (AI)", billHeader: "ആരോഗ്യം · ആശുപത്രി ബിൽ പരിശോധന",
+    debt: "സാമ്പത്തികം", debtSub: "6-ജാർ വിഭജനം & EMI", debtHeader: "സാമ്പത്തികം · 6-ജാർ പണ വിഭജനം & EMI",
+    jarTitle: "6-ജാർ പണ വിഭജന പദ്ധതി",
+    jarHint: "മാസ വരുമാനം ആറ് ലളിതമായ ജാറുകളായി തിരിച്ച് ചെലവ്, നിക്ഷേപം, ലക്ഷ്യങ്ങൾ, പഠനം, സന്തോഷം എന്നിവയ്ക്ക് നീക്കിവയ്ക്കുക.",
+    jarIncomeLbl: "തിരിക്കേണ്ട മാസ വരുമാനം (₹)",
+    jarNeedsLbl: "ദൈനംദിന ആവശ്യങ്ങൾ (%)",
+    jarAskBtn: "6 ജാറുകളെക്കുറിച്ച് മിത്രയോട് ചോദിക്കുക",
+    jarLogTitle: "6-ജാർ പണ പദ്ധതി",
+    jar1Name: "ദൈനംദിന ആവശ്യങ്ങൾ", jar1Desc: "വാടക, പലചരക്ക്, ബില്ലുകൾ, യാത്ര",
+    jar2Name: "നിക്ഷേപവും സമ്പാദ്യവും", jar2Desc: "ദീർഘകാല നിക്ഷേപം — മുതൽ വളരട്ടെ",
+    jar3Name: "വലിയ ലക്ഷ്യങ്ങളും അത്യാഹിതവും", jar3Desc: "എമർജൻസി ഫണ്ട്, യാത്ര, വീടിന്റെ ലക്ഷ്യങ്ങൾ",
+    jar4Name: "പഠനവും നൈപുണ്യവും", jar4Desc: "പുസ്തകങ്ങൾ, കോഴ്സുകൾ, സ്വയം വികസനം",
+    jar5Name: "സന്തോഷവും വിനോദവും", jar5Desc: "യാത്രകൾ, ഇഷ്ടഭക്ഷണം, ഹോബികൾ",
+    jar6Name: "ദാനവും സഹായവും", jar6Desc: "സംഭാവനകൾ, സമ്മാനങ്ങൾ, മറ്റുള്ളവർക്ക് സഹായം",
+    bill: "ആരോഗ്യം", billSub: "ഭക്ഷണം/മരുന്ന് & ബിൽ പരിശോധന", billHeader: "ആരോഗ്യം · ഭക്ഷണം/മരുന്ന് & ബിൽ പരിശോധന",
+    verifyTitle: "ഭക്ഷണം & മരുന്ന് പരിശോധന (Mitra AI)",
+    verifyHint: "പായ്ക്ക് ചെയ്ത ഭക്ഷണം (14-അക്ക FSSAI നമ്പർ) അല്ലെങ്കിൽ മരുന്ന് (CDSCO QR കോഡ്, ബാച്ച്) യഥാർത്ഥമാണോ വ്യാജമാണോ എന്ന് പരിശോധിക്കുക.",
+    verifyTypeLbl: "വിഭാഗം",
+    verifyOptFood: "ഭക്ഷ്യ ഉൽപ്പന്നം (FSSAI)",
+    verifyOptMed: "മരുന്ന് / ഗുളിക സ്ട്രിപ്പ് (CDSCO QR & ബാച്ച്)",
+    verifyNameLbl: "ഉൽപ്പന്നം / മരുന്നിന്റെ പേര്",
+    verifyNamePh: "ഉദാ. Dolo 650mg അല്ലെങ്കിൽ Amul Ghee",
+    verifyCodeLbl: "14-അക്ക FSSAI നമ്പർ അല്ലെങ്കിൽ മരുന്ന് ബാച്ച് / QR",
+    verifyCodePh: "ഉദാ. 10012021000071 അല്ലെങ്കിൽ Batch: DL650A2",
+    verifyDetailsLbl: "പാക്കിംഗ് വിവരങ്ങൾ (അക്ഷരത്തെറ്റ്, സീൽ, കാലാവധി)",
+    verifyDetailsPh: "ഉദാ. അംഗീകൃത മെഡിക്കൽ സ്റ്റോറിൽ നിന്ന് വാങ്ങി, QR കോഡ് ഉണ്ട്",
+    verifyBtn: "യഥാർത്ഥമാണോ വ്യാജമാണോ എന്ന് പരിശോധിക്കുക",
+    verifySampleBtn: "⚡ സാമ്പിൾ വിവരങ്ങൾ",
+    verifyEmptyWarn: "ആദ്യം ഭക്ഷണത്തിന്റെയോ മരുന്നിന്റെയോ പേര് നൽകുക.",
+    verifyLogTitle: "ആധികാരികത പരിശോധന",
     scam: "സ്കാം ഷീൽഡ്", scamSub: "SMS, UPI & ലിങ്ക് പരിശോധന", scamHeader: "സ്കാം ഷീൽഡ് · സന്ദേശ പരിശോധന",
     routine: "ദിനചര്യ", routineSub: "വീട് സുരക്ഷാ ചെക്ക്‌ലിസ്റ്റ്", routineHeader: "ദിനചര്യ · വീട് സുരക്ഷാ ചെക്ക്‌ലിസ്റ്റ്",
     apt: "അപ്പാർട്ട്മെന്റ്", aptSub: "പരാതി ട്രാക്കർ", aptHeader: "അപ്പാർട്ട്മെന്റ് · പരാതി ട്രാക്കർ",
@@ -1070,7 +1296,12 @@ const I18N = {
     tagline: "ప్రతి ఇంటికి AI సహాయకుడు",
     scoreLbl: "హోమ్ రెడీనెస్", scoreSub: "లైవ్ గృహ సూచిక", readySuffix: "సిద్ధం",
     newChat: "+ కొత్త చాట్", newChatTitle: "కొత్త చాట్", modChat: "చాట్",
-    demoBtn: "⚡ డెమో డేటా", toolDemoBtn: "⚡ నమూనా డేటా", exportBtn: "⬇ ఎగుమతి",
+    demoBtn: "⚡ డెమో డేటా", toolDemoBtn: "⚡ నమూనా డేటా", sosBtn: "🆘 SOS కార్డ్",
+    sos: "SOS అత్యవసరం", sosHeader: "SOS · తక్షణ కుటుంబ రక్షణ కార్డ్",
+    sosTitle: "గృహ అత్యవసర & SOS కార్డ్",
+    sosHint: "మీ సేవ్ చేసిన ప్రొఫైల్ నుండి రూపొందించిన కార్డ్. అత్యవసర సమయంలో 1 ట్యాప్‌లో కుటుంబానికి పంపండి.",
+    sosCopyBtn: "📋 SOS అలర్ట్ కాపీ చేయి", sosSpeakBtn: "🔊 బిగ్గరగా చదువు", sosCopied: "SOS కార్డ్ కాపీ చేయబడింది!",
+    helpline1: "జాతీయ అత్యవసర", helpline2: "అంబులెన్స్", helpline3: "సైబర్ / UPI మోసం",
     demoLoaded: "డెమో కోసం నమూనా డేటా లోడ్ చేయబడింది.",
     allowNotif: "🔔 నోటిఫికేషన్లను అనుమతించండి",
     notifGranted: "నోటిఫికేషన్లు ప్రారంభించబడ్డాయి",
@@ -1093,8 +1324,35 @@ const I18N = {
     lblSociety: "అపార్ట్‌మెంట్ / సొసైటీ పేరు", phSociety: "ఉదా. శాంతి నికేతన్",
     lblEmergency: "అత్యవసర సంప్రదింపు", phEmergency: "ఉదా. డాక్టర్ మెహతా · 9876543210",
     lblNotes: "ముఖ్యమైన ఇంటి గమనికలు", phNotes: "ఉదా. హెల్త్ పాలసీ #4412",
-    debt: "ఆర్థికం", debtSub: "అప్పు & EMI ప్రణాళిక", debtHeader: "ఆర్థికం · అప్పు & EMI ప్రణాళిక",
-    bill: "ఆరోగ్యం", billSub: "ఆసుపత్రి బిల్లు తనిఖీ (AI)", billHeader: "ఆరోగ్యం · ఆసుపత్రి బిల్లు తనిఖీ",
+    debt: "ఆర్థికం", debtSub: "6-జార్ విభజన & EMI", debtHeader: "ఆర్థికం · 6-జార్ డబ్బు విభజన & EMI",
+    jarTitle: "6-జార్ డబ్బు విభజన ప్రణాళిక",
+    jarHint: "నెలవారీ ఆదాయాన్ని ఆరు సులభమైన జార్లుగా విభజించి ఖర్చులు, పెట్టుబడి, లక్ష్యాలు, చదువు, ఆనందానికి కేటాయించండి.",
+    jarIncomeLbl: "విభజించాల్సిన నెలవారీ ఆదాయం (₹)",
+    jarNeedsLbl: "రోజువారీ అవసరాలు (%)",
+    jarAskBtn: "6 జార్ల గురించి మిత్రను అడగండి",
+    jarLogTitle: "6-జార్ డబ్బు ప్రణాళిక",
+    jar1Name: "రోజువారీ అవసరాలు", jar1Desc: "అద్దె, కిరాణా, బిల్లులు, ప్రయాణం",
+    jar2Name: "పెట్టుబడి & సంపద", jar2Desc: "దీర్ఘకాల పెట్టుబడి — అసలు పెరుగుతుంది",
+    jar3Name: "పెద్ద లక్ష్యాలు & అత్యవసరం", jar3Desc: "ఎమర్జెన్సీ ఫండ్, ప్రయాణం, ఇంటి లక్ష్యాలు",
+    jar4Name: "నేర్చుకోవడం & నైపుణ్యాలు", jar4Desc: "పుస్తకాలు, కోర్సులు, వ్యక్తిగత ఎదుగుదల",
+    jar5Name: "ఆనందం & సరదా", jar5Desc: "విహారయాత్రలు, ఇష్టమైనవి, హాబీలు",
+    jar6Name: "దానం & సహాయం", jar6Desc: "విరాళాలు, బహుమతులు, ఇతరులకు సహాయం",
+    bill: "ఆరోగ్యం", billSub: "ఆహారం/మందులు & బిల్లు తనిఖీ", billHeader: "ఆరోగ్యం · ఆహారం/మందులు & బిల్లు తనిఖీ",
+    verifyTitle: "ఆహారం & మందుల అసలు-నకిలీ తనిఖీ (Mitra AI)",
+    verifyHint: "ప్యాక్ చేసిన ఆహారం (14-అంకెల FSSAI నంబర్) లేదా మందుల స్ట్రిప్ (CDSCO QR కోడ్, బ్యాచ్) అసలైనదా నకిలీదా తనిఖీ చేయండి.",
+    verifyTypeLbl: "రకం",
+    verifyOptFood: "ప్యాక్ చేసిన ఆహారం (FSSAI)",
+    verifyOptMed: "మందు / టాబ్లెట్ స్ట్రిప్ (CDSCO QR & బ్యాచ్)",
+    verifyNameLbl: "ఉత్పత్తి / మందు పేరు & బ్రాండ్",
+    verifyNamePh: "ఉదా. Dolo 650mg లేదా Amul Ghee",
+    verifyCodeLbl: "14-అంకెల FSSAI నంబర్ లేదా మందు బ్యాచ్ / QR స్థితి",
+    verifyCodePh: "ఉదా. 10012021000071 లేదా Batch: DL650A2",
+    verifyDetailsLbl: "ప్యాకింగ్ వివరాలు (స్పెల్లింగ్, సీల్, గడువు తేదీ)",
+    verifyDetailsPh: "ఉదా. లైసెన్స్ పొందిన మెడికల్ షాప్‌లో కొన్నాము, QR కోడ్ ఉంది",
+    verifyBtn: "అసలా నకిలీనా తనిఖీ చేయి",
+    verifySampleBtn: "⚡ నమూనా వివరాలు నింపు",
+    verifyEmptyWarn: "ముందు ఆహారం లేదా మందు పేరు రాయండి.",
+    verifyLogTitle: "అసలు-నకిలీ తనిఖీ",
     scam: "స్కామ్ షీల్డ్", scamSub: "SMS, UPI & లింక్ తనిఖీ", scamHeader: "స్కామ్ షీల్డ్ · సందేశ తనిఖీ",
     routine: "దినచర్య", routineSub: "ఇంటి భద్రతా జాబితా", routineHeader: "దినచర్య · ఇంటి భద్రతా జాబితా",
     apt: "అపార్ట్‌మెంట్", aptSub: "ఫిర్యాదుల ట్రాకర్", aptHeader: "అపార్ట్‌మెంట్ · ఫిర్యాదుల ట్రాకర్",
@@ -1159,7 +1417,12 @@ const I18N = {
     tagline: "ಪ್ರತಿ ಮನೆಗೂ AI ಸಹಾಯಕ",
     scoreLbl: "ಹೋಮ್ ರೆಡಿನೆಸ್", scoreSub: "ಲೈವ್ ಸೂಚ್ಯಂಕ", readySuffix: "ಸಿದ್ಧ",
     newChat: "+ ಹೊಸ ಚಾಟ್", newChatTitle: "ಹೊಸ ಚಾಟ್", modChat: "ಚಾಟ್",
-    demoBtn: "⚡ ಡೆಮೊ ಡೇಟಾ", toolDemoBtn: "⚡ ಮಾದರಿ ಡೇಟಾ", exportBtn: "⬇ ರಫ್ತು",
+    demoBtn: "⚡ ಡೆಮೊ ಡೇಟಾ", toolDemoBtn: "⚡ ಮಾದರಿ ಡೇಟಾ", sosBtn: "🆘 SOS ಕಾರ್ಡ್",
+    sos: "SOS ತುರ್ತು", sosHeader: "SOS · ತಕ್ಷಣದ ಕುಟುಂಬ ರಕ್ಷಣಾ ಕಾರ್ಡ್",
+    sosTitle: "ಮನೆಯ ತುರ್ತು ಮತ್ತು SOS ಕಾರ್ಡ್",
+    sosHint: "ನಿಮ್ಮ ಉಳಿಸಿದ ಪ್ರೊಫೈಲ್‌ನಿಂದ ರಚಿಸಲಾದ ಕಾರ್ಡ್. ತುರ್ತು ಸಂದರ್ಭದಲ್ಲಿ 1 ಟ್ಯಾಪ್‌ನಲ್ಲಿ ಕುಟುಂಬಕ್ಕೆ ಕಳುಹಿಸಿ.",
+    sosCopyBtn: "📋 SOS ಸಂದೇಶ ಕಾಪಿ ಮಾಡಿ", sosSpeakBtn: "🔊 ಗಟ್ಟಿಯಾಗಿ ಓದಿ", sosCopied: "SOS ಕಾರ್ಡ್ ಕಾಪಿ ಆಗಿದೆ!",
+    helpline1: "ರಾಷ್ಟ್ರೀಯ ತುರ್ತು", helpline2: "ಆಂಬ್ಯುಲೆನ್ಸ್", helpline3: "ಸೈಬರ್ / UPI ವಂಚನೆ",
     demoLoaded: "ಡೆಮೊಗಾಗಿ ಮಾದರಿ ಡೇಟಾ ಲೋಡ್ ಆಗಿದೆ.",
     allowNotif: "🔔 ಅಧಿಸೂಚನೆಗಳನ್ನು ಅನುಮತಿಸಿ",
     notifGranted: "ಅಧಿಸೂಚನೆಗಳು ಸಕ್ರಿಯವಾಗಿವೆ",
@@ -1182,8 +1445,35 @@ const I18N = {
     lblSociety: "ಅಪಾರ್ಟ್‌ಮೆಂಟ್ / ಸೊಸೈಟಿ ಹೆಸರು", phSociety: "ಉದಾ. ಶಾಂತಿ ನಿಕೇತನ",
     lblEmergency: "ತುರ್ತು ಸಂಪರ್ಕ", phEmergency: "ಉದಾ. ಡಾ. ಮೆಹ್ತಾ · 9876543210",
     lblNotes: "ಪ್ರಮುಖ ಮನೆಯ ಟಿಪ್ಪಣಿಗಳು", phNotes: "ಉದಾ. ಆರೋಗ್ಯ ಪಾಲಿಸಿ #4412",
-    debt: "ಹಣಕಾಸು", debtSub: "ಸಾಲ ಮತ್ತು EMI ಯೋಜನೆ", debtHeader: "ಹಣಕಾಸು · ಸಾಲ ಮತ್ತು EMI ಯೋಜನೆ",
-    bill: "ಆರೋಗ್ಯ", billSub: "ಆಸ್ಪತ್ರೆ ಬಿಲ್ ಪರಿಶೀಲನೆ (AI)", billHeader: "ಆರೋಗ್ಯ · ಆಸ್ಪತ್ರೆ ಬಿಲ್ ಪರಿಶೀಲನೆ",
+    debt: "ಹಣಕಾಸು", debtSub: "6-ಜಾರ್ ವಿಭಜನೆ & EMI", debtHeader: "ಹಣಕಾಸು · 6-ಜಾರ್ ಹಣ ವಿಭಜನೆ & EMI",
+    jarTitle: "6-ಜಾರ್ ಹಣ ವಿಭಜನಾ ಯೋಜನೆ",
+    jarHint: "ಮಾಸಿಕ ಆದಾಯವನ್ನು ಆರು ಸರಳ ಜಾರ್‌ಗಳಾಗಿ ವಿಭಜಿಸಿ ಖರ್ಚು, ಹೂಡಿಕೆ, ಗುರಿ, ಕಲಿಕೆ ಮತ್ತು ಸಂತೋಷಕ್ಕೆ ಹಂಚಿ.",
+    jarIncomeLbl: "ವಿಭಜಿಸಬೇಕಾದ ಮಾಸಿಕ ಆದಾಯ (₹)",
+    jarNeedsLbl: "ದೈನಂದಿನ ಅಗತ್ಯಗಳು (%)",
+    jarAskBtn: "6 ಜಾರ್‌ಗಳ ಬಗ್ಗೆ ಮಿತ್ರ ಕೇಳಿ",
+    jarLogTitle: "6-ಜಾರ್ ಹಣ ಯೋಜನೆ",
+    jar1Name: "ದೈನಂದಿನ ಅಗತ್ಯಗಳು", jar1Desc: "ಬಾಡಿಗೆ, ದಿನಸಿ, ಬಿಲ್‌ಗಳು, ಪ್ರಯಾಣ",
+    jar2Name: "ಹೂಡಿಕೆ ಮತ್ತು ಸಂಪತ್ತು", jar2Desc: "ದೀರ್ಘಕಾಲದ ಹೂಡಿಕೆ — ಅಸಲು ಬೆಳೆಯಲಿ",
+    jar3Name: "ದೊಡ್ಡ ಗುರಿಗಳು ಮತ್ತು ತುರ್ತು", jar3Desc: "ತುರ್ತು ನಿಧಿ, ಪ್ರವಾಸ, ಮನೆಯ ಗುರಿಗಳು",
+    jar4Name: "ಕಲಿಕೆ ಮತ್ತು ಕೌಶಲ್ಯ", jar4Desc: "ಪುಸ್ತಕಗಳು, ಕೋರ್ಸ್‌ಗಳು, ಬೆಳವಣಿಗೆ",
+    jar5Name: "ಸಂತೋಷ ಮತ್ತು ಮೋಜು", jar5Desc: "ಪ್ರವಾಸ, ತಿಂಡಿ, ಹವ್ಯಾಸಗಳು",
+    jar6Name: "ದಾನ ಮತ್ತು ಸಹಾಯ", jar6Desc: "ದೇಣಿಗೆ, ಉಡುಗೊರೆ, ಇತರರಿಗೆ ಸಹಾಯ",
+    bill: "ಆರೋಗ್ಯ", billSub: "ಆಹಾರ/ಔಷಧ ಮತ್ತು ಬಿಲ್ ಪರಿಶೀಲನೆ", billHeader: "ಆರೋಗ್ಯ · ಆಹಾರ/ಔಷಧ ಮತ್ತು ಬಿಲ್ ಪರಿಶೀಲನೆ",
+    verifyTitle: "ಆಹಾರ ಮತ್ತು ಔಷಧ ಅಸಲಿ-ನಕಲಿ ಪರಿಶೀಲನೆ (Mitra AI)",
+    verifyHint: "ಪ್ಯಾಕ್ ಮಾಡಿದ ಆಹಾರ (14-ಅಂಕಿಯ FSSAI ಸಂಖ್ಯೆ) ಅಥವಾ ಔಷಧದ ಸ್ಟ್ರಿಪ್ (CDSCO QR ಕೋಡ್, ಬ್ಯಾಚ್) ಅಸಲಿಯೇ ಅಥವಾ ನಕಲಿಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.",
+    verifyTypeLbl: "ವರ್ಗ",
+    verifyOptFood: "ಪ್ಯಾಕ್ ಮಾಡಿದ ಆಹಾರ (FSSAI)",
+    verifyOptMed: "ಔಷಧ / ಮಾತ್ರೆ ಸ್ಟ್ರಿಪ್ (CDSCO QR & ಬ್ಯಾಚ್)",
+    verifyNameLbl: "ಉತ್ಪನ್ನ / ಔಷಧದ ಹೆಸರು ಮತ್ತು ಬ್ರಾಂಡ್",
+    verifyNamePh: "ಉದಾ. Dolo 650mg ಅಥವಾ Amul Ghee",
+    verifyCodeLbl: "14-ಅಂಕಿಯ FSSAI ಸಂಖ್ಯೆ ಅಥವಾ ಔಷಧ ಬ್ಯಾಚ್ / QR ಸ್ಥಿತಿ",
+    verifyCodePh: "ಉದಾ. 10012021000071 ಅಥವಾ Batch: DL650A2",
+    verifyDetailsLbl: "ಪ್ಯಾಕಿಂಗ್ ವಿವರಗಳು (ಕಾಗುಣಿತ, ಸೀಲ್, ಅವಧಿ)",
+    verifyDetailsPh: "ಉದಾ. ಪರವಾನಗಿ ಪಡೆದ ಮೆಡಿಕಲ್ ಶಾಪ್‌ನಿಂದ ಖರೀದಿಸಲಾಗಿದೆ, QR ಇದೆ",
+    verifyBtn: "ಅಸಲಿ ಅಥವಾ ನಕಲಿ ಪರಿಶೀಲಿಸಿ",
+    verifySampleBtn: "⚡ ಮಾದರಿ ವಿವರ ಭರ್ತಿ ಮಾಡಿ",
+    verifyEmptyWarn: "ಮೊದಲು ಆಹಾರ ಅಥವಾ ಔಷಧದ ಹೆಸರು ನಮೂದಿಸಿ.",
+    verifyLogTitle: "ಅಸಲಿ-ನಕಲಿ ಪರಿಶೀಲನೆ",
     scam: "ಸ್ಕ್ಯಾಮ್ ಶೀಲ್ಡ್", scamSub: "SMS, UPI ಮತ್ತು ಲಿಂಕ್ ತಪಾಸಣೆ", scamHeader: "ಸ್ಕ್ಯಾಮ್ ಶೀಲ್ಡ್ · ಸಂದೇಶ ತಪಾಸಣೆ",
     routine: "ದಿನಚರಿ", routineSub: "ಮನೆ ಸುರಕ್ಷತಾ ಪಟ್ಟಿ", routineHeader: "ದಿನಚರಿ · ಮನೆ ಸುರಕ್ಷತಾ ಪಟ್ಟಿ",
     apt: "ಅಪಾರ್ಟ್‌ಮೆಂಟ್", aptSub: "ದೂರುಗಳ ಟ್ರ್ಯಾಕರ್", aptHeader: "ಅಪಾರ್ಟ್‌ಮೆಂಟ್ · ದೂರುಗಳ ಟ್ರ್ಯಾಕರ್",
@@ -1227,12 +1517,12 @@ const I18N = {
     redFlagsLbl: "ಅಪಾಯದ ಸೂಚನೆಗಳು:", noRedFlags: "ಸ್ಪಷ್ಟ ಅಪಾಯದ ಸೂಚನೆ ಕಂಡುಬಂದಿಲ್ಲ—ಅಧಿಕೃತ ಮೂಲ ಖಚಿತಪಡಿಸಿ.",
     scamLoggedTitle: "ಸ್ಕ್ಯಾಮ್ ತಪಾಸಣೆ",
     routineTitle: "ಮನೆ ಸೇವೆ ಮತ್ತು ಸುರಕ್ಷತಾ ಪಟ್ಟಿ",
-    routineHint: 'ಕೆಲಸ ಮುಗಿದ ನಂತರ "ಇಂದು ಪೂರ್ಣವಾಗಿದೆ" ಒತ್ತಿ. ಬಾಕಿ ಕೆಲಸಗಳು ಮೊದಲು ಬರುತ್ತವೆ.',
+    routineHint: 'ಕೆಲಸ ಮುಗಿದ ನಂತರ "ಇಂದು ಪൂർಣವಾಗಿದೆ" ಒತ್ತಿ. ಬಾಕಿ ಕೆಲಸಗಳು ಮೊದಲು ಬರುತ್ತವೆ.',
     everyDays: (d) => `ಪ್ರತಿ ${d} ದಿನಗಳಿಗೊಮ್ಮೆ`, neverDone: "ಎಂದಿಗೂ ಮಾಡಿಲ್ಲ",
     overdueBy: (d) => `${d} ದಿನಗಳಿಂದ ಬಾಕಿ`, dueIn: (d) => `${d} ದಿನಗಳಲ್ಲಿ ಬಾಕಿ`,
-    dueOn: (date) => `ನಿಗದಿತ ದಿನಾಂಕ ${date}`, doneToday: "ಇಂದು ಪೂರ್ಣವಾಗಿದೆ",
+    dueOn: (date) => `ನಿಗದಿತ ದಿನಾಂಕ ${date}`, doneToday: "ಇಂದು ಪൂർಣವಾಗಿದೆ",
     newTaskPh: "ಹೊಸ ಕೆಲಸ (ಉದಾ. ಕೀಟ ನಿಯಂತ್ರಣ)", everyDaysPh: "ಪ್ರತಿ … ದಿನಗಳಿಗೊಮ್ಮೆ", addBtn: "ಸೇರಿಸಿ",
-    taskDoneTitle: "ಕೆಲಸ ಪೂರ್ಣವಾಗಿದೆ", taskDoneBody: (name, d) => `${name}. ಮುಂದಿನದು ${d} ದಿನಗಳ ನಂತರ.`,
+    taskDoneTitle: "ಕೆಲಸ ಪൂർಣವಾಗಿದೆ", taskDoneBody: (name, d) => `${name}. ಮುಂದಿನದು ${d} ದಿನಗಳ ನಂತರ.`,
     notifRoutineTitle: "ಘರ್ಕೇಂದ್ರ ದಿನಚರಿ", notifRoutineBody: (name, d) => `${name} — ಮುಂದಿನದು ${d} ದಿನಗಳ ನಂತರ.`,
     aptTitle: "ಅಪಾರ್ಟ್‌ಮೆಂಟ್ ದೂರುಗಳು",
     aptHint: "7 ದಿನಗಳಿಗಿಂತ ಹೆಚ್ಚು ತೆರೆದಿರುವ ದೂರುಗಳು ಮೇಲಧಿಕಾರಿಗಳಿಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.",
@@ -1249,6 +1539,7 @@ const tr = () => I18N[S.lang] || I18N.en;
 
 function featureLabel(key) {
   const t = tr();
+  if (key === "sos") return t.sos;
   if (key === "profile") return t.profile;
   if (key === "debt") return t.debt;
   if (key === "bill") return t.bill;
@@ -1338,6 +1629,7 @@ function updateReadiness() {
 
 function toolHeader(key) {
   const t = tr();
+  if (key === "sos") return t.sosHeader;
   if (key === "profile") return t.profileHeader;
   if (key === "debt") return t.debtHeader;
   if (key === "bill") return t.billHeader;
@@ -1356,7 +1648,7 @@ function applyLanguage() {
   $("newChat").textContent = t.newChat;
   $("demoBtn").textContent = t.demoBtn;
   $("toolDemoBtn").textContent = t.toolDemoBtn;
-  $("exportBtn").textContent = t.exportBtn;
+  $("sosBtn").textContent = t.sosBtn;
   $("toolsLabel").textContent = t.tools;
   $("acctLabel").textContent = t.acct;
   $("tProfile").textContent = t.profile;
@@ -1657,7 +1949,7 @@ function bindMitra(featureKey) {
   };
 }
 
-// ---------- Demo & Export ----------
+// ---------- Demo Data ----------
 function loadDemoData() {
   const t = tr();
   S.profile = {
@@ -1672,6 +1964,8 @@ function loadDemoData() {
   S.onboardSeen = true;
   $("onboardModal").hidden = true;
   S.extra = 8000;
+  S.jarIncomeOverride = "95000";
+  S.jarNeedsPct = 55;
   S.debts = [
     { name: "Credit card", balance: 60000, rate: 36, minPay: 3000 },
     { name: "Home top-up", balance: 180000, rate: 11.2, minPay: 4800 },
@@ -1688,39 +1982,6 @@ function loadDemoData() {
   save();
   notifyUser("GharKendra", t.demoLoaded);
   renderAll();
-}
-
-function exportSummary() {
-  const p = S.profile || {};
-  const lines = [
-    "GHARKENDRA HOUSEHOLD REPORT",
-    "Generated: " + new Date().toLocaleString(),
-    "Home Readiness: " + calcReadiness() + "%",
-    "",
-    "HOUSEHOLD PROFILE:",
-    `- Name: ${p.homeName || "Not set"}`,
-    `- City: ${p.city || "Not set"}`,
-    `- Monthly Income: ${p.income ? inr(p.income) : "Not set"}`,
-    `- Family Size: ${p.familySize || "Not set"}`,
-    `- Society: ${p.society || "Not set"}`,
-    `- Emergency Contact: ${p.emergencyContact || "Not set"}`,
-    `- Notes: ${p.notes || "None"}`,
-    "",
-    "DEBTS:",
-    ...S.debts.map((d) => `- ${d.name}: Balance ${inr(d.balance)}, Rate ${d.rate}%, Min ${inr(d.minPay)}/mo`),
-    "",
-    "ROUTINE TASKS:",
-    ...S.tasks.map((t) => `- ${t.name} (every ${t.every} days) | Last done: ${t.last || "Never"}`),
-    "",
-    "APARTMENT COMPLAINTS:",
-    ...(S.complaints.length ? S.complaints.map((c) => `- [${c.status}] ${c.cat}: ${c.text} (${c.reported})`) : ["- None"]),
-  ];
-  const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "gharkendra-report.txt";
-  a.click();
-  URL.revokeObjectURL(a.href);
 }
 
 // ---------- 3D Card Tilt & Scroll Progress ----------
@@ -1746,7 +2007,130 @@ function bindScrollProgress() {
   $("toolView").addEventListener("scroll", () => update($("toolView")));
 }
 
-// ---------- Tools & Profile ----------
+// ---------- 6-Jar Money Allocation ----------
+function computeJars(income, needsPct) {
+  const t = tr();
+  const clampedNeeds = Math.max(20, Math.min(80, Number(needsPct) || 55));
+  const rem = 100 - clampedNeeds;
+  const givePct = Math.max(0, Math.round(rem * 0.125)); // ~5% when remainder is 40%
+  const eachThree = Math.max(0, (rem - givePct) / 3);
+  const defs = [
+    { name: t.jar1Name, desc: t.jar1Desc, pct: clampedNeeds },
+    { name: t.jar2Name, desc: t.jar2Desc, pct: Number(eachThree.toFixed(1)) },
+    { name: t.jar3Name, desc: t.jar3Desc, pct: Number(eachThree.toFixed(1)) },
+    { name: t.jar4Name, desc: t.jar4Desc, pct: Number(eachThree.toFixed(1)) },
+    { name: t.jar5Name, desc: t.jar5Desc, pct: Number(eachThree.toFixed(1)) },
+    { name: t.jar6Name, desc: t.jar6Desc, pct: givePct },
+  ];
+  // Adjust rounding so percentages sum cleanly to 100
+  const sum = defs.reduce((a, b) => a + b.pct, 0);
+  defs[1].pct = Number((defs[1].pct + (100 - sum)).toFixed(1));
+  return defs.map((d) => ({
+    ...d,
+    amount: Math.round((Math.max(0, income) * d.pct) / 100),
+  }));
+}
+
+function renderJarsGrid() {
+  const amt = Math.max(0, +$("jarIncome")?.value || 0);
+  const pct = +$("jarNeedsPct")?.value || 55;
+  const jars = computeJars(amt, pct);
+  const grid = $("jarGrid");
+  if (!grid) return;
+  grid.innerHTML = jars.map((j) => `
+    <div class="jar-card">
+      <div class="jar-top">
+        <b>${esc(j.name)}</b>
+        <span class="jar-pct">${j.pct}%</span>
+      </div>
+      <div class="jar-amt">${esc(inr(j.amount))}</div>
+      <small>${esc(j.desc)}</small>
+    </div>`).join("");
+  return jars;
+}
+
+// ---------- Food & Medicine Authenticity Verification ----------
+function decodeFssai(rawCode) {
+  const digits = String(rawCode || "").replace(/\D/g, "");
+  if (!digits) return null;
+  if (digits.length !== 14) {
+    return {
+      ok: false,
+      summary: `Invalid length (${digits.length} digits). Genuine FSSAI numbers always have exactly 14 digits.`,
+    };
+  }
+  const first = digits[0];
+  if (first !== "1" && first !== "2") {
+    return {
+      ok: false,
+      summary: `Starts with "${first}". Genuine FSSAI numbers must start with 1 (License) or 2 (Basic Registration).`,
+    };
+  }
+  const stateCode = digits.slice(1, 3);
+  const yearCode = digits.slice(3, 5);
+  const kind = digits.startsWith("100")
+    ? "Central FSSAI License"
+    : first === "1"
+    ? "State FSSAI License"
+    : "FSSAI Basic Registration";
+  const stateName = FSSAI_STATES[stateCode] || `State Code ${stateCode}`;
+  return {
+    ok: true,
+    summary: `Valid 14-digit structure: ${kind} · Issuing Authority: ${stateName} · First Issued: 20${yearCode}. Confirm live status on foscos.fssai.gov.in (FBO Search).`,
+  };
+}
+
+async function verifyAuthenticity() {
+  const t = tr();
+  const kind = $("vType").value;
+  const name = $("vName").value.trim();
+  const code = $("vCode").value.trim();
+  const details = $("vDetails").value.trim();
+  const out = $("verifyOut");
+
+  if (!name) {
+    out.innerHTML = `<span class="warn">${esc(t.verifyEmptyWarn)}</span>`;
+    return;
+  }
+
+  let localCheckHtml = "";
+  let fssaiNote = "";
+  if (kind === "food") {
+    const fssaiMatch = code.match(/\d{10,16}/);
+    const decoded = decodeFssai(fssaiMatch ? fssaiMatch[0] : code);
+    if (decoded) {
+      fssaiNote = decoded.summary;
+      localCheckHtml = decoded.ok
+        ? `<p><span class="tag green">FSSAI Format Valid</span><br><span class="ok">${esc(decoded.summary)}</span></p>`
+        : `<p><span class="tag red">FSSAI Format Red Flag</span><br><span class="warn">${esc(decoded.summary)}</span></p>`;
+    }
+  } else {
+    const hasBatch = /batch|lot|b\.no|mfg|exp/i.test(code + " " + details);
+    const hasQr = /qr|barcode|scan/i.test(code + " " + details);
+    localCheckHtml = `<p><span class="tag ${hasBatch || hasQr ? "green" : "amber"}">${hasBatch || hasQr ? "Batch / QR Details Provided" : "Check Strip QR & Batch"}</span></p>`;
+  }
+
+  out.innerHTML = `${localCheckHtml}<p class="typing">${esc(t.checkingAi)}<span class="dots"></span></p>`;
+
+  const prompt = [
+    `Verify whether this ${kind === "food" ? "packaged food product" : "medicine"} shows signs of being genuine or counterfeit/fake in India:`,
+    `- Product/Medicine Name: ${name}`,
+    `- License/Batch/QR Info: ${code || "Not provided"}`,
+    `- Packaging & Seller Notes: ${details || "Not provided"}`,
+    fssaiNote ? `- Automated FSSAI Digit Check: ${fssaiNote}` : "",
+    kind === "food"
+      ? "Give: 1) Authenticity verdict & red flags, 2) Exact label checks (FSSAI logo, veg/non-veg dot, batch, expiry), 3) How to confirm on FSSAI FoSCoS / Food Safety Connect."
+      : "Give: 1) Authenticity verdict & red flags, 2) CDSCO Schedule H2 QR code & strip packaging checks, 3) Safe action if suspected spurious (CDSCO / State Drug Controller).",
+  ].filter(Boolean).join("\n");
+
+  const r = await ask("bill", [{ role: "user", text: prompt }]);
+  const reply = r.ok ? r.text : "⚠️ " + r.error;
+
+  out.innerHTML = `${localCheckHtml}<div class="aireply">${fmt(reply)}</div>`;
+  logActivity("bill", `${t.verifyLogTitle}: ${name}`, `${fssaiNote ? fssaiNote + "\n\n" : ""}${reply}`);
+}
+
+// ---------- Tools, SOS & Profile ----------
 function planDebts(debts, extra) {
   const items = debts.map((d) => ({ ...d, interest: 0 }));
   let month = 0;
@@ -1763,6 +2147,69 @@ function planDebts(debts, extra) {
 }
 
 const TOOLS = {
+  sos: {
+    render() {
+      const t = tr();
+      const p = S.profile || {};
+      const val = (v) => (v && String(v).trim() ? esc(v) : `<span class="hint">${esc(t.notSet)}</span>`);
+      const sosText = [
+        `🆘 EMERGENCY SOS CARD — ${p.homeName || "Household"}`,
+        `📍 Address / Society: ${p.society || "Not set"}, ${p.city || "Not set"}`,
+        `👨‍👩‍👧‍👦 Family Size: ${p.familySize || "Not set"}`,
+        `📞 Emergency Contact: ${p.emergencyContact || "Not set"}`,
+        `🩺 Medical / Home Notes: ${p.notes || "None"}`,
+        `🚨 Helplines: 112 (Emergency) | 108 (Ambulance) | 1930 (Cyber/UPI Fraud)`,
+      ].join("\n");
+
+      $("toolBody").innerHTML = `
+        <div class="card">
+          <div class="sos-banner">
+            <h2 style="color:var(--red)">🆘 ${esc(t.sosTitle)}</h2>
+            <p class="hint" style="margin:4px 0 0">${esc(t.sosHint)}</p>
+            <div class="helplines">
+              <div class="helpline-pill"><strong>112</strong><small>${esc(t.helpline1)}</small></div>
+              <div class="helpline-pill"><strong>108</strong><small>${esc(t.helpline2)}</small></div>
+              <div class="helpline-pill"><strong>1930</strong><small>${esc(t.helpline3)}</small></div>
+            </div>
+          </div>
+
+          <div class="prof-list">
+            <div class="prof-item"><small>${esc(t.lblHomeName)}</small><strong>${val(p.homeName)}</strong></div>
+            <div class="prof-item"><small>${esc(t.lblEmergency)}</small><strong style="color:var(--gold)">${val(p.emergencyContact)}</strong></div>
+            <div class="prof-item"><small>${esc(t.lblSociety)}</small><strong>${val(p.society)}</strong></div>
+            <div class="prof-item"><small>${esc(t.lblCity)}</small><strong>${val(p.city)}</strong></div>
+            <div class="prof-item full"><small>${esc(t.lblNotes)}</small><strong>${val(p.notes)}</strong></div>
+          </div>
+
+          <div class="onboard-actions" style="justify-content:flex-start">
+            <button class="primary" id="copySosBtn">${esc(t.sosCopyBtn)}</button>
+            <button id="speakSosBtn">${esc(t.sosSpeakBtn)}</button>
+          </div>
+          <div id="sosOut" class="result"></div>
+          ${mitraBoxHtml("sos", sosText)}
+        </div>`;
+      attachCardTilt();
+      bindMitra("sos");
+
+      $("copySosBtn").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(sosText);
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = sosText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        $("sosOut").innerHTML = `<span class="ok">✔ ${esc(t.sosCopied)}</span>`;
+        logActivity("sos", t.sosTitle, sosText);
+      };
+
+      $("speakSosBtn").onclick = () => speakText(sosText);
+    },
+  },
+
   profile: {
     render() {
       const t = tr();
@@ -1856,27 +2303,79 @@ const TOOLS = {
   debt: {
     render() {
       const t = tr();
+      const baseIncome = S.jarIncomeOverride || S.profile?.income || "60000";
+      const baseNeedsPct = S.jarNeedsPct || 55;
       const debtCtx = S.debts.map((d) => `${d.name}: ₹${d.balance} @ ${d.rate}%`).join(", ");
+
       $("toolBody").innerHTML = `
         <div class="card">
-          <h2>${esc(t.debtTitle)}</h2>
-          <p class="hint">${esc(t.debtHint)}</p>
-          ${S.debts.map((d, i) => `
-            <div class="row4">
-              <input data-i="${i}" data-k="name" value="${esc(d.name)}">
-              <input type="number" data-i="${i}" data-k="balance" value="${d.balance}" placeholder="${esc(t.phBalance)}">
-              <input type="number" step="0.1" data-i="${i}" data-k="rate" value="${d.rate}" placeholder="${esc(t.phRate)}">
-              <input type="number" data-i="${i}" data-k="minPay" value="${d.minPay}" placeholder="${esc(t.phMin)}">
-            </div>`).join("")}
-          <p class="hint">${esc(t.debtCols)}</p>
-          <label>${esc(t.extraLabel)}</label>
-          <input id="extra" type="number" value="${S.extra}">
-          <button class="primary" id="planBtn">${esc(t.makePlan)}</button>
-          <div id="debtOut" class="result"></div>
+          <h2>🫙 ${esc(t.jarTitle)}</h2>
+          <p class="hint">${esc(t.jarHint)}</p>
+          <div class="grid2">
+            <div>
+              <label>${esc(t.jarIncomeLbl)}</label>
+              <input id="jarIncome" type="number" min="0" value="${esc(baseIncome)}">
+            </div>
+            <div>
+              <label>${esc(t.jarNeedsLbl)} (<span id="jarNeedsVal">${esc(baseNeedsPct)}</span>%)</label>
+              <input id="jarNeedsPct" type="range" min="30" max="75" step="5" value="${esc(baseNeedsPct)}" style="padding:4px 0">
+            </div>
+          </div>
+          <div class="jar-grid" id="jarGrid"></div>
+          <div class="onboard-actions" style="justify-content:flex-start">
+            <button class="primary" id="jarMitraBtn" type="button">${esc(t.jarAskBtn)}</button>
+          </div>
+          <div id="jarOut" class="result"></div>
+
+          <div class="sub-section">
+            <h2>${esc(t.debtTitle)}</h2>
+            <p class="hint">${esc(t.debtHint)}</p>
+            ${S.debts.map((d, i) => `
+              <div class="row4">
+                <input data-i="${i}" data-k="name" value="${esc(d.name)}">
+                <input type="number" data-i="${i}" data-k="balance" value="${d.balance}" placeholder="${esc(t.phBalance)}">
+                <input type="number" step="0.1" data-i="${i}" data-k="rate" value="${d.rate}" placeholder="${esc(t.phRate)}">
+                <input type="number" data-i="${i}" data-k="minPay" value="${d.minPay}" placeholder="${esc(t.phMin)}">
+              </div>`).join("")}
+            <p class="hint">${esc(t.debtCols)}</p>
+            <label>${esc(t.extraLabel)}</label>
+            <input id="extra" type="number" value="${S.extra}">
+            <button class="primary" id="planBtn" style="margin-top:12px">${esc(t.makePlan)}</button>
+            <div id="debtOut" class="result"></div>
+          </div>
+
           ${mitraBoxHtml("debt", debtCtx)}
         </div>`;
       attachCardTilt();
       bindMitra("debt");
+      renderJarsGrid();
+
+      const onJarChange = () => {
+        S.jarIncomeOverride = $("jarIncome").value;
+        S.jarNeedsPct = +$("jarNeedsPct").value || 55;
+        $("jarNeedsVal").textContent = S.jarNeedsPct;
+        save();
+        renderJarsGrid();
+      };
+      $("jarIncome").oninput = onJarChange;
+      $("jarNeedsPct").oninput = onJarChange;
+
+      $("jarMitraBtn").onclick = async () => {
+        const jars = renderJarsGrid() || [];
+        const inc = Math.max(0, +$("jarIncome").value || 0);
+        const summary = jars.map((j) => `${j.name} (${j.pct}%): ${inr(j.amount)}`).join(" | ");
+        const out = $("jarOut");
+        $("jarMitraBtn").disabled = true;
+        out.innerHTML = `<p class="typing">${esc(t.thinking)}<span class="dots"></span></p>`;
+        const r = await ask("debt", [{
+          role: "user",
+          text: `Review this 6-jar monthly money allocation for a household in India with monthly income ${inr(inc)}: ${summary}. Give practical advice on using these jars alongside debts (${debtCtx || "none"}) and keeping habits realistic.`,
+        }]);
+        $("jarMitraBtn").disabled = false;
+        const reply = r.ok ? r.text : "⚠️ " + r.error;
+        out.innerHTML = `<div class="aireply">${fmt(reply)}</div>`;
+        logActivity("debt", `${t.jarLogTitle} (${inr(inc)})`, `${summary}\n\n${reply}`);
+      };
 
       document.querySelectorAll("[data-i]").forEach((inp) => (inp.onchange = () => {
         const d = S.debts[+inp.dataset.i];
@@ -1907,15 +2406,57 @@ const TOOLS = {
       const t = tr();
       $("toolBody").innerHTML = `
         <div class="card">
-          <h2>${esc(t.billTitle)}</h2>
-          <p class="hint">${t.billHint}</p>
-          <textarea id="billText" rows="5" style="width:100%" placeholder="${esc(t.billPh)}"></textarea>
-          <button class="primary" id="billBtn">${esc(t.checkBillBtn)}</button>
-          <div id="billOut" class="result"></div>
-          ${mitraBoxHtml("bill", "Hospital billing & charges")}
+          <h2>🛡️ ${esc(t.verifyTitle)}</h2>
+          <p class="hint">${esc(t.verifyHint)}</p>
+          <div class="grid2">
+            <div>
+              <label>${esc(t.verifyTypeLbl)}</label>
+              <select id="vType">
+                <option value="medicine">${esc(t.verifyOptMed)}</option>
+                <option value="food">${esc(t.verifyOptFood)}</option>
+              </select>
+            </div>
+            <div>
+              <label>${esc(t.verifyNameLbl)}</label>
+              <input id="vName" placeholder="${esc(t.verifyNamePh)}">
+            </div>
+          </div>
+          <label>${esc(t.verifyCodeLbl)}</label>
+          <input id="vCode" placeholder="${esc(t.verifyCodePh)}">
+          <label>${esc(t.verifyDetailsLbl)}</label>
+          <textarea id="vDetails" rows="2" placeholder="${esc(t.verifyDetailsPh)}"></textarea>
+          <div class="onboard-actions" style="justify-content:flex-start">
+            <button class="primary" id="verifyBtn">${esc(t.verifyBtn)}</button>
+            <button type="button" id="verifySampleBtn">${esc(t.verifySampleBtn)}</button>
+          </div>
+          <div id="verifyOut" class="result"></div>
+
+          <div class="sub-section">
+            <h2>${esc(t.billTitle)}</h2>
+            <p class="hint">${t.billHint}</p>
+            <textarea id="billText" rows="4" style="width:100%" placeholder="${esc(t.billPh)}"></textarea>
+            <button class="primary" id="billBtn" style="margin-top:12px">${esc(t.checkBillBtn)}</button>
+            <div id="billOut" class="result"></div>
+          </div>
+
+          ${mitraBoxHtml("bill", "Food FSSAI verification, medicine QR/batch check & hospital bills")}
         </div>`;
       attachCardTilt();
       bindMitra("bill");
+
+      $("verifySampleBtn").onclick = () => {
+        if ($("vType").value === "food") {
+          $("vName").value = "Amul Pure Ghee (1L Pack)";
+          $("vCode").value = "10012021000071";
+          $("vDetails").value = "Bought from neighborhood grocery, seal intact, batch printed clearly";
+        } else {
+          $("vName").value = "Dolo 650mg Tablet Strip (Micro Labs)";
+          $("vCode").value = "Batch: DL650A24 · Schedule H2 QR code printed";
+          $("vDetails").value = "Bought from licensed pharmacy with GST bill, QR opens manufacturer verification page";
+        }
+      };
+
+      $("verifyBtn").onclick = verifyAuthenticity;
       $("billBtn").onclick = checkBill;
     },
   },
@@ -1928,7 +2469,7 @@ const TOOLS = {
           <h2>${esc(t.scamTitle)}</h2>
           <p class="hint">${esc(t.scamHint)}</p>
           <textarea id="scamText" rows="5" placeholder="${esc(t.scamPh)}"></textarea>
-          <button class="primary" id="scamBtn">${esc(t.scamBtn)}</button>
+          <button class="primary" id="scamBtn" style="margin-top:12px">${esc(t.scamBtn)}</button>
           <div id="scamOut" class="result"></div>
           ${mitraBoxHtml("scam", "Suspicious messages, UPI/OTP requests, fake bills & links")}
         </div>`;
@@ -2136,7 +2677,7 @@ function renderAll() {
 $("newChat").onclick = () => { newChat(); closeSidebar(); };
 $("demoBtn").onclick = loadDemoData;
 $("toolDemoBtn").onclick = loadDemoData;
-$("exportBtn").onclick = exportSummary;
+$("sosBtn").onclick = () => { tool = "sos"; editingProfile = false; closeSidebar(); renderAll(); };
 $("notifBtn").onclick = requestNotifications;
 $("micBtn").onclick = toggleVoiceInput;
 $("send").onclick = () => sendChat();
