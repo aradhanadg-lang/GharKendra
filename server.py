@@ -9,6 +9,8 @@ app = Flask(__name__, static_folder="static", static_url_path="")
 GEMINI_API_KEY = (os.environ.get("GEMINI_API_KEY") or "").strip()
 client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 
+MODEL_NAME = "gemini-3.5-flash-lite"
+
 LANGS = {
     "en": "English",
     "hi": "Hindi",
@@ -51,14 +53,7 @@ def index():
 @app.route("/api/ai", methods=["POST"])
 def ai():
     if not client:
-        return (
-            jsonify(
-                {
-                    "error": "GEMINI_API_KEY is not set in Render Environment variables.",
-                }
-            ),
-            500,
-        )
+        return jsonify({"error": "GEMINI_API_KEY is missing in Render Environment variables."}), 500
 
     body = request.get_json(silent=True) or {}
     task = body.get("task", "general")
@@ -91,7 +86,7 @@ def ai():
 
     try:
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model=MODEL_NAME,
             contents=contents,
             config=types.GenerateContentConfig(
                 system_instruction=system,
@@ -99,19 +94,12 @@ def ai():
         )
         reply_text = (response.text or "").strip()
         if not reply_text:
-            return jsonify({"error": "Empty response returned by AI model."}), 502
+            return jsonify({"error": "Empty reply from AI model. Please try again."}), 502
         return jsonify({"reply": reply_text})
     except Exception as e:
         err_msg = str(e).strip() or e.__class__.__name__
         print("AI error:", err_msg, file=sys.stderr, flush=True)
-        return (
-            jsonify(
-                {
-                    "error": f"Server AI error: {err_msg[:220]}",
-                }
-            ),
-            500,
-        )
+        return jsonify({"error": f"AI request failed: {err_msg[:180]}"}), 500
 
 
 if __name__ == "__main__":
