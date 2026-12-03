@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GharKendra – AI Helper for Every Home</title>
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233de0ff'/%3E%3Cstop offset='55%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%23ffc857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='%23090e24'/%3E%3Crect x='4' y='4' width='120' height='120' rx='24' fill='none' stroke='url(%23g)' stroke-width='3' opacity='0.65'/%3E%3Cpath d='M64 22 L22 56 L32 56 L32 100 L96 100 L96 56 L106 56 Z' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpath d='M64 50 L69 65 L84 70 L69 75 L64 90 L59 75 L44 70 L59 65 Z' fill='url(%23g)'/%3E%3C/svg%3E" type="image/svg+xml">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05060f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GharKendra">
@@ -15,7 +15,7 @@
   :root {
     --void: #05060f;
     --glass: rgba(18, 24, 48, 0.58);
-    --glass-strong: rgba(14, 19, 40, 0.88);
+    --glass-strong: rgba(14, 19, 40, 0.90);
     --line: rgba(120, 200, 255, 0.18);
     --cyan: #3de0ff;
     --violet: #8b5cf6;
@@ -55,6 +55,25 @@
     100% { transform: translate3d(3%, 2%, 0) scale(1.08); }
   }
 
+  /* ---------- Toast notification ---------- */
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 120;
+    background: var(--glass-strong);
+    border: 1px solid rgba(61, 224, 255, 0.45);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: .88rem;
+    font-weight: 600;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(14px);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
   /* ---------- Splash: logo transition ---------- */
   #splash {
     position: fixed; inset: 0; z-index: 100;
@@ -69,7 +88,7 @@
     animation: logoIn 1.6s cubic-bezier(.2,.8,.2,1) both, logoOut .9s ease 1.9s forwards;
   }
   #splash img {
-    width: 100%; display: block; border-radius: 28px;
+    width: 100%; border-radius: 28px;
     box-shadow: 0 0 60px rgba(61,224,255,.45), 0 0 140px rgba(139,92,246,.35);
   }
   #splash .ring {
@@ -255,8 +274,8 @@
   }
   .clear:hover { border-color: var(--cyan); color: var(--text); }
   .lang-side-btn {
-    background: rgba(61, 224, 255, 0.12);
-    border: 1px solid rgba(61, 224, 255, 0.38);
+    background: linear-gradient(135deg, rgba(61, 224, 255, 0.14), rgba(139, 92, 246, 0.18));
+    border: 1px solid rgba(61, 224, 255, 0.42);
     color: var(--cyan);
     font-weight: 800;
     border-radius: 9px;
@@ -265,7 +284,7 @@
     font-size: .78rem;
   }
   .lang-side-btn:hover { background: rgba(61, 224, 255, 0.24); }
-  .lang-side-btn.on { background: rgba(61, 224, 255, 0.25); box-shadow: 0 0 12px rgba(61,224,255,.22); }
+  .lang-side-btn.on { border-color: var(--gold); color: var(--gold); }
 
   main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: rgba(5,6,15,.35); overflow: hidden; position: relative; }
   .scroll-bar-top {
@@ -278,7 +297,7 @@
     transition: width .1s linear;
   }
   header {
-    display: flex; align-items: center; gap: 10px; padding: 13px 18px;
+    display: flex; align-items: center; gap: 8px; padding: 13px 18px;
     background: var(--glass); backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--line);
   }
@@ -287,6 +306,17 @@
     font-size: .78rem; font-weight: 700; padding: 5px 10px; border-radius: 999px;
     background: rgba(61,224,255,.12); border: 1px solid rgba(61,224,255,.3); color: var(--cyan);
     white-space: nowrap;
+  }
+  .bgm-btn {
+    font-size: .8rem; font-weight: 700; padding: 6px 11px; border-radius: 999px;
+    background: rgba(139,92,246,.16); border: 1px solid rgba(139,92,246,.42); color: var(--text);
+    cursor: pointer; white-space: nowrap; transition: all .2s;
+  }
+  .bgm-btn.on {
+    background: rgba(62,240,176,.16);
+    border-color: rgba(62,240,176,.45);
+    color: var(--green);
+    box-shadow: 0 0 14px rgba(62,240,176,.22);
   }
   .menu {
     display: none; background: var(--glass); color: var(--text);
@@ -301,7 +331,7 @@
   select option { background: #0e1328; color: var(--text); }
   input:focus, textarea:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(61,224,255,.15); }
 
-  #chatView { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  #chatView { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; animation: fadeIn .25s ease; }
   #messages { flex: 1; overflow-y: auto; padding: 22px 18px; }
   .welcome { text-align: center; max-width: 580px; margin: 44px auto; }
   .welcome h2 {
@@ -318,7 +348,7 @@
   }
   .chip:hover { border-color: var(--cyan); transform: translateY(-1px); }
 
-  .msg { display: flex; margin: 12px 0; align-items: flex-end; gap: 6px; }
+  .msg { display: flex; margin: 12px 0; align-items: flex-end; gap: 6px; animation: fadeIn .2s ease; }
   .msg.user { justify-content: flex-end; }
   .bubble {
     max-width: 78%; padding: 12px 15px; border-radius: 18px; line-height: 1.6;
@@ -338,6 +368,7 @@
   .typing { color: var(--muted); font-style: italic; }
   .dots::after { content: ""; animation: dots 1.4s steps(4) infinite; }
   @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
   .composer { padding: 14px; background: var(--glass); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
   .composer-inner { display: flex; gap: 10px; max-width: 860px; margin: 0 auto; align-items: center; }
@@ -353,7 +384,7 @@
   }
   #send:disabled { opacity: .5; cursor: wait; }
 
-  #toolView { flex: 1; overflow-y: auto; padding: 18px; }
+  #toolView { flex: 1; overflow-y: auto; padding: 18px; animation: fadeIn .25s ease; }
   .tool-top-bar {
     max-width: 880px; margin: 0 auto 12px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
@@ -370,6 +401,33 @@
     margin-top: 18px;
     padding-top: 16px;
     border-top: 1px solid var(--line);
+  }
+  .pic-box {
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px dashed rgba(61,224,255,.35);
+    border-radius: 14px;
+    background: rgba(255,255,255,.025);
+  }
+  .pic-preview {
+    margin-top: 10px;
+    max-width: 240px;
+    max-height: 170px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    object-fit: cover;
+    display: block;
+  }
+  .ocr-snippet {
+    margin-top: 8px;
+    font-size: .82rem;
+    color: var(--muted);
+    background: rgba(5,6,15,.45);
+    border-radius: 10px;
+    padding: 8px 10px;
+    white-space: pre-wrap;
+    max-height: 110px;
+    overflow-y: auto;
   }
   .jar-grid {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px;
@@ -388,61 +446,43 @@
   .jar-amt { font-size: 1.1rem; font-weight: 800; color: var(--green); margin: 6px 0 4px; }
   .jar-card small { display: block; color: var(--muted); font-size: .78rem; line-height: 1.4; }
 
-  /* ---------- Language Explorer ---------- */
-  .lang-banner {
-    background: linear-gradient(135deg, rgba(61,224,255,.14), rgba(139,92,246,.16));
+  /* Language Explorer styles */
+  .lang-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .ltab {
+    padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: .88rem;
+    background: rgba(255,255,255,.04); border: 1px solid var(--line); color: var(--text);
+    cursor: pointer; transition: all .2s;
+  }
+  .ltab:hover { border-color: var(--cyan); }
+  .ltab.on {
+    background: linear-gradient(135deg, var(--cyan), var(--violet));
+    color: #04101a; border-color: transparent;
+  }
+  .flashcard {
+    background: linear-gradient(135deg, rgba(61,224,255,.12), rgba(139,92,246,.16));
     border: 1px solid rgba(61,224,255,.35);
     border-radius: 16px;
-    padding: 16px;
+    padding: 18px;
+    text-align: center;
     margin-bottom: 14px;
   }
-  .lang-pills {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px;
-  }
-  .lang-pill {
-    background: rgba(5,6,15,.55); border: 1px solid var(--line);
-    border-radius: 12px; padding: 10px 8px; text-align: center; cursor: pointer;
-    transition: all .2s; color: var(--text);
-  }
-  .lang-pill:hover { border-color: var(--cyan); transform: translateY(-1px); }
-  .lang-pill.on {
-    background: linear-gradient(135deg, rgba(61,224,255,.22), rgba(139,92,246,.22));
-    border-color: var(--cyan); color: var(--cyan);
-    box-shadow: 0 0 18px rgba(61,224,255,.2);
-  }
-  .lang-pill .flag { font-size: 1.4rem; display: block; margin-bottom: 3px; }
-  .lang-pill strong { display: block; font-size: .88rem; }
-  .lang-pill small { color: var(--muted); font-size: .74rem; display: block; }
-  .topic-tabs {
-    display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0;
-  }
-  .topic-tab {
-    background: rgba(255,255,255,.04); border: 1px solid var(--line);
-    border-radius: 999px; padding: 6px 13px; font-size: .84rem; cursor: pointer; color: var(--text);
-  }
-  .topic-tab.on { background: rgba(139,92,246,.25); border-color: var(--violet); color: #fff; font-weight: 700; }
+  .fc-script { font-size: 1.65rem; font-weight: 800; color: var(--cyan); margin: 4px 0; }
+  .fc-phonetic { font-size: .95rem; color: var(--gold); font-style: italic; }
+  .fc-meaning { font-size: 1.1rem; font-weight: 700; color: var(--green); margin-top: 8px; }
   .phrase-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .phrase-card {
-    background: rgba(255,255,255,.03); border: 1px solid var(--line);
-    border-radius: 14px; padding: 12px 14px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
   }
-  .phrase-card:hover { border-color: rgba(61,224,255,.35); }
-  .phrase-target { font-size: 1.05rem; font-weight: 800; color: var(--cyan); }
-  .phrase-rom { font-size: .82rem; color: var(--gold); margin: 2px 0; }
-  .phrase-eng { font-size: .88rem; color: var(--muted); }
-  .quiz-box {
-    margin-top: 16px; padding: 14px; border-radius: 14px;
-    background: rgba(255,200,87,.07); border: 1px solid rgba(255,200,87,.28);
-  }
-  .quiz-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-  .quiz-opt {
-    background: rgba(5,6,15,.55); border: 1px solid var(--line); border-radius: 10px;
-    padding: 9px 10px; cursor: pointer; font-size: .88rem; text-align: center;
-  }
-  .quiz-opt:hover { border-color: var(--cyan); }
-  .quiz-opt.right { background: rgba(62,240,176,.2); border-color: var(--green); color: var(--green); }
-  .quiz-opt.wrong { background: rgba(255,107,138,.2); border-color: var(--red); color: var(--red); }
+  .phrase-card strong { display: block; font-size: 1.02rem; color: var(--cyan); }
+  .phrase-card em { display: block; font-size: .82rem; color: var(--gold); margin: 2px 0; }
+  .phrase-card small { display: block; font-size: .82rem; color: var(--text); }
 
   .prof-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
   .prof-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
@@ -489,11 +529,10 @@
     .hdr-badge { display: none; }
   }
   @media (max-width: 720px) {
-    .jar-grid, .lang-pills { grid-template-columns: 1fr 1fr; }
-    .phrase-grid, .quiz-opts { grid-template-columns: 1fr; }
+    .jar-grid, .phrase-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 600px) {
-    .row4, .grid2, .prof-list, .jar-grid, .lang-pills { grid-template-columns: 1fr; }
+    .row4, .grid2, .prof-list, .jar-grid { grid-template-columns: 1fr; }
     .mitra-row { flex-direction: column; align-items: stretch; }
   }
 </style>
@@ -501,10 +540,11 @@
 <body>
 <canvas id="cosmos"></canvas>
 <div class="aurora"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div id="splash"><div class="logoWrap"><div class="ring"></div><img id="splashLogo" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233de0ff'/%3E%3Cstop offset='55%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%23ffc857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='%23090e24'/%3E%3Crect x='4' y='4' width='120' height='120' rx='24' fill='none' stroke='url(%23g)' stroke-width='3' opacity='0.65'/%3E%3Cpath d='M64 22 L22 56 L32 56 L32 100 L96 100 L96 56 L106 56 Z' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpath d='M64 50 L69 65 L84 70 L69 75 L64 90 L59 75 L44 70 L59 65 Z' fill='url(%23g)'/%3E%3C/svg%3E" alt="GharKendra"></div></div>
+<div id="splash"><div class="logoWrap"><div class="ring"></div><img src="/logo.svg" alt="GharKendra"></div></div>
 
-<!-- First-time My Info setup prompt -->
+<!-- First-time setup modal -->
 <div class="onboard-backdrop" id="onboardModal" hidden>
   <div class="onboard-card">
     <h2 id="obTitle">Welcome to GharKendra · My Info</h2>
@@ -546,7 +586,7 @@
 
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar">
-    <div class="brand"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233de0ff'/%3E%3Cstop offset='55%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%23ffc857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='%23090e24'/%3E%3Crect x='4' y='4' width='120' height='120' rx='24' fill='none' stroke='url(%23g)' stroke-width='3' opacity='0.65'/%3E%3Cpath d='M64 22 L22 56 L32 56 L32 100 L96 100 L96 56 L106 56 Z' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpath d='M64 50 L69 65 L84 70 L69 75 L64 90 L59 75 L44 70 L59 65 Z' fill='url(%23g)'/%3E%3C/svg%3E" alt="GharKendra" id="brandLogo"><div>GharKendra<small id="tagline">AI helper for every home</small></div></div>
+    <div class="brand"><img src="/logo.svg" alt="" id="brandLogo"><div>GharKendra<small id="tagline">AI helper for every home</small></div></div>
 
     <div class="score-box">
       <div>
@@ -568,7 +608,7 @@
         </span>
       </summary>
       <div class="hist-body">
-        <input id="search" type="search" placeholder="Search history">
+        <input id="search" type="search" placeholder="Search history (Ctrl+K)">
         <div id="historyList"></div>
         <button class="clear" id="clearHist">Clear history</button>
       </div>
@@ -576,15 +616,16 @@
 
     <div class="side-actions">
       <button class="clear" id="demoBtn" type="button">⚡ Demo data</button>
-      <button class="lang-side-btn" id="langExpBtn" type="button">🌍 Languages</button>
+      <button class="lang-side-btn" id="langExpBtn" type="button">🌏 Languages</button>
     </div>
 
     <button class="notif-btn" id="notifBtn" type="button">🔔 Allow notifications</button>
     <div class="notif-status" id="notifStatus"></div>
 
     <div class="label" id="toolsLabel">Tools</div>
+    <button class="tool-btn" data-tool="langlearn"><span id="tLangLearn">Language Explorer</span><small id="tLangLearnSub">Mandarin, Japanese, French, English & Spanish</small></button>
     <button class="tool-btn" data-tool="debt"><span id="tDebt">Finance</span><small id="tDebtSub">6-Jar split & EMI planner</small></button>
-    <button class="tool-btn" data-tool="bill"><span id="tBill">Healthcare</span><small id="tBillSub">Food/Medicine check & bills</small></button>
+    <button class="tool-btn" data-tool="bill"><span id="tBill">Healthcare</span><small id="tBillSub">Photo/Food/Med & bill check</small></button>
     <button class="tool-btn" data-tool="scam"><span id="tScam">Scam Shield</span><small id="tScamSub">SMS, UPI & link scam check</small></button>
     <button class="tool-btn" data-tool="routine"><span id="tRoutine">Routine</span><small id="tRoutineSub">Home safety checklist</small></button>
     <button class="tool-btn" data-tool="apartment"><span id="tApt">Apartment</span><small id="tAptSub">Complaints tracker</small></button>
@@ -598,6 +639,7 @@
     <header>
       <button class="menu" id="menuBtn" aria-label="Menu">☰</button>
       <h1 id="title">GharKendra</h1>
+      <button class="bgm-btn" id="bgmBtn" type="button" title="Toggle ambient background music">🎵 Music</button>
       <span class="hdr-badge" id="hdrScore">100% Ready</span>
       <select id="lang" aria-label="Language">
         <option value="en">English</option>
@@ -632,8 +674,6 @@
 </div>
 
 <script>
-const LOGO_URI = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233de0ff'/%3E%3Cstop offset='55%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%23ffc857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='%23090e24'/%3E%3Crect x='4' y='4' width='120' height='120' rx='24' fill='none' stroke='url(%23g)' stroke-width='3' opacity='0.65'/%3E%3Cpath d='M64 22 L22 56 L32 56 L32 100 L96 100 L96 56 L106 56 Z' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpath d='M64 50 L69 65 L84 70 L69 75 L64 90 L59 75 L44 70 L59 65 Z' fill='url(%23g)'/%3E%3C/svg%3E";
-
 // ---------- Starfield background ----------
 (function stars() {
   const c = document.getElementById("cosmos");
@@ -665,6 +705,103 @@ const LOGO_URI = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/s
   size(); frame();
 })();
 
+// ---------- Ambient Cosmic Background Music (Web Audio API) ----------
+const BGM = (function () {
+  let ctx = null;
+  let timer = null;
+  let step = 0;
+  let playing = false;
+  let userDisabled = false;
+
+  // Dreamy pentatonic cosmic chord progression (C5, D5, E5, G5, A5, C6)
+  const chords = [
+    [261.63, 329.63, 392.00, 493.88], // Cmaj7
+    [220.00, 261.63, 329.63, 392.00], // Am7
+    [174.61, 220.00, 261.63, 329.63], // Fmaj7
+    [196.00, 246.94, 293.66, 392.00], // G6
+  ];
+  const arpNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 493.88, 523.25, 392.00];
+
+  function playNote(freq, dur, vol, type = "sine") {
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(vol, now + 0.18);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.05);
+  }
+
+  function tick() {
+    if (!playing) return;
+    if (step % 4 === 0) {
+      const chord = chords[Math.floor(step / 4) % chords.length];
+      chord.forEach((f) => playNote(f, 3.4, 0.016, "sine"));
+    }
+    const arp = arpNotes[step % arpNotes.length];
+    playNote(arp, 1.3, 0.018, "triangle");
+    step++;
+  }
+
+  function start() {
+    if (playing) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!ctx) ctx = new AC();
+    if (ctx.state === "suspended") ctx.resume();
+    playing = true;
+    tick();
+    timer = setInterval(tick, 900);
+    updateBgmButton();
+  }
+
+  function stop() {
+    playing = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    updateBgmButton();
+  }
+
+  function toggle() {
+    if (playing) {
+      userDisabled = true;
+      stop();
+    } else {
+      userDisabled = false;
+      start();
+    }
+  }
+
+  function autoStartOnFirstGesture() {
+    const unlock = () => {
+      if (!userDisabled && !playing) start();
+      document.removeEventListener("pointerdown", unlock);
+      document.removeEventListener("keydown", unlock);
+    };
+    document.addEventListener("pointerdown", unlock, { once: true });
+    document.addEventListener("keydown", unlock, { once: true });
+    // Attempt immediate start if browser permits autoplay
+    try { start(); } catch (_) {}
+  }
+
+  return { start, stop, toggle, isPlaying: () => playing, autoStartOnFirstGesture };
+})();
+
+function updateBgmButton() {
+  const btn = document.getElementById("bgmBtn");
+  if (!btn) return;
+  const on = BGM.isPlaying();
+  btn.classList.toggle("on", on);
+  btn.textContent = on ? "🎵 Music On" : "🔇 Music Off";
+}
+
 // ---------- Helpers ----------
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -673,6 +810,99 @@ const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
 const today = () => new Date().toISOString().slice(0, 10);
 const dBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 const on = (sel, fn) => document.querySelectorAll(sel).forEach((el) => (el.onclick = () => fn(el)));
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = $("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+// ---------- Language Explorer Data (Mandarin, Japanese, French, English, Spanish) ----------
+const LANG_COURSES = {
+  mandarin: {
+    name: "Mandarin",
+    native: "普通话",
+    tts: "zh-CN",
+    tip: "Mandarin uses 4 main tones. Keep pitch steady for Tone 1 (mā) and drop sharply for Tone 4 (mà).",
+    phrases: [
+      { script: "你好", phonetic: "Nǐ hǎo", meaning: "Hello", speak: "你好" },
+      { script: "谢谢", phonetic: "Xièxie", meaning: "Thank you", speak: "谢谢" },
+      { script: "早上好", phonetic: "Zǎoshang hǎo", meaning: "Good morning", speak: "早上好" },
+      { script: "多少钱？", phonetic: "Duōshao qián?", meaning: "How much is this?", speak: "多少钱" },
+      { script: "请帮帮我", phonetic: "Qǐng bāngbāng wǒ", meaning: "Please help me", speak: "请帮帮我" },
+      { script: "再见", phonetic: "Zàijiàn", meaning: "Goodbye", speak: "再见" },
+    ],
+  },
+  japanese: {
+    name: "Japanese",
+    native: "日本語",
+    tts: "ja-JP",
+    tip: "Japanese vowels (a, i, u, e, o) are always short and crisp. Add 'desu' (dess) for polite endings.",
+    phrases: [
+      { script: "こんにちは", phonetic: "Konnichiwa", meaning: "Hello / Good afternoon", speak: "こんにちは" },
+      { script: "ありがとうございます", phonetic: "Arigatō gozaimasu", meaning: "Thank you very much", speak: "ありがとうございます" },
+      { script: "すみません", phonetic: "Sumimasen", meaning: "Excuse me / Sorry", speak: "すみません" },
+      { script: "お元気ですか？", phonetic: "O-genki desu ka?", meaning: "How are you?", speak: "お元気ですか" },
+      { script: "いくらですか？", phonetic: "Ikura desu ka?", meaning: "How much does it cost?", speak: "いくらですか" },
+      { script: "さようなら", phonetic: "Sayōnara", meaning: "Goodbye", speak: "さようなら" },
+    ],
+  },
+  french: {
+    name: "French",
+    native: "Français",
+    tts: "fr-FR",
+    tip: "Final consonants like -s, -t, and -d are usually silent in French, and 'r' is pronounced softly at the back of the throat.",
+    phrases: [
+      { script: "Bonjour", phonetic: "Bohn-zhoor", meaning: "Hello / Good day", speak: "Bonjour" },
+      { script: "Merci beaucoup", phonetic: "Mehr-see boh-koo", meaning: "Thank you very much", speak: "Merci beaucoup" },
+      { script: "S'il vous plaît", phonetic: "Seel voo pleh", meaning: "Please", speak: "S'il vous plaît" },
+      { script: "Comment ça va ?", phonetic: "Koh-mahn sah vah?", meaning: "How are you?", speak: "Comment ça va" },
+      { script: "Combien ça coûte ?", phonetic: "Kohm-byen sah koot?", meaning: "How much is it?", speak: "Combien ça coûte" },
+      { script: "Au revoir", phonetic: "Oh ruh-vwahr", meaning: "Goodbye", speak: "Au revoir" },
+    ],
+  },
+  english: {
+    name: "English",
+    native: "English",
+    tts: "en-US",
+    tip: "Use polite modal verbs like 'Could you...' and 'Would you mind...' to sound natural and confident in daily conversations.",
+    phrases: [
+      { script: "Nice to meet you!", phonetic: "Nys too meet yoo", meaning: "Polite greeting when meeting someone", speak: "Nice to meet you!" },
+      { script: "Could you please help me?", phonetic: "Kood yoo pleez help mee", meaning: "Polite request for assistance", speak: "Could you please help me?" },
+      { script: "I appreciate your help.", phonetic: "Eye uh-pree-shee-ayt yor help", meaning: "Warm way to say thank you", speak: "I appreciate your help." },
+      { script: "Excuse me, where is the station?", phonetic: "Ik-skyooz mee, wair iz thuh stay-shun", meaning: "Asking for directions", speak: "Excuse me, where is the station?" },
+      { script: "How is your day going?", phonetic: "How iz yor day goh-ing", meaning: "Friendly conversation starter", speak: "How is your day going?" },
+      { script: "Have a wonderful day!", phonetic: "Hav uh wun-der-ful day", meaning: "Warm farewell", speak: "Have a wonderful day!" },
+    ],
+  },
+  spanish: {
+    name: "Spanish",
+    native: "Español",
+    tts: "es-ES",
+    tip: "Spanish is phonetic—every vowel always makes the same sound, and the letter 'h' at the start of a word (Hola) is always silent.",
+    phrases: [
+      { script: "¡Hola! Buenos días", phonetic: "Oh-lah! Bweh-nohs dee-ahs", meaning: "Hello! Good morning", speak: "Hola, buenos días" },
+      { script: "Muchas gracias", phonetic: "Moo-chahs grah-syahs", meaning: "Thank you very much", speak: "Muchas gracias" },
+      { script: "Por favor", phonetic: "Por fah-vor", meaning: "Please", speak: "Por favor" },
+      { script: "¿Cómo estás?", phonetic: "Koh-moh ehs-tahs?", meaning: "How are you?", speak: "Cómo estás" },
+      { script: "¿Cuánto cuesta?", phonetic: "Kwahn-toh kwehs-tah?", meaning: "How much does it cost?", speak: "Cuánto cuesta" },
+      { script: "¡Hasta luego!", phonetic: "Ahs-tah lweh-goh!", meaning: "See you later!", speak: "Hasta luego" },
+    ],
+  },
+};
+
+function speakInLanguage(text, langCode) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = langCode || "en-US";
+  u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
 
 const FSSAI_STATES = {
   "00": "Central FSSAI Authority",
@@ -706,159 +936,10 @@ const SCAM_RULES = [
   { re: /(bit\.ly|tinyurl|t\.me|wa\.me|http:\/\/|apk)/i, reason: "Suspicious short link, messaging handle, or APK file" },
 ];
 
-// ---------- 5 International Languages Curriculum ----------
-const INTL_LANGS = {
-  es: {
-    id: "es", flag: "🇪🇸", name: "Spanish", native: "Español", speech: "es-ES",
-    topics: {
-      greetings: [
-        { target: "¡Hola! ¿Cómo estás?", rom: "OH-lah, KOH-moh ehs-TAHS", eng: "Hello! How are you?" },
-        { target: "Buenos días", rom: "BWEH-nohs DEE-ahs", eng: "Good morning" },
-        { target: "Muchas gracias", rom: "MOO-chahs GRAH-syahs", eng: "Thank you very much" },
-        { target: "Por favor", rom: "por fah-VOR", eng: "Please" },
-      ],
-      travel: [
-        { target: "¿Dónde está la estación?", rom: "DOHN-deh ehs-TAH lah ehs-tah-SYOHN", eng: "Where is the station?" },
-        { target: "Un boleto, por favor", rom: "oon boh-LEH-toh, por fah-VOR", eng: "One ticket, please" },
-        { target: "No entiendo", rom: "noh ehn-TYEHN-doh", eng: "I don't understand" },
-        { target: "¿Cuánto cuesta esto?", rom: "KWAHN-toh KWEHS-tah EHS-toh", eng: "How much does this cost?" },
-      ],
-      food: [
-        { target: "Agua, por favor", rom: "AH-gwah, por fah-VOR", eng: "Water, please" },
-        { target: "La cuenta, por favor", rom: "lah KWEHN-tah, por fah-VOR", eng: "The bill, please" },
-        { target: "Soy vegetariano", rom: "soy beh-heh-tah-RYAH-noh", eng: "I am vegetarian" },
-        { target: "¡Está delicioso!", rom: "ehs-TAH deh-lee-SYOH-soh", eng: "It is delicious!" },
-      ],
-      daily: [
-        { target: "¡Necesito ayuda!", rom: "neh-seh-SEE-toh ah-YOO-dah", eng: "I need help!" },
-        { target: "Disculpe / Perdón", rom: "dees-KOOL-peh / pehr-DOHN", eng: "Excuse me / Sorry" },
-        { target: "¿Habla inglés?", rom: "AH-blah een-GLEHS", eng: "Do you speak English?" },
-        { target: "Hasta luego", rom: "AHS-tah LWEH-goh", eng: "See you later" },
-      ],
-    },
-  },
-  fr: {
-    id: "fr", flag: "🇫🇷", name: "French", native: "Français", speech: "fr-FR",
-    topics: {
-      greetings: [
-        { target: "Bonjour ! Comment allez-vous ?", rom: "bohn-ZHOOR, koh-mahn tah-lay-VOO", eng: "Hello! How are you?" },
-        { target: "Merci beaucoup", rom: "mehr-SEE boh-KOO", eng: "Thank you very much" },
-        { target: "S'il vous plaît", rom: "seel voo PLEH", eng: "Please" },
-        { target: "Enchanté(e)", rom: "ahn-shahn-TAY", eng: "Nice to meet you" },
-      ],
-      travel: [
-        { target: "Où est la gare ?", rom: "oo eh lah GAR", eng: "Where is the train station?" },
-        { target: "Un billet, s'il vous plaît", rom: "uhn bee-YEH, seel voo PLEH", eng: "One ticket, please" },
-        { target: "Je ne comprends pas", rom: "zhuh nuh kohm-prahn PAH", eng: "I don't understand" },
-        { target: "Combien ça coûte ?", rom: "kohm-BYEHN sah KOOT", eng: "How much does this cost?" },
-      ],
-      food: [
-        { target: "De l'eau, s'il vous plaît", rom: "duh LOH, seel voo PLEH", eng: "Water, please" },
-        { target: "L'addition, s'il vous plaît", rom: "lah-dee-SYOHN, seel voo PLEH", eng: "The bill, please" },
-        { target: "Je suis végétarien", rom: "zhuh swee vay-zhay-tah-RYEHN", eng: "I am vegetarian" },
-        { target: "C'est délicieux !", rom: "seh day-lee-SYUH", eng: "It is delicious!" },
-      ],
-      daily: [
-        { target: "Aidez-moi, s'il vous plaît !", rom: "eh-day MWAH, seel voo PLEH", eng: "Please help me!" },
-        { target: "Excusez-moi", rom: "ehk-skyoo-zay MWAH", eng: "Excuse me" },
-        { target: "Parlez-vous anglais ?", rom: "par-lay-voo ahn-GLEH", eng: "Do you speak English?" },
-        { target: "À bientôt", rom: "ah byehn-TOH", eng: "See you soon" },
-      ],
-    },
-  },
-  ja: {
-    id: "ja", flag: "🇯🇵", name: "Japanese", native: "日本語", speech: "ja-JP",
-    topics: {
-      greetings: [
-        { target: "こんにちは", rom: "Kon-ni-chi-wa", eng: "Hello / Good afternoon" },
-        { target: "おはようございます", rom: "O-ha-you go-zai-masu", eng: "Good morning (polite)" },
-        { target: "ありがとうございます", rom: "A-ri-ga-tou go-zai-masu", eng: "Thank you very much" },
-        { target: "お願いします", rom: "O-ne-gai shi-masu", eng: "Please" },
-      ],
-      travel: [
-        { target: "駅はどこですか？", rom: "Eki wa doko desu ka?", eng: "Where is the station?" },
-        { target: "切符を一枚ください", rom: "Kippu o ichimai kudasai", eng: "One ticket, please" },
-        { target: "分かりません", rom: "Wa-ka-ri-ma-sen", eng: "I don't understand" },
-        { target: "いくらですか？", rom: "I-ku-ra desu ka?", eng: "How much is it?" },
-      ],
-      food: [
-        { target: "お水をください", rom: "O-mizu o kudasai", eng: "Water, please" },
-        { target: "お会計をお願いします", rom: "O-kaikei o onegai shimasu", eng: "The bill, please" },
-        { target: "ベジタリアンです", rom: "Be-ji-ta-ri-an desu", eng: "I am vegetarian" },
-        { target: "おいしいです！", rom: "O-i-shii desu!", eng: "It is delicious!" },
-      ],
-      daily: [
-        { target: "助けてください！", rom: "Ta-su-ke-te ku-da-sai!", eng: "Please help me!" },
-        { target: "すみません", rom: "Su-mi-ma-sen", eng: "Excuse me / Sorry" },
-        { target: "英語を話せますか？", rom: "Eigo o hanasemasu ka?", eng: "Do you speak English?" },
-        { target: "またね", rom: "Ma-ta ne", eng: "See you later" },
-      ],
-    },
-  },
-  de: {
-    id: "de", flag: "🇩🇪", name: "German", native: "Deutsch", speech: "de-DE",
-    topics: {
-      greetings: [
-        { target: "Hallo! Wie geht es Ihnen?", rom: "HAH-loh! Vee gayt ehs EE-nen", eng: "Hello! How are you?" },
-        { target: "Guten Morgen", rom: "GOO-ten MOR-gen", eng: "Good morning" },
-        { target: "Vielen Dank", rom: "FEE-len DAHNK", eng: "Thank you very much" },
-        { target: "Bitte schön", rom: "BIH-teh shurn", eng: "Please / You're welcome" },
-      ],
-      travel: [
-        { target: "Wo ist der Bahnhof?", rom: "Voh ist dehr BAHN-hohf", eng: "Where is the train station?" },
-        { target: "Eine Fahrkarte, bitte", rom: "EYE-neh FAR-kar-teh, BIH-teh", eng: "One ticket, please" },
-        { target: "Ich verstehe nicht", rom: "Ikh fer-SHTAY-eh nikht", eng: "I don't understand" },
-        { target: "Wie viel kostet das?", rom: "Vee feel KOS-tet dahs", eng: "How much does this cost?" },
-      ],
-      food: [
-        { target: "Wasser, bitte", rom: "VAH-ser, BIH-teh", eng: "Water, please" },
-        { target: "Die Rechnung, bitte", rom: "Dee REKH-nung, BIH-teh", eng: "The bill, please" },
-        { target: "Ich bin Vegetarier", rom: "Ikh bin veh-geh-TAH-ree-er", eng: "I am vegetarian" },
-        { target: "Es ist sehr lecker!", rom: "Ehs ist zehr LEK-er", eng: "It is very delicious!" },
-      ],
-      daily: [
-        { target: "Ich brauche Hilfe!", rom: "Ikh BROW-kheh HIL-feh", eng: "I need help!" },
-        { target: "Entschuldigung", rom: "Ent-SHOOL-dee-gung", eng: "Excuse me / Sorry" },
-        { target: "Sprechen Sie Englisch?", rom: "SHPREKH-en zee ENG-lish", eng: "Do you speak English?" },
-        { target: "Auf Wiedersehen", rom: "Owf VEE-der-zay-en", eng: "Goodbye" },
-      ],
-    },
-  },
-  zh: {
-    id: "zh", flag: "🇨🇳", name: "Mandarin", native: "中文", speech: "zh-CN",
-    topics: {
-      greetings: [
-        { target: "你好！你好吗？", rom: "Nǐ hǎo! Nǐ hǎo ma?", eng: "Hello! How are you?" },
-        { target: "早上好", rom: "Zǎo shàng hǎo", eng: "Good morning" },
-        { target: "非常感谢", rom: "Fēi cháng gǎn xiè", eng: "Thank you very much" },
-        { target: "请", rom: "Qǐng", eng: "Please" },
-      ],
-      travel: [
-        { target: "火车站在哪里？", rom: "Huǒ chē zhàn zài nǎ lǐ?", eng: "Where is the train station?" },
-        { target: "请给我一张票", rom: "Qǐng gěi wǒ yī zhāng piào", eng: "One ticket, please" },
-        { target: "我听不懂", rom: "Wǒ tīng bù dǒng", eng: "I don't understand" },
-        { target: "这个多少钱？", rom: "Zhè ge duō shǎo qián?", eng: "How much is this?" },
-      ],
-      food: [
-        { target: "请给我水", rom: "Qǐng gěi wǒ shuǐ", eng: "Water, please" },
-        { target: "请买单", rom: "Qǐng mǎi dān", eng: "The bill, please" },
-        { target: "我吃素", rom: "Wǒ chī sù", eng: "I am vegetarian" },
-        { target: "很好吃！", rom: "Hěn hǎo chī!", eng: "It is very delicious!" },
-      ],
-      daily: [
-        { target: "请帮帮我！", rom: "Qǐng bāng bāng wǒ!", eng: "Please help me!" },
-        { target: "不好意思 / 对不起", rom: "Bù hǎo yì si / Duì bu qǐ", eng: "Excuse me / Sorry" },
-        { target: "你会说英语吗？", rom: "Nǐ huì shuō Yīng yǔ ma?", eng: "Do you speak English?" },
-        { target: "再见", rom: "Zài jiàn", eng: "Goodbye" },
-      ],
-    },
-  },
-};
-
 // ---------- Saved data ----------
 let S = Object.assign({
-  sessions: [], cur: null, lang: "en", extra: 0, jarNeedsPct: 55, jarIncomeOverride: "", onboardSeen: false,
-  learnLang: "es", learnTopic: "greetings",
+  sessions: [], cur: null, lang: "en", extra: 0, jarNeedsPct: 55, jarIncomeOverride: "",
+  activeLearnLang: "japanese", flashIdx: 0, flashFlipped: false, onboardSeen: false,
   profile: {
     homeName: "", city: "", income: "", familySize: "", society: "", emergencyContact: "", notes: "",
   },
@@ -878,7 +959,7 @@ const save = () => { localStorage.setItem("gharkendra", JSON.stringify(S)); upda
 let tool = null;
 let busy = false;
 let editingProfile = false;
-let quizState = null;
+let lastOcrText = "";
 
 // ---------- Translations (en, hi, gu, ta, ml, te, kn) ----------
 const I18N = {
@@ -886,16 +967,16 @@ const I18N = {
     tagline: "AI helper for every home",
     scoreLbl: "Home Readiness", scoreSub: "Live household index", readySuffix: "Ready",
     newChat: "+ New chat", newChatTitle: "New chat", modChat: "Chat",
-    demoBtn: "⚡ Demo data", toolDemoBtn: "⚡ Load sample data", langExpBtn: "🌍 Languages",
-    langExp: "Language Explorer", langExpHeader: "Language Explorer · Learn 5 Global Languages",
-    langExpTitle: "International Language Explorer",
-    langExpHint: "Pick any of the 5 global languages below, listen to native pronunciation, take a quick quiz, or translate custom phrases with Mitra.",
-    topicGreetings: "Greetings", topicTravel: "Travel", topicFood: "Food & Dining", topicDaily: "Daily & Help",
-    quizTitle: "Quick Practice Quiz", quizPrompt: "What does this phrase mean?", quizNext: "Next Question",
-    quizCorrect: "Spot on! Great pronunciation memory.", quizWrong: "Not quite — tap 🔊 above and try the next one!",
-    customLangLbl: "Translate or Practice Any Phrase with Mitra AI",
-    customLangPh: "e.g. How do I order hot coffee without sugar?",
-    customLangBtn: "Teach Me in This Language", customLangWarn: "Enter a phrase or question first.",
+    demoBtn: "⚡ Demo data", toolDemoBtn: "⚡ Load sample data", langSideBtn: "🌏 Languages",
+    langLearn: "Language Explorer", langLearnSub: "Mandarin, Japanese, French, English & Spanish",
+    langLearnHeader: "Language Explorer · 5 Global Languages",
+    langLearnTitle: "Global Language Explorer",
+    langLearnHint: "Learn Mandarin, Japanese, French, English, and Spanish with audio pronunciation, flashcards, and Mitra AI translation.",
+    fcFlipBtn: "🔄 Flip Card", fcNextBtn: "Next Card →", fcListenBtn: "🔊 Listen",
+    transLbl: "Translate & Learn Any Sentence",
+    transPh: "Type a phrase in English or Hindi (e.g. Where is the train station?)",
+    transBtn: "Translate & Explain",
+    transEmptyWarn: "Type a word or sentence to translate first.",
     demoLoaded: "Sample household scenario loaded for demo.",
     allowNotif: "🔔 Allow notifications",
     notifGranted: "Notifications enabled",
@@ -931,30 +1012,34 @@ const I18N = {
     jar4Name: "Learning & Skills", jar4Desc: "Books, courses, skills & self-growth",
     jar5Name: "Fun & Treats", jar5Desc: "Guilt-free outings, dining & hobbies",
     jar6Name: "Giving & Charity", jar6Desc: "Donations, gifts & helping others",
-    bill: "Healthcare", billSub: "Food/Medicine check & bills", billHeader: "Healthcare · Authenticity & Bill Check",
+    bill: "Healthcare", billSub: "Photo/Food/Med & bill check", billHeader: "Healthcare · Authenticity & Bill Check",
     verifyTitle: "Food & Medicine Authenticity Verifier (Mitra AI)",
-    verifyHint: "Verify packaged food (14-digit FSSAI license) or medicine strips (CDSCO Schedule H2 QR code, batch & packaging red flags) before consuming.",
+    verifyHint: "Snap or upload a photo of the pack, strip, FSSAI mark, or QR code—no need to type a 14-digit FSSAI code manually.",
+    picModeBtn: "📷 Picture Mode (Scan Pack / Label)",
+    picReading: "Reading label & FSSAI / batch code from photo…",
+    picFoundCode: (code) => `Detected code from photo: ${code}`,
+    picNoText: "Photo attached. Add any visible code or notes if text was blurry.",
     verifyTypeLbl: "Item Category",
     verifyOptFood: "Packaged Food / Nutrition (FSSAI)",
     verifyOptMed: "Medicine / Tablet Strip (CDSCO QR & Batch)",
     verifyNameLbl: "Product / Medicine Name & Brand",
     verifyNamePh: "e.g. Dolo 650mg (Micro Labs) or Amul Pure Ghee",
     verifyCodeLbl: "14-Digit FSSAI No. or Medicine Batch / QR Status",
-    verifyCodePh: "e.g. 10012021000071 or Batch: DL650A2 · QR code present",
+    verifyCodePh: "Auto-filled from photo or type e.g. 10012021000071",
     verifyDetailsLbl: "Packaging Observations (Spelling, Seal, Expiry, Seller)",
     verifyDetailsPh: "e.g. Bought from local chemist, QR code scans to manufacturer site, hologram intact",
     verifyBtn: "Verify Fake or Real",
     verifySampleBtn: "⚡ Fill Sample Pack",
-    verifyEmptyWarn: "Enter the food or medicine name first.",
+    verifyEmptyWarn: "Enter the food or medicine name or select a photo first.",
     verifyLogTitle: "Authenticity Check",
     scam: "Scam Shield", scamSub: "SMS, UPI & link scam check", scamHeader: "Scam Shield · Message & Link Check",
     routine: "Routine", routineSub: "Home safety checklist", routineHeader: "Routine · Home checklist",
     apt: "Apartment", aptSub: "Complaints tracker", aptHeader: "Apartment · Complaints",
-    history: "History", search: "Search history", clearHist: "Clear history", noHist: "No history yet.",
+    history: "History", search: "Search history (Ctrl+K)", clearHist: "Clear history", noHist: "No history yet.",
     placeholder: "Ask Mitra anything…", send: "Send", backChat: "← Back to chat",
     welcomeTitle: "Namaste 🙏",
-    welcomeBody: "I am Mitra, your home AI helper. Ask about studies, money, health, scams, or home care in your chosen language.",
-    chip1: "Explain photosynthesis", chip1Q: "Explain photosynthesis simply",
+    welcomeBody: "I am Mitra, your home AI helper. Ask about studies, languages, money, health, scams, or home care.",
+    chip1: "Teach me 5 Japanese phrases", chip1Q: "Teach me 5 essential Japanese phrases with pronunciation",
     chip2: "Plan a household budget", chip2Q: "How should I plan a monthly household budget?",
     chip3: "Draft a landlord message", chip3Q: "Write a short polite message to my landlord about a repair",
     thinking: "Mitra is thinking",
@@ -1011,16 +1096,16 @@ const I18N = {
     tagline: "हर घर के लिए AI सहायक",
     scoreLbl: "होम रेडीनेस", scoreSub: "लाइव घरेलू इंडेक्स", readySuffix: "तैयार",
     newChat: "+ नई चैट", newChatTitle: "नई चैट", modChat: "चैट",
-    demoBtn: "⚡ डेमो डेटा", toolDemoBtn: "⚡ नमूना डेटा भरें", langExpBtn: "🌍 भाषाएँ सीखें",
-    langExp: "लैंग्वेज एक्सप्लोरर", langExpHeader: "लैंग्वेज एक्सप्लोरर · 5 अंतर्राष्ट्रीय भाषाएँ सीखें",
-    langExpTitle: "अंतर्राष्ट्रीय भाषा एक्सप्लोरर",
-    langExpHint: "नीचे दी गई 5 अंतर्राष्ट्रीय भाषाओं में से कोई भी चुनें, उच्चारण सुनें, क्विज़ खेलें या मित्र से कोई भी वाक्य सीखें।",
-    topicGreetings: "अभिवादन", topicTravel: "यात्रा", topicFood: "भोजन", topicDaily: "दैनिक व मदद",
-    quizTitle: "त्वरित अभ्यास क्विज़", quizPrompt: "इस वाक्य का क्या अर्थ है?", quizNext: "अगला प्रश्न",
-    quizCorrect: "बिल्कुल सही! बहुत बढ़िया।", quizWrong: "सही नहीं — ऊपर 🔊 सुनकर अगला प्रयास करें!",
-    customLangLbl: "मित्र AI के साथ कोई भी वाक्य सीखें या अनुवाद करें",
-    customLangPh: "जैसे बिना चीनी की गर्म कॉफी कैसे ऑर्डर करें?",
-    customLangBtn: "इस भाषा में सिखाएं", customLangWarn: "पहले कोई वाक्य या प्रश्न लिखें।",
+    demoBtn: "⚡ डेमो डेटा", toolDemoBtn: "⚡ नमूना डेटा भरें", langSideBtn: "🌏 भाषाएं",
+    langLearn: "भाषा एक्सप्लोरर", langLearnSub: "मंदारिन, जापानी, फ्रेंच, अंग्रेजी और स्पेनिश",
+    langLearnHeader: "भाषा एक्सप्लोरर · 5 वैश्विक भाषाएं",
+    langLearnTitle: "वैश्विक भाषा एक्सप्लोरर",
+    langLearnHint: "ऑडियो उच्चारण, फ्लैशकार्ड और मित्र AI अनुवाद के साथ मंदारिन, जापानी, फ्रेंच, अंग्रेजी और स्पेनिश सीखें।",
+    fcFlipBtn: "🔄 कार्ड पलटें", fcNextBtn: "अगला कार्ड →", fcListenBtn: "🔊 सुनें",
+    transLbl: "कोई भी वाक्य अनुवाद करें और सीखें",
+    transPh: "वाक्य लिखें (जैसे रेलवे स्टेशन कहाँ है?)",
+    transBtn: "अनुवाद और समझाएं",
+    transEmptyWarn: "पहले अनुवाद करने के लिए कोई शब्द या वाक्य लिखें।",
     demoLoaded: "डेमो के लिए नमूना घरेलू डेटा लोड किया गया।",
     allowNotif: "🔔 सूचनाओं की अनुमति दें",
     notifGranted: "सूचनाएं चालू हैं",
@@ -1056,21 +1141,25 @@ const I18N = {
     jar4Name: "सीखना और कौशल", jar4Desc: "किताबें, कोर्स और खुद को बेहतर बनाना",
     jar5Name: "मस्ती और शौक", jar5Desc: "बिना तनाव घूमना-फिरना और शौक",
     jar6Name: "दान और मदद", jar6Desc: "दान, उपहार और दूसरों की सहायता",
-    bill: "स्वास्थ्य", billSub: "असली-नकली भोजन/दवा व बिल जांच", billHeader: "स्वास्थ्य · भोजन/दवा व बिल जांच",
+    bill: "स्वास्थ्य", billSub: "फ़ोटो/भोजन/दवा व बिल जांच", billHeader: "स्वास्थ्य · भोजन/दवा व बिल जांच",
     verifyTitle: "भोजन और दवा असली-नकली जांचकर्ता (Mitra AI)",
-    verifyHint: "पैकेट बंद भोजन (14-अंकों का FSSAI नंबर) या दवा की पट्टी (CDSCO QR कोड, बैच और पैकिंग) की जांच करें कि वह असली है या नकली।",
+    verifyHint: "पैकेट, स्ट्रिप, FSSAI नंबर या QR कोड की फ़ोटो लें या चुनें—14 अंक टाइप करने की ज़रूरत नहीं।",
+    picModeBtn: "📷 पिक्चर मोड (पैक / लेबल स्कैन करें)",
+    picReading: "फ़ोटो से लेबल और FSSAI / बैच नंबर पढ़ा जा रहा है…",
+    picFoundCode: (code) => `फ़ोटो से कोड मिला: ${code}`,
+    picNoText: "फ़ोटो जुड़ गई। यदि अक्षर धुंधले हैं तो कोड या नोट्स लिखें।",
     verifyTypeLbl: "श्रेणी चुनें",
     verifyOptFood: "पैकेट बंद भोजन / खाद्य पदार्थ (FSSAI)",
     verifyOptMed: "दवा / टैबलेट स्ट्रिप (CDSCO QR व बैच)",
     verifyNameLbl: "उत्पाद / दवा का नाम और ब्रांड",
     verifyNamePh: "जैसे Dolo 650mg (Micro Labs) या अमूल घी",
     verifyCodeLbl: "14-अंकों का FSSAI नंबर या दवा बैच / QR स्थिति",
-    verifyCodePh: "जैसे 10012021000071 या Batch: DL650A2 · QR मौजूद",
+    verifyCodePh: "फ़ोटो से अपने आप भरेगा या लिखें जैसे 10012021000071",
     verifyDetailsLbl: "पैकिंग विवरण (स्पेलिंग, सील, एक्सपायरी, दुकान)",
     verifyDetailsPh: "जैसे लाइसेंस प्राप्त केमिस्ट से खरीदा, QR कंपनी की साइट खोलता है",
     verifyBtn: "असली या नकली जांचें",
     verifySampleBtn: "⚡ नमूना पैक भरें",
-    verifyEmptyWarn: "पहले भोजन या दवा का नाम लिखें।",
+    verifyEmptyWarn: "पहले भोजन या दवा का नाम लिखें या फ़ोटो चुनें।",
     verifyLogTitle: "असली-नकली जांच",
     scam: "स्कैम शील्ड", scamSub: "SMS, UPI और लिंक जांच", scamHeader: "स्कैम शील्ड · संदेश व लिंक जांच",
     routine: "दिनचर्या", routineSub: "घर सुरक्षा सूची", routineHeader: "दिनचर्या · घर सुरक्षा सूची",
@@ -1078,8 +1167,8 @@ const I18N = {
     history: "इतिहास", search: "इतिहास खोजें", clearHist: "इतिहास मिटाएं", noHist: "अभी कोई इतिहास नहीं है।",
     placeholder: "मित्र से कुछ भी पूछें…", send: "भेजें", backChat: "← चैट पर वापस जाएं",
     welcomeTitle: "नमस्ते 🙏",
-    welcomeBody: "मैं मित्र हूं, आपका घरेलू AI सहायक। पढ़ाई, पैसे, स्वास्थ्य, स्कैम या घर के बारे में अपनी भाषा में पूछें।",
-    chip1: "प्रकाश संश्लेषण समझाएं", chip1Q: "प्रकाश संश्लेषण को सरल शब्दों में समझाएं",
+    welcomeBody: "मैं मित्र हूं, आपका घरेलू AI सहायक। पढ़ाई, भाषाएं, पैसे, स्वास्थ्य या घर के बारे में अपनी भाषा में पूछें।",
+    chip1: "5 जापानी वाक्य सिखाएं", chip1Q: "उच्चारण के साथ 5 जरूरी जापानी वाक्य सिखाएं",
     chip2: "घरेलू बजट बनाएं", chip2Q: "मासिक घरेलू बजट कैसे बनाना चाहिए?",
     chip3: "मकान मालिक को संदेश लिखें", chip3Q: "मरम्मत के लिए मकान मालिक को छोटा विनम्र संदेश लिखें",
     thinking: "मित्र सोच रहा है",
@@ -1136,16 +1225,16 @@ const I18N = {
     tagline: "દરેક ઘર માટે AI મદદનીશ",
     scoreLbl: "હોમ રેડીનેસ", scoreSub: "લાઇવ ઘરેલુ ઇન્ડેક્સ", readySuffix: "તૈયાર",
     newChat: "+ નવી ચેટ", newChatTitle: "નવી ચેટ", modChat: "ચેટ",
-    demoBtn: "⚡ ડેમો ડેટા", toolDemoBtn: "⚡ નમૂના ડેટા ભરો", langExpBtn: "🌍 ભાષાઓ શીખો",
-    langExp: "લેંગ્વેજ એક્સપ્લોરર", langExpHeader: "લેંગ્વેજ એક્સપ્લોરર · 5 આંતરરાષ્ટ્રીય ભાષાઓ",
-    langExpTitle: "આંતરરાષ્ટ્રીય ભાષા એક્સપ્લોરર",
-    langExpHint: "નીચેની 5 આંતરરાષ્ટ્રીય ભાષાઓમાંથી કોઈપણ પસંદ કરો, ઉચ્ચાર સાંભળો, ક્વિઝ રમો અથવા મિત્ર સાથે વાક્યો શીખો.",
-    topicGreetings: "અભિવાદન", topicTravel: "મુસાફરી", topicFood: "ખોરાક", topicDaily: "દૈનિક અને મદદ",
-    quizTitle: "ઝડપી અભ્યાસ ક્વિઝ", quizPrompt: "આ વાક્યનો અર્થ શું થાય?", quizNext: "આગળનો પ્રશ્ન",
-    quizCorrect: "બિલકુલ સાચું! સરસ.", quizWrong: "ખોટું — ઉપર 🔊 સાંભળીને આગળ પ્રયાસ કરો!",
-    customLangLbl: "મિત્ર AI સાથે કોઈપણ વાક્ય શીખો અથવા અનુવાદ કરો",
-    customLangPh: "જેમ કે ખાંડ વગરની ગરમ કોફી કેવી રીતે મંગાવવી?",
-    customLangBtn: "આ ભાષામાં શીખવો", customLangWarn: "પહેલા કોઈ વાક્ય અથવા પ્રશ્ન લખો.",
+    demoBtn: "⚡ ડેમો ડેટા", toolDemoBtn: "⚡ નમૂના ડેટા ભરો", langSideBtn: "🌏 ભાષાઓ",
+    langLearn: "ભાષા એક્સપ્લોરર", langLearnSub: "મેન્ડરિન, જાપાનીઝ, ફ્રેન્ચ, અંગ્રેજી અને સ્પેનિશ",
+    langLearnHeader: "ભાષા એક્સપ્લોરર · 5 વૈશ્વિક ભાષાઓ",
+    langLearnTitle: "વૈશ્વિક ભાષા એક્સપ્લોરર",
+    langLearnHint: "ઓડિયો ઉચ્ચાર, ફ્લેશકાર્ડ્સ અને મિત્ર AI અનુવાદ સાથે મેન્ડરિન, જાપાનીઝ, ફ્રેન્ચ, અંગ્રેજી અને સ્પેનિશ શીખો.",
+    fcFlipBtn: "🔄 કાર્ડ ફેરવો", fcNextBtn: "આગળનું કાર્ડ →", fcListenBtn: "🔊 સાંભળો",
+    transLbl: "કોઈ પણ વાક્ય અનુવાદ કરો અને શીખો",
+    transPh: "વાક્ય લખો (જેમ કે રેલવે સ્ટેશન ક્યાં છે?)",
+    transBtn: "અનુવાદ અને સમજાવો",
+    transEmptyWarn: "પહેલા અનુવાદ કરવા માટે કોઈ શબ્દ અથવા વાક્ય લખો.",
     demoLoaded: "ડેમો માટે નમૂના ઘરેલુ ડેટા લોડ થયો છે.",
     allowNotif: "🔔 સૂચનાઓની મંજૂરી આપો",
     notifGranted: "સૂચનાઓ ચાલુ છે",
@@ -1181,21 +1270,25 @@ const I18N = {
     jar4Name: "શીખવું અને કૌશલ્ય", jar4Desc: "પુસ્તકો, કોર્સ અને પોતાનો વિકાસ",
     jar5Name: "મોજમજા અને શોખ", jar5Desc: "ચિંતા વગર હરવું-ફરવું અને શોખ",
     jar6Name: "દાન અને મદદ", jar6Desc: "દાન, ભેટ અને અન્યને મદદ",
-    bill: "આરોગ્ય", billSub: "અસલી-નકલી ખોરાક/દવા અને બિલ", billHeader: "આરોગ્ય · ખોરાક/દવા અને બિલ તપાસ",
+    bill: "આરોગ્ય", billSub: "ફોટો/ખોરાક/દવા અને બિલ", billHeader: "આરોગ્ય · ખોરાક/દવા અને બિલ તપાસ",
     verifyTitle: "ખોરાક અને દવા અસલી-નકલી તપાસ (Mitra AI)",
-    verifyHint: "પેકેજ્ડ ફૂડ (14-અંકનો FSSAI નંબર) અથવા દવાની સ્ટ્રિપ (CDSCO QR કોડ, બેચ અને પેકિંગ) અસલી છે કે નકલી તે તપાસો.",
+    verifyHint: "પેકેટ, સ્ટ્રિપ, FSSAI નંબર અથવા QR કોડનો ફોટો લો અથવા પસંદ કરો—14 આંકડા લખવાની જરૂર નથી.",
+    picModeBtn: "📷 પિક્ચર મોડ (પેક / લેબલ સ્કેન કરો)",
+    picReading: "ફોટોમાંથી લેબલ અને FSSAI / બેચ નંબર વાંચવામાં આવી રહ્યો છે…",
+    picFoundCode: (code) => `ફોટોમાંથી કોડ મળ્યો: ${code}`,
+    picNoText: "ફોટો જોડાયો છે. અક્ષરો ઝાંખા હોય તો કોડ અથવા નોંધ લખો.",
     verifyTypeLbl: "શ્રેણી પસંદ કરો",
     verifyOptFood: "પેકેજ્ડ ખોરાક / ખાદ્ય પદાર્થ (FSSAI)",
     verifyOptMed: "દવા / ટેબ્લેટ સ્ટ્રિપ (CDSCO QR અને બેચ)",
     verifyNameLbl: "ઉત્પાદન / દવાનું નામ અને બ્રાન્ડ",
     verifyNamePh: "જેમ કે Dolo 650mg (Micro Labs) અથવા અમૂલ ઘી",
     verifyCodeLbl: "14-અંકનો FSSAI નંબર અથવા દવા બેચ / QR સ્થિતિ",
-    verifyCodePh: "જેમ કે 10012021000071 અથવા Batch: DL650A2 · QR હાજર",
+    verifyCodePh: "ફોટોમાંથી આપમેળે ભરાશે અથવા લખો જેમ કે 10012021000071",
     verifyDetailsLbl: "પેકિંગ વિગતો (સ્પેલિંગ, સીલ, એક્સપાયરી, વિક્રેતા)",
     verifyDetailsPh: "જેમ કે લાઇસન્સ ધરાવતા કેમિસ્ટ પાસેથી લીધેલ, QR કંપનીની સાઇટ ખોલે છે",
     verifyBtn: "અસલી કે નકલી તપાસો",
     verifySampleBtn: "⚡ નમૂના પેક ભરો",
-    verifyEmptyWarn: "પહેલા ખોરાક અથવા દવાનું નામ લખો.",
+    verifyEmptyWarn: "પહેલા ખોરાક અથવા દવાનું નામ લખો અથવા ફોટો પસંદ કરો.",
     verifyLogTitle: "અસલી-નકલી તપાસ",
     scam: "સ્કેમ શીલ્ડ", scamSub: "SMS, UPI અને લિંક તપાસ", scamHeader: "સ્કેમ શીલ્ડ · સંદેશ અને લિંક તપાસ",
     routine: "નિત્યક્રમ", routineSub: "ઘર સલામતી યાદી", routineHeader: "નિત્યક્રમ · ઘર સલામતી યાદી",
@@ -1203,8 +1296,8 @@ const I18N = {
     history: "ઇતિહાસ", search: "ઇતિહાસ શોધો", clearHist: "ઇતિહાસ સાફ કરો", noHist: "હજી સુધી કોઈ ઇતિહાસ નથી.",
     placeholder: "મિત્રને કંઈ પણ પૂછો…", send: "મોકલો", backChat: "← ચેટ પર પાછા જાઓ",
     welcomeTitle: "નમસ્તે 🙏",
-    welcomeBody: "હું મિત્ર છું, તમારો ઘરેલુ AI મદદનીશ. અભ્યાસ, નાણાં, આરોગ્ય, સ્કેમ અથવા ઘર વિશે તમારી ભાષામાં પૂછો.",
-    chip1: "પ્રકાશસંશ્લેષણ સમજાવો", chip1Q: "પ્રકાશસંશ્લેષણ સરળ રીતે સમજાવો",
+    welcomeBody: "હું મિત્ર છું, તમારો ઘરેલુ AI મદદનીશ. અભ્યાસ, ભાષાઓ, નાણાં, આરોગ્ય અથવા ઘર વિશે તમારી ભાષામાં પૂછો.",
+    chip1: "5 જાપાનીઝ વાક્યો શીખવો", chip1Q: "ઉચ્ચાર સાથે 5 જરૂરી જાપાનીઝ વાક્યો શીખવો",
     chip2: "ઘરનું બજેટ બનાવો", chip2Q: "માસિક ઘરેલુ બજેટ કેવી રીતે બનાવવું જોઈએ?",
     chip3: "મકાનમાલિકને સંદેશ લખો", chip3Q: "સમારકામ માટે મકાનમાલિકને ટૂંકો નમ્ર સંદેશ લખો",
     thinking: "મિત્ર વિચારી રહ્યું છે",
@@ -1261,16 +1354,16 @@ const I18N = {
     tagline: "ஒவ்வொரு வீட்டிற்கும் AI உதவியாளர்",
     scoreLbl: "வீட்டுத் தயார்நிலை", scoreSub: "நேரடி குறியீடு", readySuffix: "தயார்",
     newChat: "+ புதிய அரட்டை", newChatTitle: "புதிய அரட்டை", modChat: "அரட்டை",
-    demoBtn: "⚡ டெமோ தரவு", toolDemoBtn: "⚡ மாதிரி தரவு", langExpBtn: "🌍 மொழிகள் கற்க",
-    langExp: "மொழி எக்ஸ்ப்ளோரர்", langExpHeader: "மொழி எக்ஸ்ப்ளோரர் · 5 உலக மொழிகள்",
-    langExpTitle: "சர்வதேச மொழி எக்ஸ்ப்ளோரர்",
-    langExpHint: "கீழே உள்ள 5 உலக மொழிகளில் ஒன்றைத் தேர்ந்தெடுத்து உச்சரிப்பைக் கேட்டு, வினாடி வினா விளையாடி கற்றுக்கொள்ளுங்கள்.",
-    topicGreetings: "வாழ்த்துகள்", topicTravel: "பயணம்", topicFood: "உணவு", topicDaily: "தினசரி & உதவி",
-    quizTitle: "விரைவுப் பயிற்சி வினாடி வினா", quizPrompt: "இந்த வாக்கியத்தின் பொருள் என்ன?", quizNext: "அடுத்த கேள்வி",
-    quizCorrect: "மிகச் சரி!", quizWrong: "தவறு — மேலே 🔊 கேட்டு அடுத்ததை முயற்சிக்கவும்!",
-    customLangLbl: "மித்ரா AI உடன் எந்த வாக்கியத்தையும் கற்றுக்கொள்ளுங்கள்",
-    customLangPh: "எ.கா. சர்க்கரை இல்லாத சூடான காபி எப்படி கேட்பது?",
-    customLangBtn: "இந்த மொழியில் கற்றுக் கொடு", customLangWarn: "முதலில் ஒரு வாக்கியம் அல்லது கேள்வியை உள்ளிடவும்.",
+    demoBtn: "⚡ டெமோ தரவு", toolDemoBtn: "⚡ மாதிரி தரவு", langSideBtn: "🌏 மொழிகள்",
+    langLearn: "மொழி ஆய்வாளர்", langLearnSub: "மாண்டரின், ஜப்பானிய, பிரெஞ்சு, ஆங்கிலம் & ஸ்பானிஷ்",
+    langLearnHeader: "மொழி ஆய்வாளர் · 5 உலக மொழிகள்",
+    langLearnTitle: "உலக மொழி ஆய்வாளர்",
+    langLearnHint: "ஒலி உச்சரிப்பு, ஃபிளாஷ் கார்டுகள் மற்றும் மித்ரா AI மொழிபெயர்ப்புடன் மாண்டரின், ஜப்பானிய, பிரெஞ்சு, ஆங்கிலம் மற்றும் ஸ்பானிஷ் கற்றுக்கொள்ளுங்கள்.",
+    fcFlipBtn: "🔄 அட்டையைத் திருப்பு", fcNextBtn: "அடுத்த அட்டை →", fcListenBtn: "🔊 கேள்",
+    transLbl: "எந்த வாக்கியத்தையும் மொழிபெயர்த்து கற்றுக்கொள்ளுங்கள்",
+    transPh: "ஒரு சொற்றொடரை உள்ளிடவும் (எ.கா. ரயில் நிலையம் எங்கே உள்ளது?)",
+    transBtn: "மொழிபெயர்த்து விளக்கு",
+    transEmptyWarn: "முதலில் மொழிபெயர்க்க ஒரு சொல் அல்லது வாக்கியத்தை உள்ளிடவும்.",
     demoLoaded: "டெமோவிற்கான மாதிரி குடும்பத் தரவு ஏற்றப்பட்டது.",
     allowNotif: "🔔 அறிவிப்புகளை அனுமதி",
     notifGranted: "அறிவிப்புகள் இயக்கப்பட்டுள்ளன",
@@ -1306,21 +1399,25 @@ const I18N = {
     jar4Name: "கற்றல் & திறன்கள்", jar4Desc: "புத்தகங்கள், படிப்புகள் மற்றும் திறன் வளர்ப்பு",
     jar5Name: "மகிழ்ச்சி & கொண்டாட்டம்", jar5Desc: "கரிசனமின்றி பொழுதுபோக்கு மற்றும் விருந்து",
     jar6Name: "கொடை & உதவி", jar6Desc: "நன்கொடை, பரிசுகள் மற்றும் பிறருக்கு உதவி",
-    bill: "சுகாதாரம்", billSub: "உணவு/மருந்து & பில் சரிபார்ப்பு", billHeader: "சுகாதாரம் · உணவு/மருந்து & பில் சரிபார்ப்பு",
+    bill: "சுகாதாரம்", billSub: "புகைப்படம்/உணவு/மருந்து & பில்", billHeader: "சுகாதாரம் · உணவு/மருந்து & பில் சரிபார்ப்பு",
     verifyTitle: "உணவு & மருந்து உண்மைத்தன்மை சரிபார்ப்பு (Mitra AI)",
-    verifyHint: "உணவுப் பொட்டலம் (14-இலக்க FSSAI எண்) அல்லது மருந்து அட்டை (CDSCO QR குறியீடு, பேட்ச்) உண்மையானதா அல்லது போலியா எனச் சரிபார்க்கவும்.",
+    verifyHint: "பொட்டலம், ஸ்ட்ரிப், FSSAI எண் அல்லது QR குறியீட்டின் புகைப்படத்தை எடுக்கவும்—14 இலக்க எண்ணை தட்டச்சு செய்ய வேண்டியதில்லை.",
+    picModeBtn: "📷 பட முறை (லோகோ / லேபிள் ஸ்கேன்)",
+    picReading: "புகைப்படத்திலிருந்து FSSAI / பேட்ச் எண் படிக்கிறது…",
+    picFoundCode: (code) => `புகைப்படத்தில் கண்டறியப்பட்ட குறியீடு: ${code}`,
+    picNoText: "புகைப்படம் சேர்க்கப்பட்டது. எழுத்து மங்கலாக இருந்தால் குறியீடு அல்லது குறிப்பை உள்ளிடவும்.",
     verifyTypeLbl: "வகை",
     verifyOptFood: "உணவுப் பொருள் (FSSAI)",
     verifyOptMed: "மருந்து / மாத்திரை அட்டை (CDSCO QR & பேட்ச்)",
     verifyNameLbl: "பொருள் / மருந்தின் பெயர் & பிராண்ட்",
     verifyNamePh: "எ.கா. Dolo 650mg அல்லது Amul Ghee",
     verifyCodeLbl: "14-இலக்க FSSAI எண் அல்லது மருந்து பேட்ச் / QR நிலை",
-    verifyCodePh: "எ.கா. 10012021000071 அல்லது Batch: DL650A2",
+    verifyCodePh: "புகைப்படத்திலிருந்து தானாக நிரம்பும் அல்லது 10012021000071",
     verifyDetailsLbl: "பேக்கிங் விவரங்கள் (எழுத்துப்பிழை, சீல், காலாவதி)",
     verifyDetailsPh: "எ.கா. உரிமம் பெற்ற மருந்தகத்தில் வாங்கியது, QR குறியீடு உள்ளது",
     verifyBtn: "உண்மையா போலியா சரிபார்",
     verifySampleBtn: "⚡ மாதிரி விவரம் நிரப்பு",
-    verifyEmptyWarn: "முதலில் உணவு அல்லது மருந்தின் பெயரை உள்ளிடவும்.",
+    verifyEmptyWarn: "முதலில் உணவு அல்லது மருந்தின் பெயரை உள்ளிடவும் அல்லது புகைப்படத்தைத் தேர்ந்தெடுக்கவும்.",
     verifyLogTitle: "உண்மைத்தன்மை சரிபார்ப்பு",
     scam: "மோசடி கவசம்", scamSub: "SMS, UPI & இணைப்பு சரிபார்ப்பு", scamHeader: "மோசடி கவசம் · செய்தி சரிபார்ப்பு",
     routine: "வழக்கம்", routineSub: "வீட்டு பாதுகாப்பு பட்டியல்", routineHeader: "வழக்கம் · வீட்டு பாதுகாப்பு பட்டியல்",
@@ -1328,8 +1425,8 @@ const I18N = {
     history: "வரலாறு", search: "வரலாற்றில் தேடு", clearHist: "வரலாற்றை அழி", noHist: "இன்னும் வரலாறு இல்லை.",
     placeholder: "மித்ராவிடம் எதையும் கேளுங்கள்…", send: "அனுப்பு", backChat: "← அரட்டைக்குத் திரும்புக",
     welcomeTitle: "வணக்கம் 🙏",
-    welcomeBody: "நான் மித்ரா, உங்கள் வீட்டு AI உதவியாளர். படிப்பு, பணம், ஆரோக்கியம், மோசடி அல்லது வீடு பற்றி கேளுங்கள்.",
-    chip1: "ஒளிச்சேர்க்கையை விளக்கு", chip1Q: "ஒளிச்சேர்க்கையை எளிமையாக விளக்கு",
+    welcomeBody: "நான் மித்ரா, உங்கள் வீட்டு AI உதவியாளர். படிப்பு, மொழிகள், பணம், ஆரோக்கியம் அல்லது வீடு பற்றி கேளுங்கள்.",
+    chip1: "5 ஜப்பானிய வாக்கியங்களைக் கற்றுக்கொடு", chip1Q: "உச்சரிப்புடன் 5 முக்கிய ஜப்பானிய வாக்கியங்களைக் கற்றுக்கொடு",
     chip2: "வீட்டு பட்ஜெட் திட்டமிடு", chip2Q: "மாதாந்திர குடும்ப பட்ஜெட்டை எப்படி திட்டமிடுவது?",
     chip3: "வீட்டு உரிமையாளருக்கு செய்தி வரைக", chip3Q: "பழுதுபார்ப்பு குறித்து வீட்டு உரிமையாளருக்கு சிறு மரியாதையான செய்தி எழுது",
     thinking: "மித்ரா யோசிக்கிறது",
@@ -1386,16 +1483,16 @@ const I18N = {
     tagline: "എല്ലാ വീടിനും AI സഹായി",
     scoreLbl: "ഹോം റെഡിനസ്", scoreSub: "തത്സമയ സൂചിക", readySuffix: "സജ്ജം",
     newChat: "+ പുതിയ ചാറ്റ്", newChatTitle: "പുതിയ ചാറ്റ്", modChat: "ചാറ്റ്",
-    demoBtn: "⚡ ഡെമോ ഡാറ്റ", toolDemoBtn: "⚡ സാമ്പിൾ ഡാറ്റ", langExpBtn: "🌍 ഭാഷകൾ പഠിക്കാം",
-    langExp: "ലാംഗ്വേജ് എക്സ്പ്ലോറർ", langExpHeader: "ലാംഗ്വേജ് എക്സ്പ്ലോറർ · 5 ആഗോള ഭാഷകൾ",
-    langExpTitle: "അന്താരാഷ്ട്ര ഭാഷാ എക്സ്പ്ലോറർ",
-    langExpHint: "താഴെയുള്ള 5 ആഗോള ഭാഷകളിൽ ഒന്ന് തിരഞ്ഞെടുത്ത് ഉച്ചാരണം കേൾക്കൂ, ക്വിസ് കളിക്കൂ, മിത്രയിലൂടെ പുതിയ വാക്യങ്ങൾ പഠിക്കൂ.",
-    topicGreetings: "അഭിവാദ്യങ്ങൾ", topicTravel: "യാത്ര", topicFood: "ഭക്ഷണം", topicDaily: "ദൈനംദിനം & സഹായം",
-    quizTitle: "ദ്രുത പരിശീലന ക്വിസ്", quizPrompt: "ഈ വാക്യത്തിന്റെ അർത്ഥമെന്താണ്?", quizNext: "അടുത്ത ചോദ്യം",
-    quizCorrect: "കൃത്യം! വളരെ നന്നായി.", quizWrong: "ശരിയല്ല — മുകളിൽ 🔊 കേട്ട് അടുത്തത് ശ്രമിക്കൂ!",
-    customLangLbl: "മിത്ര AI ഉപയോഗിച്ച് ഏത് വാക്യവും പഠിക്കൂ",
-    customLangPh: "ഉദാ. പഞ്ചസാരയില്ലാതെ ചൂടുള്ള കാപ്പി എങ്ങനെ ഓർഡർ ചെയ്യാം?",
-    customLangBtn: "ഈ ഭാഷയിൽ പഠിപ്പിക്കൂ", customLangWarn: "ആദ്യം ഒരു വാക്യമോ ചോദ്യമോ നൽകുക.",
+    demoBtn: "⚡ ഡെമോ ഡാറ്റ", toolDemoBtn: "⚡ സാമ്പിൾ ഡാറ്റ", langSideBtn: "🌏 ഭാഷകൾ",
+    langLearn: "ഭാഷാ എക്സ്പ്ലോറർ", langLearnSub: "മാൻഡരിൻ, ജാപ്പനീസ്, ഫ്രഞ്ച്, ഇംഗ്ലീഷ് & സ്പാനിഷ്",
+    langLearnHeader: "ഭാഷാ എക്സ്പ്ലോറർ · 5 ലോക ഭാഷകൾ",
+    langLearnTitle: "ആഗോള ഭാഷാ എക്സ്പ്ലോറർ",
+    langLearnHint: "ഓഡിയോ ഉച്ചാരണം, ഫ്ലാഷ് കാർഡുകൾ, മിത്ര AI വിവർത്തനം എന്നിവയിലൂടെ മാൻഡരിൻ, ജാപ്പനീസ്, ഫ്രഞ്ച്, ഇംഗ്ലീഷ്, സ്പാനിഷ് എന്നിവ പഠിക്കൂ.",
+    fcFlipBtn: "🔄 കാർഡ് മറിക്കുക", fcNextBtn: "അടുത്ത കാർഡ് →", fcListenBtn: "🔊 കേൾക്കുക",
+    transLbl: "ഏത് വാക്യവും വിവർത്തനം ചെയ്ത് പഠിക്കുക",
+    transPh: "ഒരു വാക്യം നൽകുക (ഉദാ. റെയിൽവേ സ്റ്റേഷൻ എവിടെയാണ്?)",
+    transBtn: "വിവർത്തനം & വിശദീകരണം",
+    transEmptyWarn: "ആദ്യം വിവർത്തനം ചെയ്യാൻ ഒരു വാക്കോ വാക്യമോ നൽകുക.",
     demoLoaded: "ഡെമോയ്ക്കുള്ള സാമ്പിൾ ഡാറ്റ ചേർത്തു.",
     allowNotif: "🔔 അറിയിപ്പുകൾ അനുവദിക്കുക",
     notifGranted: "അറിയിപ്പുകൾ സജീവമാണ്",
@@ -1431,21 +1528,25 @@ const I18N = {
     jar4Name: "പഠനവും നൈപുണ്യവും", jar4Desc: "പുസ്തകങ്ങൾ, കോഴ്സുകൾ, സ്വയം വികസനം",
     jar5Name: "സന്തോഷവും വിനോദവും", jar5Desc: "യാത്രകൾ, ഇഷ്ടഭക്ഷണം, ഹോബികൾ",
     jar6Name: "ദാനവും സഹായവും", jar6Desc: "സംഭാവനകൾ, സമ്മാനങ്ങൾ, മറ്റുള്ളവർക്ക് സഹായം",
-    bill: "ആരോഗ്യം", billSub: "ഭക്ഷണം/മരുന്ന് & ബിൽ പരിശോധന", billHeader: "ആരോഗ്യം · ഭക്ഷണം/മരുന്ന് & ബിൽ പരിശോധന",
+    bill: "ആരോഗ്യം", billSub: "ഫോട്ടോ/ഭക്ഷണം/മരുന്ന് & ബിൽ", billHeader: "ആരോഗ്യം · ഭക്ഷണം/മരുന്ന് & ബിൽ പരിശോധന",
     verifyTitle: "ഭക്ഷണം & മരുന്ന് പരിശോധന (Mitra AI)",
-    verifyHint: "പായ്ക്ക് ചെയ്ത ഭക്ഷണം (14-അക്ക FSSAI നമ്പർ) അല്ലെങ്കിൽ മരുന്ന് (CDSCO QR കോഡ്, ബാച്ച്) യഥാർത്ഥമാണോ വ്യാജമാണോ എന്ന് പരിശോധിക്കുക.",
+    verifyHint: "പാക്കറ്റ്, സ്ട്രിപ്പ്, FSSAI നമ്പർ അല്ലെങ്കിൽ QR കോഡിന്റെ ഫോട്ടോ എടുക്കുക—14 അക്ക നമ്പർ ടൈപ്പ് ചെയ്യേണ്ടതില്ല.",
+    picModeBtn: "📷 പിക്ചർ മോഡ് (ലേബൽ സ്കാൻ ചെയ്യുക)",
+    picReading: "ഫോട്ടോയിൽ നിന്ന് FSSAI / ബാച്ച് നമ്പർ വായിക്കുന്നു…",
+    picFoundCode: (code) => `ഫോട്ടോയിൽ കണ്ടെത്തിയ കോഡ്: ${code}`,
+    picNoText: "ഫോട്ടോ ചേർത്തു. അക്ഷരങ്ങൾ വ്യക്തമല്ലെങ്കിൽ കോഡോ കുറിപ്പോ നൽകുക.",
     verifyTypeLbl: "വിഭാഗം",
     verifyOptFood: "ഭക്ഷ്യ ഉൽപ്പന്നം (FSSAI)",
     verifyOptMed: "മരുന്ന് / ഗുളിക സ്ട്രിപ്പ് (CDSCO QR & ബാച്ച്)",
     verifyNameLbl: "ഉൽപ്പന്നം / മരുന്നിന്റെ പേര്",
     verifyNamePh: "ഉദാ. Dolo 650mg അല്ലെങ്കിൽ Amul Ghee",
     verifyCodeLbl: "14-അക്ക FSSAI നമ്പർ അല്ലെങ്കിൽ മരുന്ന് ബാച്ച് / QR",
-    verifyCodePh: "ഉദാ. 10012021000071 അല്ലെങ്കിൽ Batch: DL650A2",
+    verifyCodePh: "ഫോട്ടോയിൽ നിന്ന് ലഭിക്കും അല്ലെങ്കിൽ 10012021000071",
     verifyDetailsLbl: "പാക്കിംഗ് വിവരങ്ങൾ (അക്ഷരത്തെറ്റ്, സീൽ, കാലാവധി)",
     verifyDetailsPh: "ഉദാ. അംഗീകൃത മെഡിക്കൽ സ്റ്റോറിൽ നിന്ന് വാങ്ങി, QR കോഡ് ഉണ്ട്",
     verifyBtn: "യഥാർത്ഥമാണോ വ്യാജമാണോ എന്ന് പരിശോധിക്കുക",
     verifySampleBtn: "⚡ സാമ്പിൾ വിവരങ്ങൾ",
-    verifyEmptyWarn: "ആദ്യം ഭക്ഷണത്തിന്റെയോ മരുന്നിന്റെയോ പേര് നൽകുക.",
+    verifyEmptyWarn: "ആദ്യം ഭക്ഷണത്തിന്റെയോ മരുന്നിന്റെയോ പേര് നൽകുക അല്ലെങ്കിൽ ഫോട്ടോ തിരഞ്ഞെടുക്കുക.",
     verifyLogTitle: "ആധികാരികത പരിശോധന",
     scam: "സ്കാം ഷീൽഡ്", scamSub: "SMS, UPI & ലിങ്ക് പരിശോധന", scamHeader: "സ്കാം ഷീൽഡ് · സന്ദേശ പരിശോധന",
     routine: "ദിനചര്യ", routineSub: "വീട് സുരക്ഷാ ചെക്ക്‌ലിസ്റ്റ്", routineHeader: "ദിനചര്യ · വീട് സുരക്ഷാ ചെക്ക്‌ലിസ്റ്റ്",
@@ -1453,8 +1554,8 @@ const I18N = {
     history: "ചരിത്രം", search: "ചരിത്രം തിരയുക", clearHist: "ചരിത്രം മായ്ക്കുക", noHist: "ചരിത്രമൊന്നുമില്ല.",
     placeholder: "മിത്രയോട് എന്തെങ്കിലും ചോദിക്കുക…", send: "അയയ്ക്കുക", backChat: "← ചാറ്റിലേക്ക് മടങ്ങുക",
     welcomeTitle: "നമസ്കാരം 🙏",
-    welcomeBody: "ഞാൻ മിത്ര, നിങ്ങളുടെ വീട് AI സഹായി. പഠനം, പണം, ആരോഗ്യം, തട്ടിപ്പുകൾ എന്നിവയെക്കുറിച്ച് ചോദിക്കുക.",
-    chip1: "പ്രകാശസംശ്ലേഷണം ലളിതമായി വിശദീകരിക്കുക", chip1Q: "പ്രകാശസംശ്ലേഷണം ലളിതമായി വിശദീകരിക്കുക",
+    welcomeBody: "ഞാൻ മിത്ര, നിങ്ങളുടെ വീട് AI സഹായി. പഠനം, ഭാഷകൾ, പണം, ആരോഗ്യം എന്നിവയെക്കുറിച്ച് ചോദിക്കുക.",
+    chip1: "5 ജാപ്പനീസ് വാക്യങ്ങൾ പഠിപ്പിക്കുക", chip1Q: "ഉച്ചാരണത്തോടൊപ്പം 5 പ്രധാന ജാപ്പനീസ് വാക്യങ്ങൾ പഠിപ്പിക്കുക",
     chip2: "കുടുംബ ബജറ്റ് തയ്യാറാക്കുക", chip2Q: "മാസത്തെ കുടുംബ ബജറ്റ് എങ്ങനെ ആസൂത്രണം ചെയ്യാം?",
     chip3: "വീട്ടുടമയ്ക്ക് സന്ദേശം തയ്യാറാക്കുക", chip3Q: "അറ്റകുറ്റപ്പണിയെക്കുറിച്ച് വീട്ടുടമയ്ക്ക് ചെറിയ മാന്യമായ സന്ദേശം എഴുതുക",
     thinking: "മിത്ര ചിന്തിക്കുന്നു",
@@ -1511,16 +1612,16 @@ const I18N = {
     tagline: "ప్రతి ఇంటికి AI సహాయకుడు",
     scoreLbl: "హోమ్ రెడీనెస్", scoreSub: "లైవ్ గృహ సూచిక", readySuffix: "సిద్ధం",
     newChat: "+ కొత్త చాట్", newChatTitle: "కొత్త చాట్", modChat: "చాట్",
-    demoBtn: "⚡ డెమో డేటా", toolDemoBtn: "⚡ నమూనా డేటా", langExpBtn: "🌍 భాషలు నేర్చుకోండి",
-    langExp: "లాంగ్వేజ్ ఎక్స్‌ప్లోరర్", langExpHeader: "లాంగ్వేజ్ ఎక్స్‌ప్లోరర్ · 5 అంతర్జాతీయ భాషలు",
-    langExpTitle: "అంతర్జాతీయ భాషా ఎక్స్‌ప్లోరర్",
-    langExpHint: "కింది 5 అంతర్జాతీయ భాషలలో ఒకదాన్ని ఎంచుకుని ఉచ్చారణ వినండి, క్విజ్ ఆడండి లేదా మిత్రతో వాక్యాలు నేర్చుకోండి.",
-    topicGreetings: "శుభాకాంక్షలు", topicTravel: "ప్రయాణం", topicFood: "ఆహారం", topicDaily: "రోజువారీ & సహాయం",
-    quizTitle: "త్వరిత సాధన క్విజ్", quizPrompt: "ఈ వాక్యం యొక్క అర్థం ఏమిటి?", quizNext: "తదుపరి ప్రశ్న",
-    quizCorrect: "సరిగ్గా చెప్పారు!", quizWrong: "తప్పు — పైన 🔊 విని తదుపరి ప్రయత్నించండి!",
-    customLangLbl: "మిత్ర AI తో ఏదైనా వాక్యం నేర్చుకోండి లేదా అనువదించండి",
-    customLangPh: "ఉదా. చక్కెర లేకుండా వేడి కాఫీ ఎలా ఆర్డర్ చేయాలి?",
-    customLangBtn: "ఈ భాషలో నేర్పించు", customLangWarn: "ముందు ఒక వాక్యం లేదా ప్రశ్న రాయండి.",
+    demoBtn: "⚡ డెమో డేటా", toolDemoBtn: "⚡ నమూనా డేటా", langSideBtn: "🌏 భాషలు",
+    langLearn: "భాషా అన్వేషకుడు", langLearnSub: "మాండరిన్, జపనీస్, ఫ్రెంచ్, ఇంగ్లీష్ & స్పానిష్",
+    langLearnHeader: "భాషా అన్వేషకుడు · 5 ప్రపంచ భాషలు",
+    langLearnTitle: "ప్రపంచ భాషా అన్వేషకుడు",
+    langLearnHint: "ఆడియో ఉచ్చారణ, ఫ్లాష్‌కార్డులు మరియు మిత్ర AI అనువాదంతో మాండరిన్, జపనీస్, ఫ్రెంచ్, ఇంగ్లీష్ మరియు స్పానిష్ నేర్చుకోండి.",
+    fcFlipBtn: "🔄 కార్డ్ తిప్పండి", fcNextBtn: "తదుపరి కార్డ్ →", fcListenBtn: "🔊 వినండి",
+    transLbl: "ఏదైనా వాక్యాన్ని అనువదించి నేర్చుకోండి",
+    transPh: "వాక్యం రాయండి (ఉదా. రైల్వే స్టేషన్ ఎక్కడ ఉంది?)",
+    transBtn: "అనువదించి వివరించండి",
+    transEmptyWarn: "ముందు అనువదించడానికి పదం లేదా వాక్యం రాయండి.",
     demoLoaded: "డెమో కోసం నమూనా డేటా లోడ్ చేయబడింది.",
     allowNotif: "🔔 నోటిఫికేషన్లను అనుమతించండి",
     notifGranted: "నోటిఫికేషన్లు ప్రారంభించబడ్డాయి",
@@ -1556,21 +1657,25 @@ const I18N = {
     jar4Name: "నేర్చుకోవడం & నైపుణ్యాలు", jar4Desc: "పుస్తకాలు, కోర్సులు, వ్యక్తిగత ఎదుగుదల",
     jar5Name: "ఆనందం & సరదా", jar5Desc: "విహారయాత్రలు, ఇష్టమైనవి, హాబీలు",
     jar6Name: "దానం & సహాయం", jar6Desc: "విరాళాలు, బహుమతులు, ఇతరులకు సహాయం",
-    bill: "ఆరోగ్యం", billSub: "ఆహారం/మందులు & బిల్లు తనిఖీ", billHeader: "ఆరోగ్యం · ఆహారం/మందులు & బిల్లు తనిఖీ",
+    bill: "ఆరోగ్యం", billSub: "ఫోటో/ఆహారం/మందులు & బిల్లు", billHeader: "ఆరోగ్యం · ఆహారం/మందులు & బిల్లు తనిఖీ",
     verifyTitle: "ఆహారం & మందుల అసలు-నకిలీ తనిఖీ (Mitra AI)",
-    verifyHint: "ప్యాక్ చేసిన ఆహారం (14-అంకెల FSSAI నంబర్) లేదా మందుల స్ట్రిప్ (CDSCO QR కోడ్, బ్యాచ్) అసలైనదా నకిలీదా తనిఖీ చేయండి.",
+    verifyHint: "ప్యాకెట్, స్ట్రిప్, FSSAI నంబర్ లేదా QR కోడ్ ఫోటో తీయండి—14 అంకెలు టైప్ చేయాల్సిన అవసరం లేదు.",
+    picModeBtn: "📷 పిక్చర్ మోడ్ (లేబుల్ స్కాన్ చేయండి)",
+    picReading: "ఫోటో నుండి FSSAI / బ్యాచ్ నంబర్ చదువుతోంది…",
+    picFoundCode: (code) => `ఫోటోలో కనిపించిన కోడ్: ${code}`,
+    picNoText: "ఫోటో జోడించబడింది. అక్షరాలు అస్పష్టంగా ఉంటే కోడ్ లేదా గమనిక రాయండి.",
     verifyTypeLbl: "రకం",
     verifyOptFood: "ప్యాక్ చేసిన ఆహారం (FSSAI)",
     verifyOptMed: "మందు / టాబ్లెట్ స్ట్రిప్ (CDSCO QR & బ్యాచ్)",
     verifyNameLbl: "ఉత్పత్తి / మందు పేరు & బ్రాండ్",
     verifyNamePh: "ఉదా. Dolo 650mg లేదా Amul Ghee",
     verifyCodeLbl: "14-అంకెల FSSAI నంబర్ లేదా మందు బ్యాచ్ / QR స్థితి",
-    verifyCodePh: "ఉదా. 10012021000071 లేదా Batch: DL650A2",
+    verifyCodePh: "ఫోటో నుండి వస్తుంది లేదా 10012021000071",
     verifyDetailsLbl: "ప్యాకింగ్ వివరాలు (స్పెల్లింగ్, సీల్, గడువు తేదీ)",
     verifyDetailsPh: "ఉదా. లైసెన్స్ పొందిన మెడికల్ షాప్‌లో కొన్నాము, QR కోడ్ ఉంది",
     verifyBtn: "అసలా నకిలీనా తనిఖీ చేయి",
     verifySampleBtn: "⚡ నమూనా వివరాలు నింపు",
-    verifyEmptyWarn: "ముందు ఆహారం లేదా మందు పేరు రాయండి.",
+    verifyEmptyWarn: "ముందు ఆహారం లేదా మందు పేరు రాయండి లేదా ఫోటో ఎంచుకోండి.",
     verifyLogTitle: "అసలు-నకిలీ తనిఖీ",
     scam: "స్కామ్ షీల్డ్", scamSub: "SMS, UPI & లింక్ తనిఖీ", scamHeader: "స్కామ్ షీల్డ్ · సందేశ తనిఖీ",
     routine: "దినచర్య", routineSub: "ఇంటి భద్రతా జాబితా", routineHeader: "దినచర్య · ఇంటి భద్రతా జాబితా",
@@ -1578,8 +1683,8 @@ const I18N = {
     history: "చరిత్ర", search: "చరిత్రలో వెతకండి", clearHist: "చరిత్రను క్లియర్ చేయండి", noHist: "ఇంకా చరిత్ర లేదు.",
     placeholder: "మిత్రను ఏదైనా అడగండి…", send: "పంపు", backChat: "← చాట్‌కు తిరిగి వెళ్ళు",
     welcomeTitle: "నమస్తే 🙏",
-    welcomeBody: "నేను మిత్ర, మీ ఇంటి AI సహాయకుడు. చదువు, డబ్బు, ఆరోగ్యం, మోసాలు లేదా ఇల్లు గురించి అడగండి.",
-    chip1: "కిరణజన్య సంయోగక్రియ వివరించండి", chip1Q: "కిరణజన్య సంయోగక్రియను సులభంగా వివరించండి",
+    welcomeBody: "నేను మిత్ర, మీ ఇంటి AI సహాయకుడు. చదువు, భాషలు, డబ్బు, ఆరోగ్యం లేదా ఇల్లు గురించి అడగండి.",
+    chip1: "5 జపనీస్ వాక్యాలు నేర్పించండి", chip1Q: "ఉచ్చారణతో 5 ముఖ్యమైన జపనీస్ వాక్యాలు నేర్పించండి",
     chip2: "కుటుంబ బడ్జెట్ ప్లాన్ చేయండి", chip2Q: "నెలవారీ కుటుంబ బడ్జెట్ ఎలా ప్లాన్ చేయాలి?",
     chip3: "యజమానికి సందేశం రాయండి", chip3Q: "మరమ్మతు గురించి ఇంటి యజమానికి చిన్న మర్యాదపూర్వక సందేశం రాయండి",
     thinking: "మిత్ర ఆలోచిస్తోంది",
@@ -1628,7 +1733,7 @@ const I18N = {
     issuePh: "సమస్య (ఉదా. 3వ అంతస్తులో లిఫ్ట్ నిలిచింది)", logBtn: "నమోదు చేయి",
     reportedOn: (date) => `నమోదు ${date}`, noComplaints: "ఇంకా ఫిర్యాదులు నమోదు కాలేదు.",
     complaintLoggedTitle: "ఫిర్యాదు నమోదైంది", notifAptTitle: "ఘర్కేంద్ర అపార్ట్‌మెంట్",
-    cats: { Lift: "లిఫ్ట్", Water: "నీరు", Electricity: "విద్యుత్", Parking: "పార్కింగ్", Cleaning: "శుభ్రత", Security: "భద్రత", Other: "ఇతర" },
+    cats: { Lift: "లిఫ్ట్", Water: "నీరు", Electricity: "విద్యుత్", Parking: "పార్కింగ్", Cleaning: "శుభ్రత", Security: "సુરక్ష", Other: "ఇతర" },
     statuses: { Reported: "నమోదైంది", "In progress": "ప్రగతిలో ఉంది", Resolved: "పరిష్కరించబడింది" },
     speechLang: "te-IN",
   },
@@ -1636,16 +1741,16 @@ const I18N = {
     tagline: "ಪ್ರತಿ ಮನೆಗೂ AI ಸಹಾಯಕ",
     scoreLbl: "ಹೋಮ್ ರೆಡಿನೆಸ್", scoreSub: "ಲೈವ್ ಸೂಚ್ಯಂಕ", readySuffix: "ಸಿದ್ಧ",
     newChat: "+ ಹೊಸ ಚಾಟ್", newChatTitle: "ಹೊಸ ಚಾಟ್", modChat: "ಚಾಟ್",
-    demoBtn: "⚡ ಡೆಮೊ ಡೇಟಾ", toolDemoBtn: "⚡ ಮಾದರಿ ಡೇಟಾ", langExpBtn: "🌍 ಭಾಷೆಗಳು ಕಲಿಯಿರಿ",
-    langExp: "ಭಾಷಾ ಎಕ್ಸ್‌ಪ್ಲೋರರ್", langExpHeader: "ಭಾಷಾ ಎಕ್ಸ್‌ಪ್ಲೋರರ್ · 5 ಜಾಗತಿಕ ಭಾಷೆಗಳು",
-    langExpTitle: "ಅಂತಾರಾಷ್ಟ್ರೀಯ ಭಾಷಾ ಎಕ್ಸ್‌ಪ್ಲೋರರ್",
-    langExpHint: "ಕೆಳಗಿನ 5 ಜಾಗತಿಕ ಭಾಷೆಗಳಲ್ಲಿ ಒಂದನ್ನು ಆರಿಸಿ, ಉಚ್ಚಾರಣೆ ಕೇಳಿ, ರಸಪ್ರಶ್ನೆ ಆಡಿ ಅಥವಾ ಮಿತ್ರ ಜೊತೆ ಹೊಸ ವಾಕ್ಯ ಕಲಿಯಿರಿ.",
-    topicGreetings: "ಶುಭಾಶಯಗಳು", topicTravel: "ಪ್ರಯಾಣ", topicFood: "ಆಹಾರ", topicDaily: "ದೈನಂದಿನ & ಸಹಾಯ",
-    quizTitle: "ತ್ವರಿತ ಅಭ್ಯಾಸ ರಸಪ್ರಶ್ನೆ", quizPrompt: "ಈ ವಾಕ್ಯದ ಅರ್ಥವೇನು?", quizNext: "ಮುಂದಿನ ಪ್ರಶ್ನೆ",
-    quizCorrect: "ಸರಿಯಾಗಿದೆ! ಅದ್ಭುತ.", quizWrong: "ಸರಿಯಲ್ಲ — ಮೇಲೆ 🔊 ಕೇಳಿ ಮುಂದಿನದು ಪ್ರಯತ್ನಿಸಿ!",
-    customLangLbl: "ಮಿತ್ರ AI ಜೊತೆ ಯಾವುದೇ ವಾಕ್ಯ ಕಲಿಯಿರಿ ಅಥವಾ ಅನುವಾದಿಸಿ",
-    customLangPh: "ಉದಾ. ಸಕ್ಕರೆ ಇಲ್ಲದೆ ಬಿಸಿ ಕಾಫಿ ಹೇಗೆ ಆರ್ಡರ್ ಮಾಡುವುದು?",
-    customLangBtn: "ಈ ಭಾಷೆಯಲ್ಲಿ ಕಲಿಸಿ", customLangWarn: "ಮೊದಲು ವಾಕ್ಯ ಅಥವಾ ಪ್ರಶ್ನೆಯನ್ನು ನಮೂದಿಸಿ.",
+    demoBtn: "⚡ ಡೆಮೊ ಡೇಟಾ", toolDemoBtn: "⚡ ಮಾದರಿ ಡೇಟಾ", langSideBtn: "🌏 ಭಾಷೆಗಳು",
+    langLearn: "ಭಾಷಾ ಅನ್ವೇಷಕ", langLearnSub: "ಮ್ಯಾಂಡರಿನ್, ಜಪಾನೀಸ್, ಫ್ರೆಂಚ್, ಇಂಗ್ಲಿಷ್ & ಸ್ಪ್ಯಾನಿಷ್",
+    langLearnHeader: "ಭಾಷಾ ಅನ್ವೇಷಕ · 5 ಜಾಗತಿಕ ಭಾಷೆಗಳು",
+    langLearnTitle: "ಜಾಗತಿಕ ಭಾಷಾ ಅನ್ವೇಷಕ",
+    langLearnHint: "ಆಡಿಯೋ ಉಚ್ಚಾರಣೆ, ಫ್ಲ್ಯಾಶ್‌ಕಾರ್ಡ್‌ಗಳು ಮತ್ತು ಮಿತ್ರ AI ಅನುವಾದದೊಂದಿಗೆ ಮ್ಯಾಂಡರಿನ್, ಜಪಾನೀಸ್, ಫ್ರೆಂಚ್, ಇಂಗ್ಲಿಷ್ ಮತ್ತು ಸ್ಪ್ಯಾನಿಷ್ ಕಲಿಯಿರಿ.",
+    fcFlipBtn: "🔄 ಕಾರ್ಡ್ ತಿರುಗಿಸಿ", fcNextBtn: "ಮುಂದಿನ ಕಾರ್ಡ್ →", fcListenBtn: "🔊 ಕೇಳಿ",
+    transLbl: "ಯಾವುದೇ ವಾಕ್ಯವನ್ನು ಅನುವಾದಿಸಿ ಕಲಿಯಿರಿ",
+    transPh: "ವಾಕ್ಯವನ್ನು ಬರೆಯಿರಿ (ಉದಾ. ರೈಲು ನಿಲ್ದಾಣ ಎಲ್ಲಿದೆ?)",
+    transBtn: "ಅನುವಾದಿಸಿ ವಿವರಿಸಿ",
+    transEmptyWarn: "ಮೊದಲು ಅನುವಾದಿಸಲು ಪದ ಅಥವಾ ವಾಕ್ಯವನ್ನು ಬರೆಯಿರಿ.",
     demoLoaded: "ಡೆಮೊಗಾಗಿ ಮಾದರಿ ಡೇಟಾ ಲೋಡ್ ಆಗಿದೆ.",
     allowNotif: "🔔 ಅಧಿಸೂಚನೆಗಳನ್ನು ಅನುಮತಿಸಿ",
     notifGranted: "ಅಧಿಸೂಚನೆಗಳು ಸಕ್ರಿಯವಾಗಿವೆ",
@@ -1681,21 +1786,25 @@ const I18N = {
     jar4Name: "ಕಲಿಕೆ ಮತ್ತು ಕೌಶಲ್ಯ", jar4Desc: "ಪುಸ್ತಕಗಳು, ಕೋರ್ಸ್‌ಗಳು, ಬೆಳವಣಿಗೆ",
     jar5Name: "ಸಂತೋಷ ಮತ್ತು ಮೋಜು", jar5Desc: "ಪ್ರವಾಸ, ತಿಂಡಿ, ಹವ್ಯಾಸಗಳು",
     jar6Name: "ದಾನ ಮತ್ತು ಸಹಾಯ", jar6Desc: "ದೇಣಿಗೆ, ಉಡುಗೊರೆ, ಇತರರಿಗೆ ಸಹಾಯ",
-    bill: "ಆರೋಗ್ಯ", billSub: "ಆಹಾರ/ಔಷಧ ಮತ್ತು ಬಿಲ್ ಪರಿಶೀಲನೆ", billHeader: "ಆರೋಗ್ಯ · ಆಹಾರ/ಔಷಧ ಮತ್ತು ಬಿಲ್ ಪರಿಶೀಲನೆ",
+    bill: "ಆರೋಗ್ಯ", billSub: "ಫೋಟೋ/ಆಹಾರ/ಔಷಧ ಮತ್ತು ಬಿಲ್", billHeader: "ಆರೋಗ್ಯ · ಆಹಾರ/ಔಷಧ ಮತ್ತು ಬಿಲ್ ಪರಿಶೀಲನೆ",
     verifyTitle: "ಆಹಾರ ಮತ್ತು ಔಷಧ ಅಸಲಿ-ನಕಲಿ ಪರಿಶೀಲನೆ (Mitra AI)",
-    verifyHint: "ಪ್ಯಾಕ್ ಮಾಡಿದ ಆಹಾರ (14-ಅಂಕಿಯ FSSAI ಸಂಖ್ಯೆ) ಅಥವಾ ಔಷಧದ ಸ್ಟ್ರಿಪ್ (CDSCO QR ಕೋಡ್, ಬ್ಯಾಚ್) ಅಸಲಿಯೇ ಅಥವಾ ನಕಲಿಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.",
+    verifyHint: "ಪ್ಯಾಕೆಟ್, ಸ್ಟ್ರಿಪ್, FSSAI ಸಂಖ್ಯೆ ಅಥವಾ QR ಕೋಡ್ ಫೋಟೋ ತೆಗೆಯಿರಿ—14 ಅಂಕಿ ಟೈಪ್ ಮಾಡುವ ಅಗತ್ಯವಿಲ್ಲ.",
+    picModeBtn: "📷 ಪಿಕ್ಚರ್ ಮೋಡ್ (ಲೇಬಲ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ)",
+    picReading: "ಫೋಟೋದಿಂದ FSSAI / ಬ್ಯಾಚ್ ಸಂಖ್ಯೆ ಓದಲಾಗುತ್ತಿದೆ…",
+    picFoundCode: (code) => `ಫೋಟೋದಲ್ಲಿ ಪತ್ತೆಯಾದ ಕೋಡ್: ${code}`,
+    picNoText: "ಫೋಟೋ ಸೇರಿಸಲಾಗಿದೆ. ಅಕ್ಷರಗಳು ಮಸುಕಾಗಿದ್ದರೆ ಕೋಡ್ ಅಥವಾ ಟಿಪ್ಪಣಿ ಬರೆಯಿರಿ.",
     verifyTypeLbl: "ವರ್ಗ",
     verifyOptFood: "ಪ್ಯಾಕ್ ಮಾಡಿದ ಆಹಾರ (FSSAI)",
     verifyOptMed: "ಔಷಧ / ಮಾತ್ರೆ ಸ್ಟ್ರಿಪ್ (CDSCO QR & ಬ್ಯಾಚ್)",
     verifyNameLbl: "ಉತ್ಪನ್ನ / ಔಷಧದ ಹೆಸರು ಮತ್ತು ಬ್ರಾಂಡ್",
     verifyNamePh: "ಉದಾ. Dolo 650mg ಅಥವಾ Amul Ghee",
     verifyCodeLbl: "14-ಅಂಕಿಯ FSSAI ಸಂಖ್ಯೆ ಅಥವಾ ಔಷಧ ಬ್ಯಾಚ್ / QR ಸ್ಥಿತಿ",
-    verifyCodePh: "ಉದಾ. 10012021000071 ಅಥವಾ Batch: DL650A2",
+    verifyCodePh: "ಫೋಟೋದಿಂದ ಬರುತ್ತದೆ ಅಥವಾ 10012021000071",
     verifyDetailsLbl: "ಪ್ಯಾಕಿಂಗ್ ವಿವರಗಳು (ಕಾಗುಣಿತ, ಸೀಲ್, ಅವಧಿ)",
     verifyDetailsPh: "ಉದಾ. ಪರವಾನಗಿ ಪಡೆದ ಮೆಡಿಕಲ್ ಶಾಪ್‌ನಿಂದ ಖರೀದಿಸಲಾಗಿದೆ, QR ಇದೆ",
     verifyBtn: "ಅಸಲಿ ಅಥವಾ ನಕಲಿ ಪರಿಶೀಲಿಸಿ",
     verifySampleBtn: "⚡ ಮಾದರಿ ವಿವರ ಭರ್ತಿ ಮಾಡಿ",
-    verifyEmptyWarn: "ಮೊದಲು ಆಹಾರ ಅಥವಾ ಔಷಧದ ಹೆಸರು ನಮೂದಿಸಿ.",
+    verifyEmptyWarn: "ಮೊದಲು ಆಹಾರ ಅಥವಾ ಔಷಧದ ಹೆಸರು ನಮೂದಿಸಿ ಅಥವಾ ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ.",
     verifyLogTitle: "ಅಸಲಿ-ನಕಲಿ ಪರಿಶೀಲನೆ",
     scam: "ಸ್ಕ್ಯಾಮ್ ಶೀಲ್ಡ್", scamSub: "SMS, UPI ಮತ್ತು ಲಿಂಕ್ ತಪಾಸಣೆ", scamHeader: "ಸ್ಕ್ಯಾಮ್ ಶೀಲ್ಡ್ · ಸಂದೇಶ ತಪಾಸಣೆ",
     routine: "ದಿನಚರಿ", routineSub: "ಮನೆ ಸುರಕ್ಷತಾ ಪಟ್ಟಿ", routineHeader: "ದಿನಚರಿ · ಮನೆ ಸುರಕ್ಷತಾ ಪಟ್ಟಿ",
@@ -1703,8 +1812,8 @@ const I18N = {
     history: "ಇತಿಹಾಸ", search: "ಇತಿಹಾಸ ಹುಡುಕಿ", clearHist: "ಇತಿಹಾಸ ಅಳಿಸಿ", noHist: "ಇನ್ನೂ ಯಾವುದೇ ಇತಿಹಾಸವಿಲ್ಲ.",
     placeholder: "ಮಿತ್ರ ಅವರನ್ನು ಏನಾದರೂ ಕೇಳಿ…", send: "ಕಳುಹಿಸಿ", backChat: "← ಚಾಟ್‌ಗೆ ಹಿಂತಿರುಗಿ",
     welcomeTitle: "ನಮಸ್ತೆ 🙏",
-    welcomeBody: "ನಾನು ಮಿತ್ರ, ನಿಮ್ಮ ಮನೆಯ AI ಸಹಾಯಕ. ಓದು, ಹಣ, ಆರೋಗ್ಯ, ವಂಚನೆ ಅಥವಾ ಮನೆ ಬಗ್ಗೆ ಕೇಳಿ.",
-    chip1: "ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆ ವಿವರಿಸಿ", chip1Q: "ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆಯನ್ನು ಸರಳವಾಗಿ ವಿವರಿಸಿ",
+    welcomeBody: "ನಾನು ಮಿತ್ರ, ನಿಮ್ಮ ಮನೆಯ AI ಸಹಾಯಕ. ಓದು, ಭಾಷೆಗಳು, ಹಣ, ಆರೋಗ್ಯ ಅಥವಾ ಮನೆ ಬಗ್ಗೆ ಕೇಳಿ.",
+    chip1: "5 ಜಪಾನೀಸ್ ವಾಕ್ಯಗಳನ್ನು ಕಲಿಸಿ", chip1Q: "ಉಚ್ಚಾರಣೆಯೊಂದಿಗೆ 5 ಪ್ರಮುಖ ಜಪಾನೀಸ್ ವಾಕ್ಯಗಳನ್ನು ಕಲಿಸಿ",
     chip2: "ಮನೆಯ ಬಜೆಟ್ ರೂಪಿಸಿ", chip2Q: "ಮಾಸಿಕ ಕುಟುಂಬ ಬಜೆಟ್ ಹೇಗೆ ಯೋಜಿಸಬೇಕು?",
     chip3: "ಮನೆ ಮಾಲೀಕರಿಗೆ ಸಂದೇಶ ಬರೆಯಿರಿ", chip3Q: "ದುರಸ್ತಿ ಕುರಿತು ಮನೆ ಮಾಲೀಕರಿಗೆ ಸಣ್ಣ ಸಭ್ಯ ಸಂದೇಶ ಬರೆಯಿರಿ",
     thinking: "ಮಿತ್ರ ಯೋಚಿಸುತ್ತಿದೆ",
@@ -1720,7 +1829,7 @@ const I18N = {
     phBalance: "ಬಾಕಿ ₹", phRate: "ವಾರ್ಷಿಕ ದರ %", phMin: "ಕನಿಷ್ಠ ₹/ತಿಂಗಳು",
     debtCols: "ಕಾಲಮ್‌ಗಳು: ಹೆಸರು · ಬಾಕಿ ₹ · ವಾರ್ಷಿಕ ದರ % · ಕನಿಷ್ಠ ₹/ತಿಂಗಳು",
     extraLabel: "ಪ್ರತಿ ತಿಂಗಳು ನೀವು ಪಾವತಿಸಬಹುದಾದ ಹೆಚ್ಚುವರಿ ಹಣ (₹)",
-    makePlan: "ನನ್ನ ಯೋಜನೆ ರಚಿಸಿ", addDebtWarn: "ಕನಿಷ್ಠ ಒಂದು ಸಾಲವನ್ನು ಸೇರಿಸಿ.",
+    makePlan: "ನನ್ನ ಯೋಜನೆ ರಚಿಸಿ", addDebtWarn: "ಕనీసం ಒಂದು ಸಾಲವನ್ನು ಸೇರಿಸಿ.",
     stuckWarn: (name) => `${name}: ಕನಿಷ್ಠ ಪಾವತಿ ಮಾಸಿಕ ಬಡ್ಡಿಯನ್ನು ಪೂರೈಸುವುದಿಲ್ಲ. ಹೆಚ್ಚಿಸಿ.`,
     payOrder: "ಈ ಕ್ರಮದಲ್ಲಿ ಪಾವತಿಸಿ (ಹೆಚ್ಚು ದರ ಮೊದಲು):",
     debtFreeIn: "ಸಾಲಮುಕ್ತವಾಗುವ ಅವಧಿ:", monthsUnit: "ತಿಂಗಳುಗಳು", totalInterest: "ಒಟ್ಟು ಬಡ್ಡಿ:",
@@ -1762,7 +1871,7 @@ const tr = () => I18N[S.lang] || I18N.en;
 
 function featureLabel(key) {
   const t = tr();
-  if (key === "langexp") return t.langExp;
+  if (key === "langlearn") return t.langLearn;
   if (key === "profile") return t.profile;
   if (key === "debt") return t.debt;
   if (key === "bill") return t.bill;
@@ -1817,6 +1926,7 @@ $("obSave").onclick = () => {
   S.onboardSeen = true;
   save();
   $("onboardModal").hidden = true;
+  showToast(tr().infoSavedMsg);
   renderAll();
 };
 
@@ -1852,7 +1962,7 @@ function updateReadiness() {
 
 function toolHeader(key) {
   const t = tr();
-  if (key === "langexp") return t.langExpHeader;
+  if (key === "langlearn") return t.langLearnHeader;
   if (key === "profile") return t.profileHeader;
   if (key === "debt") return t.debtHeader;
   if (key === "bill") return t.billHeader;
@@ -1871,10 +1981,11 @@ function applyLanguage() {
   $("newChat").textContent = t.newChat;
   $("demoBtn").textContent = t.demoBtn;
   $("toolDemoBtn").textContent = t.toolDemoBtn;
-  $("langExpBtn").textContent = t.langExpBtn;
-  $("langExpBtn").classList.toggle("on", tool === "langexp");
+  $("langExpBtn").textContent = t.langSideBtn;
   $("toolsLabel").textContent = t.tools;
   $("acctLabel").textContent = t.acct;
+  $("tLangLearn").textContent = t.langLearn;
+  $("tLangLearnSub").textContent = t.langLearnSub;
   $("tProfile").textContent = t.profile;
   $("tProfileSub").textContent = t.profileSub;
   $("tDebt").textContent = t.debt;
@@ -1896,6 +2007,7 @@ function applyLanguage() {
   if (!$("onboardModal").hidden) applyOnboardingLang();
   updateReadiness();
   updateNotifUI();
+  updateBgmButton();
 }
 
 // ---------- Notifications ----------
@@ -1933,21 +2045,22 @@ async function requestNotifications() {
   updateNotifUI();
   if (permission === "granted") {
     notifyUser("GharKendra", tr().notifGranted);
+    showToast(tr().notifGranted);
   }
 }
 
 function notifyUser(title, body) {
   if ("Notification" in window && Notification.permission === "granted") {
-    try { new Notification(title, { body, icon: LOGO_URI }); } catch (_) {}
+    try { new Notification(title, { body, icon: "/logo.svg" }); } catch (_) {}
   }
 }
 
 // ---------- Voice (Speech-to-Text & Text-to-Speech) ----------
-function speakText(text, langCode) {
+function speakText(text) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text.replace(/[*#⚠️]/g, ""));
-  u.lang = langCode || tr().speechLang || "en-IN";
+  u.lang = tr().speechLang || "en-IN";
   window.speechSynthesis.speak(u);
 }
 
@@ -2118,6 +2231,7 @@ function renderSidebar() {
     save(); renderAll();
   }));
   document.querySelectorAll(".tool-btn").forEach((b) => b.classList.toggle("on", b.dataset.tool === tool));
+  $("langExpBtn").classList.toggle("on", tool === "langlearn");
 }
 
 // ---------- Ask Mitra inside any Feature ----------
@@ -2190,6 +2304,7 @@ function loadDemoData() {
   S.extra = 8000;
   S.jarIncomeOverride = "95000";
   S.jarNeedsPct = 55;
+  S.activeLearnLang = "japanese";
   S.debts = [
     { name: "Credit card", balance: 60000, rate: 36, minPay: 3000 },
     { name: "Home top-up", balance: 180000, rate: 11.2, minPay: 4800 },
@@ -2205,6 +2320,7 @@ function loadDemoData() {
   ];
   save();
   notifyUser("GharKendra", t.demoLoaded);
+  showToast(t.demoLoaded);
   renderAll();
 }
 
@@ -2229,19 +2345,6 @@ function bindScrollProgress() {
   };
   $("messages").addEventListener("scroll", () => update($("messages")));
   $("toolView").addEventListener("scroll", () => update($("toolView")));
-}
-
-// ---------- Language Explorer Quiz helper ----------
-function buildLangQuiz(langObj) {
-  const allPhrases = Object.values(langObj.topics).flat();
-  const targetIdx = Math.floor(Math.random() * allPhrases.length);
-  const question = allPhrases[targetIdx];
-  const distractors = allPhrases
-    .filter((_, i) => i !== targetIdx)
-    .sort(() => Math.random() - 0.5)
-    .slice(0, 2);
-  const options = [question, ...distractors].sort(() => Math.random() - 0.5);
-  return { langId: langObj.id, question, options, answered: null };
 }
 
 // ---------- 6-Jar Money Allocation ----------
@@ -2285,7 +2388,7 @@ function renderJarsGrid() {
   return jars;
 }
 
-// ---------- Food & Medicine Authenticity Verification ----------
+// ---------- Food & Medicine Authenticity + Picture Mode (OCR) ----------
 function decodeFssai(rawCode) {
   const digits = String(rawCode || "").replace(/\D/g, "");
   if (!digits) return null;
@@ -2316,6 +2419,65 @@ function decodeFssai(rawCode) {
   };
 }
 
+function loadTesseractScript() {
+  return new Promise((resolve, reject) => {
+    if (window.Tesseract) return resolve(window.Tesseract);
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    s.onload = () => (window.Tesseract ? resolve(window.Tesseract) : reject(new Error("OCR unavailable")));
+    s.onerror = () => reject(new Error("OCR script failed to load"));
+    document.head.appendChild(s);
+  });
+}
+
+async function handlePictureScan(file) {
+  const t = tr();
+  if (!file) return;
+  const preview = $("picPreview");
+  const status = $("picStatus");
+  const snippet = $("ocrSnippet");
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+  snippet.hidden = true;
+  status.innerHTML = `<span class="typing">${esc(t.picReading)}<span class="dots"></span></span>`;
+
+  try {
+    const Tess = await loadTesseractScript();
+    const res = await Tess.recognize(file, "eng");
+    const rawText = (res?.data?.text || "").trim();
+    lastOcrText = rawText;
+
+    const compactDigits = rawText.replace(/[\s-]/g, "");
+    const fssai14 = compactDigits.match(/\b[12]\d{13}\b/)?.[0] || rawText.match(/\b[12]\d{13}\b/)?.[0] || "";
+    const batchMatch = rawText.match(/(?:batch|b\.?\s*no|lot)[:\s#-]*([A-Z0-9-]{4,18})/i)?.[1] || "";
+
+    if (fssai14 && !$("vCode").value.trim()) {
+      $("vCode").value = fssai14;
+      $("vType").value = "food";
+    } else if (batchMatch && !$("vCode").value.trim()) {
+      $("vCode").value = `Batch: ${batchMatch}`;
+    }
+
+    if (!$("vName").value.trim() && rawText) {
+      const firstLine = rawText.split("\n").map((l) => l.trim()).find((l) => l.length >= 3 && !/fssai|lic|batch|mfg|exp/i.test(l));
+      if (firstLine) $("vName").value = firstLine.slice(0, 60);
+    }
+
+    const foundLabel = fssai14 || (batchMatch ? `Batch ${batchMatch}` : "");
+    status.innerHTML = foundLabel
+      ? `<span class="ok">✔ ${esc(t.picFoundCode(foundLabel))}</span>`
+      : `<span class="hint">${esc(t.picNoText)}</span>`;
+
+    if (rawText) {
+      snippet.textContent = rawText.slice(0, 450);
+      snippet.hidden = false;
+    }
+  } catch (_) {
+    lastOcrText = "";
+    status.innerHTML = `<span class="hint">${esc(t.picNoText)}</span>`;
+  }
+}
+
 async function verifyAuthenticity() {
   const t = tr();
   const kind = $("vType").value;
@@ -2324,7 +2486,7 @@ async function verifyAuthenticity() {
   const details = $("vDetails").value.trim();
   const out = $("verifyOut");
 
-  if (!name) {
+  if (!name && !lastOcrText && !$("picPreview").src) {
     out.innerHTML = `<span class="warn">${esc(t.verifyEmptyWarn)}</span>`;
     return;
   }
@@ -2332,7 +2494,7 @@ async function verifyAuthenticity() {
   let localCheckHtml = "";
   let fssaiNote = "";
   if (kind === "food") {
-    const fssaiMatch = code.match(/\d{10,16}/);
+    const fssaiMatch = (code + " " + lastOcrText.replace(/\s+/g, "")).match(/\b[12]\d{13}\b/);
     const decoded = decodeFssai(fssaiMatch ? fssaiMatch[0] : code);
     if (decoded) {
       fssaiNote = decoded.summary;
@@ -2341,8 +2503,8 @@ async function verifyAuthenticity() {
         : `<p><span class="tag red">FSSAI Format Red Flag</span><br><span class="warn">${esc(decoded.summary)}</span></p>`;
     }
   } else {
-    const hasBatch = /batch|lot|b\.no|mfg|exp/i.test(code + " " + details);
-    const hasQr = /qr|barcode|scan/i.test(code + " " + details);
+    const hasBatch = /batch|lot|b\.no|mfg|exp/i.test(code + " " + details + " " + lastOcrText);
+    const hasQr = /qr|barcode|scan/i.test(code + " " + details + " " + lastOcrText);
     localCheckHtml = `<p><span class="tag ${hasBatch || hasQr ? "green" : "amber"}">${hasBatch || hasQr ? "Batch / QR Details Provided" : "Check Strip QR & Batch"}</span></p>`;
   }
 
@@ -2350,9 +2512,10 @@ async function verifyAuthenticity() {
 
   const prompt = [
     `Verify whether this ${kind === "food" ? "packaged food product" : "medicine"} shows signs of being genuine or counterfeit/fake in India:`,
-    `- Product/Medicine Name: ${name}`,
+    `- Product/Medicine Name: ${name || "Scanned from photo"}`,
     `- License/Batch/QR Info: ${code || "Not provided"}`,
     `- Packaging & Seller Notes: ${details || "Not provided"}`,
+    lastOcrText ? `- OCR Text Read From Photo: ${lastOcrText.slice(0, 400)}` : "",
     fssaiNote ? `- Automated FSSAI Digit Check: ${fssaiNote}` : "",
     kind === "food"
       ? "Give: 1) Authenticity verdict & red flags, 2) Exact label checks (FSSAI logo, veg/non-veg dot, batch, expiry), 3) How to confirm on FSSAI FoSCoS / Food Safety Connect."
@@ -2363,7 +2526,7 @@ async function verifyAuthenticity() {
   const reply = r.ok ? r.text : "⚠️ " + r.error;
 
   out.innerHTML = `${localCheckHtml}<div class="aireply">${fmt(reply)}</div>`;
-  logActivity("bill", `${t.verifyLogTitle}: ${name}`, `${fssaiNote ? fssaiNote + "\n\n" : ""}${reply}`);
+  logActivity("bill", `${t.verifyLogTitle}: ${name || "Photo Scan"}`, `${fssaiNote ? fssaiNote + "\n\n" : ""}${reply}`);
 }
 
 // ---------- Tools, Language Explorer & Profile ----------
@@ -2383,147 +2546,108 @@ function planDebts(debts, extra) {
 }
 
 const TOOLS = {
-  langexp: {
+  langlearn: {
     render() {
       const t = tr();
-      const langIds = ["es", "fr", "ja", "de", "zh"];
-      const activeId = INTL_LANGS[S.learnLang] ? S.learnLang : "es";
-      const curLang = INTL_LANGS[activeId];
-      const topicKeys = [
-        { key: "greetings", label: t.topicGreetings },
-        { key: "travel", label: t.topicTravel },
-        { key: "food", label: t.topicFood },
-        { key: "daily", label: t.topicDaily },
-      ];
-      const activeTopic = curLang.topics[S.learnTopic] ? S.learnTopic : "greetings";
-      const phrases = curLang.topics[activeTopic];
-
-      if (!quizState || quizState.langId !== activeId) {
-        quizState = buildLangQuiz(curLang);
-      }
+      const langKeys = ["mandarin", "japanese", "french", "english", "spanish"];
+      const activeKey = LANG_COURSES[S.activeLearnLang] ? S.activeLearnLang : "japanese";
+      const course = LANG_COURSES[activeKey];
+      const idx = (S.flashIdx || 0) % course.phrases.length;
+      const card = course.phrases[idx];
 
       $("toolBody").innerHTML = `
         <div class="card">
-          <div class="lang-banner">
-            <h2 style="color:var(--cyan)">🌍 ${esc(t.langExpTitle)}</h2>
-            <p class="hint" style="margin:4px 0 0">${esc(t.langExpHint)}</p>
-            <div class="lang-pills">
-              ${langIds.map((id) => {
-                const l = INTL_LANGS[id];
-                return `
-                  <button type="button" class="lang-pill ${id === activeId ? "on" : ""}" data-picklang="${id}">
-                    <span class="flag">${l.flag}</span>
-                    <strong>${esc(l.name)}</strong>
-                    <small>${esc(l.native)}</small>
-                  </button>`;
-              }).join("")}
+          <h2>🌏 ${esc(t.langLearnTitle)}</h2>
+          <p class="hint">${esc(t.langLearnHint)}</p>
+
+          <div class="lang-tabs">
+            ${langKeys.map((k) => {
+              const c = LANG_COURSES[k];
+              return `<button type="button" class="ltab ${k === activeKey ? "on" : ""}" data-lkey="${k}">${esc(c.name)} (${esc(c.native)})</button>`;
+            }).join("")}
+          </div>
+
+          <p class="hint" style="margin:6px 0 12px">💡 ${esc(course.tip)}</p>
+
+          <!-- Interactive Flashcard -->
+          <div class="flashcard">
+            <small class="hint">${esc(course.name)} Flashcard (${idx + 1} / ${course.phrases.length})</small>
+            <div class="fc-script">${esc(card.script)}</div>
+            <div class="fc-phonetic">${esc(card.phonetic)}</div>
+            ${S.flashFlipped ? `<div class="fc-meaning">${esc(card.meaning)}</div>` : ""}
+            <div class="onboard-actions" style="justify-content:center;margin-top:12px">
+              <button type="button" class="small" id="fcListen">${esc(t.fcListenBtn)}</button>
+              <button type="button" class="small primary" id="fcFlip">${esc(t.fcFlipBtn)}</button>
+              <button type="button" class="small" id="fcNext">${esc(t.fcNextBtn)}</button>
             </div>
           </div>
 
-          <div class="topic-tabs">
-            ${topicKeys.map((tp) => `
-              <button type="button" class="topic-tab ${tp.key === activeTopic ? "on" : ""}" data-picktopic="${tp.key}">
-                ${esc(tp.label)}
-              </button>`).join("")}
-          </div>
-
+          <!-- Essential Phrases Grid -->
           <div class="phrase-grid">
-            ${phrases.map((p, idx) => `
+            ${course.phrases.map((p, i) => `
               <div class="phrase-card">
                 <div>
-                  <div class="phrase-target">${esc(p.target)}</div>
-                  <div class="phrase-rom">${esc(p.rom)}</div>
-                  <div class="phrase-eng">${esc(p.eng)}</div>
+                  <strong>${esc(p.script)}</strong>
+                  <em>${esc(p.phonetic)}</em>
+                  <small>${esc(p.meaning)}</small>
                 </div>
-                <button type="button" class="speak-btn" data-sayphrase="${idx}" title="Listen">🔊</button>
+                <button type="button" class="small" data-pspk="${i}" title="Listen">🔊</button>
               </div>`).join("")}
           </div>
 
-          <div class="quiz-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-              <b>🎯 ${esc(t.quizTitle)} · ${esc(curLang.flag)} ${esc(curLang.name)}</b>
-              <button type="button" class="small" id="nextQuizBtn">${esc(t.quizNext)}</button>
-            </div>
-            <p style="margin:8px 0 4px;font-size:1.05rem;font-weight:700;color:var(--cyan)">
-              ${esc(quizState.question.target)}
-              <button type="button" class="speak-btn" id="sayQuizBtn" style="margin-left:6px">🔊</button>
-            </p>
-            <small class="hint">${esc(t.quizPrompt)} (${esc(quizState.question.rom)})</small>
-            <div class="quiz-opts">
-              ${quizState.options.map((opt, idx) => {
-                let cls = "quiz-opt";
-                if (quizState.answered !== null) {
-                  if (opt.eng === quizState.question.eng) cls += " right";
-                  else if (idx === quizState.answered) cls += " wrong";
-                }
-                return `<button type="button" class="${cls}" data-qopt="${idx}">${esc(opt.eng)}</button>`;
-              }).join("")}
-            </div>
-            ${quizState.answered !== null
-              ? `<p style="margin:10px 0 0" class="${quizState.options[quizState.answered].eng === quizState.question.eng ? "ok" : "warn"}">${
-                  esc(quizState.options[quizState.answered].eng === quizState.question.eng ? t.quizCorrect : t.quizWrong)
-                }</p>`
-              : ""}
-          </div>
-
+          <!-- AI Phrase Translator -->
           <div class="sub-section">
-            <label>${esc(t.customLangLbl)} (${esc(curLang.name)})</label>
+            <label>${esc(t.transLbl)} · <span style="color:var(--cyan)">${esc(course.name)}</span></label>
             <div class="mitra-row">
-              <input id="customLangInput" placeholder="${esc(t.customLangPh)}">
-              <button type="button" class="primary" id="customLangBtn" style="white-space:nowrap">${esc(t.customLangBtn)}</button>
+              <input id="transIn" placeholder="${esc(t.transPh)}">
+              <button type="button" class="primary small" id="transBtn" style="white-space:nowrap">${esc(t.transBtn)}</button>
             </div>
-            <div id="customLangOut" class="result"></div>
+            <div id="transOut" class="result"></div>
           </div>
 
-          ${mitraBoxHtml("langexp", `Learning ${curLang.name} (${curLang.native}) - topic: ${activeTopic}`)}
+          ${mitraBoxHtml("langlearn", `Learning ${course.name} (${course.native})`)}
         </div>`;
-
       attachCardTilt();
-      bindMitra("langexp");
+      bindMitra("langlearn");
 
-      on("[data-picklang]", (el) => {
-        S.learnLang = el.dataset.picklang;
-        quizState = buildLangQuiz(INTL_LANGS[S.learnLang]);
+      on("[data-lkey]", (el) => {
+        S.activeLearnLang = el.dataset.lkey;
+        S.flashIdx = 0;
+        S.flashFlipped = false;
         save();
-        TOOLS.langexp.render();
+        TOOLS.langlearn.render();
       });
 
-      on("[data-picktopic]", (el) => {
-        S.learnTopic = el.dataset.picktopic;
+      $("fcListen").onclick = () => speakInLanguage(card.speak, course.tts);
+      $("fcFlip").onclick = () => {
+        S.flashFlipped = !S.flashFlipped;
         save();
-        TOOLS.langexp.render();
-      });
-
-      on("[data-sayphrase]", (el) => {
-        const p = phrases[+el.dataset.sayphrase];
-        if (p) speakText(p.target, curLang.speech);
-      });
-
-      $("sayQuizBtn").onclick = () => speakText(quizState.question.target, curLang.speech);
-
-      on("[data-qopt]", (el) => {
-        if (quizState.answered !== null) return;
-        quizState.answered = +el.dataset.qopt;
-        TOOLS.langexp.render();
-      });
-
-      $("nextQuizBtn").onclick = () => {
-        quizState = buildLangQuiz(curLang);
-        TOOLS.langexp.render();
+        TOOLS.langlearn.render();
+      };
+      $("fcNext").onclick = () => {
+        S.flashIdx = (idx + 1) % course.phrases.length;
+        S.flashFlipped = false;
+        save();
+        TOOLS.langlearn.render();
       };
 
-      $("customLangBtn").onclick = async () => {
-        const q = $("customLangInput").value.trim();
-        const out = $("customLangOut");
-        if (!q) { out.innerHTML = `<span class="warn">${esc(t.customLangWarn)}</span>`; return; }
-        $("customLangBtn").disabled = true;
+      document.querySelectorAll("[data-pspk]").forEach((b) => (b.onclick = () => {
+        const p = course.phrases[+b.dataset.pspk];
+        if (p) speakInLanguage(p.speak, course.tts);
+      }));
+
+      $("transBtn").onclick = async () => {
+        const phrase = $("transIn").value.trim();
+        const out = $("transOut");
+        if (!phrase) { out.innerHTML = `<span class="warn">${esc(t.transEmptyWarn)}</span>`; return; }
+        $("transBtn").disabled = true;
         out.innerHTML = `<p class="typing">${esc(t.thinking)}<span class="dots"></span></p>`;
-        const prompt = `Teach the user how to say or handle this in ${curLang.name} (${curLang.native}): "${q}". Provide: 1) Native script, 2) Easy phonetic pronunciation, 3) Literal breakdown & polite cultural tip.`;
-        const r = await ask("langexp", [{ role: "user", text: prompt }]);
-        $("customLangBtn").disabled = false;
+        const prompt = `Translate "${phrase}" into ${course.name} (${course.native}). Provide: 1) Native script, 2) Easy phonetic pronunciation, 3) Literal word-by-word breakdown, and 4) One natural reply in ${course.name}.`;
+        const r = await ask("langlearn", [{ role: "user", text: prompt }]);
+        $("transBtn").disabled = false;
         const reply = r.ok ? r.text : "⚠️ " + r.error;
         out.innerHTML = `<div class="aireply">${fmt(reply)}</div>`;
-        logActivity("langexp", `${curLang.flag} ${curLang.name}: ${q.slice(0, 30)}`, reply);
+        logActivity("langlearn", `${course.name}: ${phrase.slice(0, 34)}`, reply);
       };
     },
   },
@@ -2607,6 +2731,7 @@ const TOOLS = {
           editingProfile = false;
           save();
           TOOLS.profile.render();
+          showToast(t.infoSavedMsg);
           $("profOut").innerHTML = `<span class="ok">✔ ${esc(t.infoSavedMsg)}</span>`;
           logActivity("profile", t.profileTitle, `${S.profile.homeName || t.profile} (${S.profile.city || ""})`);
         };
@@ -2722,10 +2847,20 @@ const TOOLS = {
   bill: {
     render() {
       const t = tr();
+      lastOcrText = "";
       $("toolBody").innerHTML = `
         <div class="card">
           <h2>🛡️ ${esc(t.verifyTitle)}</h2>
           <p class="hint">${esc(t.verifyHint)}</p>
+
+          <div class="pic-box">
+            <button type="button" id="picModeBtn">${esc(t.picModeBtn)}</button>
+            <input type="file" id="picInput" accept="image/*" capture="environment" hidden>
+            <div id="picStatus" class="result" style="margin-top:8px"></div>
+            <img id="picPreview" class="pic-preview" alt="Scanned pack" hidden>
+            <div id="ocrSnippet" class="ocr-snippet" hidden></div>
+          </div>
+
           <div class="grid2">
             <div>
               <label>${esc(t.verifyTypeLbl)}</label>
@@ -2757,10 +2892,13 @@ const TOOLS = {
             <div id="billOut" class="result"></div>
           </div>
 
-          ${mitraBoxHtml("bill", "Food FSSAI verification, medicine QR/batch check & hospital bills")}
+          ${mitraBoxHtml("bill", "Picture scan, Food FSSAI verification, medicine QR/batch check & hospital bills")}
         </div>`;
       attachCardTilt();
       bindMitra("bill");
+
+      $("picModeBtn").onclick = () => $("picInput").click();
+      $("picInput").onchange = (e) => handlePictureScan(e.target.files?.[0]);
 
       $("verifySampleBtn").onclick = () => {
         if ($("vType").value === "food") {
@@ -2838,6 +2976,7 @@ const TOOLS = {
         item.last = today(); save();
         logActivity("routine", t.taskDoneTitle, t.taskDoneBody(item.name, item.every));
         notifyUser(t.notifRoutineTitle, t.notifRoutineBody(item.name, item.every));
+        showToast(t.taskDoneTitle);
         renderAll();
       });
       on("[data-rmt]", (el) => { S.tasks.splice(+el.dataset.rmt, 1); save(); renderAll(); });
@@ -2890,6 +3029,7 @@ const TOOLS = {
         S.complaints.push({ text, cat, reported: today(), status: "Reported", resolvedOn: null });
         save(); logActivity("apartment", t.complaintLoggedTitle, `${t.cats[cat] || cat}: ${text}`);
         notifyUser(t.notifAptTitle, `${t.cats[cat] || cat}: ${text}`);
+        showToast(t.complaintLoggedTitle);
         renderAll();
       };
       document.querySelectorAll("[data-st]").forEach((sel) => (sel.onchange = () => {
@@ -2995,7 +3135,8 @@ function renderAll() {
 $("newChat").onclick = () => { newChat(); closeSidebar(); };
 $("demoBtn").onclick = loadDemoData;
 $("toolDemoBtn").onclick = loadDemoData;
-$("langExpBtn").onclick = () => { tool = "langexp"; editingProfile = false; closeSidebar(); renderAll(); };
+$("langExpBtn").onclick = () => { tool = "langlearn"; editingProfile = false; closeSidebar(); renderAll(); };
+$("bgmBtn").onclick = () => BGM.toggle();
 $("notifBtn").onclick = requestNotifications;
 $("micBtn").onclick = toggleVoiceInput;
 $("send").onclick = () => sendChat();
@@ -3016,12 +3157,25 @@ on(".tool-btn", (el) => {
   renderAll();
 });
 
+// Keyboard shortcuts: Ctrl/Cmd+K focuses history search, Esc closes sidebar/modal
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    $("histDrawer").open = true;
+    $("search").focus();
+  } else if (e.key === "Escape") {
+    closeSidebar();
+    if (!$("onboardModal").hidden) $("onboardModal").hidden = true;
+  }
+});
+
 bindScrollProgress();
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
 
 renderAll();
+BGM.autoStartOnFirstGesture();
 setTimeout(() => {
   const sp = $("splash");
   if (sp) sp.classList.add("hide");
