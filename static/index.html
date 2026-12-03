@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
- <meta name="google-site-verification" content="nE86SxRtfcI2VuqQvyzckCj7sBCPHmU9WGR3ciBSWMg" /> 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GharKendra – AI Helper for Every Home</title>
@@ -105,29 +104,6 @@
   @keyframes logoOut {
     to { transform: translate(-38vw, -44vh) scale(.14); opacity: 0; }
   }
-  /* Tap-to-enter gate: music starts together with the logo transition */
-  #splash { flex-direction: column; gap: 38px; }
-  #splash.waiting .logoWrap { animation: logoIn 1.6s cubic-bezier(.2,.8,.2,1) both, logoFloat 3.4s ease-in-out 1.6s infinite; }
-  #splash.go .logoWrap { animation: logoPop .4s ease both, logoOut .9s ease .35s forwards; }
-  .splash-cta { display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; animation: enterIn .8s ease 1.1s forwards; }
-  .splash-enter {
-    font: inherit; font-size: 1.05rem; font-weight: 700; letter-spacing: .3px;
-    color: #05060f; border: 0; cursor: pointer;
-    padding: 14px 34px; border-radius: 999px;
-    background: linear-gradient(120deg, #3de0ff, #8b5cf6);
-    box-shadow: 0 0 28px rgba(61,224,255,.45), 0 0 60px rgba(139,92,246,.3);
-    animation: enterGlow 2.4s ease-in-out infinite;
-    transition: transform .15s ease;
-  }
-  .splash-enter:hover { transform: translateY(-2px) scale(1.03); }
-  .splash-enter:active { transform: scale(.97); }
-  .splash-enter:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-  .splash-hint { font-size: .82rem; color: rgba(255,255,255,.6); }
-  #splash.go .splash-cta { animation: none; opacity: 0; transform: translateY(12px); transition: opacity .35s ease, transform .35s ease; pointer-events: none; }
-  @keyframes logoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-  @keyframes logoPop { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
-  @keyframes enterIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  @keyframes enterGlow { 0%, 100% { box-shadow: 0 0 22px rgba(61,224,255,.4), 0 0 50px rgba(139,92,246,.25); } 50% { box-shadow: 0 0 36px rgba(61,224,255,.65), 0 0 80px rgba(139,92,246,.45); } }
   @keyframes ping {
     0% { transform: scale(.9); opacity: .8; }
     100% { transform: scale(1.35); opacity: 0; }
@@ -379,6 +355,7 @@
 
   .msg { display: flex; margin: 12px 0; align-items: flex-end; gap: 6px; animation: fadeIn .2s ease; }
   .msg.user { justify-content: flex-end; }
+  .msg-actions { display: flex; flex-direction: column; gap: 4px; }
   .bubble {
     max-width: 78%; padding: 12px 15px; border-radius: 18px; line-height: 1.6;
     background: var(--glass); border: 1px solid var(--line);
@@ -571,7 +548,7 @@
 <div class="aurora"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div id="splash" class="waiting"><div class="logoWrap"><div class="ring"></div><img src="/logo.svg" alt="GharKendra"></div><div class="splash-cta"><button type="button" id="splashEnter" class="splash-enter">Tap to enter ✨</button><div class="splash-hint">🎵 Turn sound on for the full experience</div></div></div>
+<div id="splash"><div class="logoWrap"><div class="ring"></div><img src="/logo.svg" alt="GharKendra"></div></div>
 
 <!-- First-time setup modal -->
 <div class="onboard-backdrop" id="onboardModal" hidden>
@@ -884,17 +861,7 @@ const BGM = (function () {
     try { start(); } catch (_) {}
   }
 
-  // Welcome chime played on "Tap to enter", then the background music begins
-  function intro() {
-    if (!ensureGraph()) return;
-    userDisabled = false;
-    [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
-      setTimeout(() => playFeltNote(f, 2.8, 0.05), i * 170);
-    });
-    setTimeout(start, 750);
-  }
-
-  return { start, stop, toggle, intro, isPlaying: () => playing, autoStartOnFirstGesture };
+  return { start, stop, toggle, isPlaying: () => playing, autoStartOnFirstGesture };
 })();
 
 function updateBgmButton() {
@@ -913,6 +880,7 @@ const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
 const today = () => new Date().toISOString().slice(0, 10);
 const dBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 const on = (sel, fn) => document.querySelectorAll(sel).forEach((el) => (el.onclick = () => fn(el)));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let toastTimer = null;
 function showToast(msg) {
@@ -1146,8 +1114,9 @@ const I18N = {
     chip2: "Plan a household budget", chip2Q: "How should I plan a monthly household budget?",
     chip3: "Draft a landlord message", chip3Q: "Write a short polite message to my landlord about a repair",
     thinking: "Mitra is thinking",
-    aiErr: "Mitra could not answer. Please try again.",
-    netErr: "No internet connection. Check your network and try again.",
+    aiErr: "Mitra could not answer right now. Check server AI settings or try again in a minute.",
+    netErr: "No internet connection or server unreachable. Check your network and try again.",
+    retryBtn: "↻ Retry",
     mitraTitle: "Ask Mitra",
     mitraHint: "Have a doubt about this feature? Ask Mitra directly—every question is saved in History under this feature's name.",
     mitraPh: "Ask Mitra a doubt about this feature…",
@@ -1275,8 +1244,9 @@ const I18N = {
     chip2: "घरेलू बजट बनाएं", chip2Q: "मासिक घरेलू बजट कैसे बनाना चाहिए?",
     chip3: "मकान मालिक को संदेश लिखें", chip3Q: "मरम्मत के लिए मकान मालिक को छोटा विनम्र संदेश लिखें",
     thinking: "मित्र सोच रहा है",
-    aiErr: "मित्र उत्तर नहीं दे सका। कृपया फिर प्रयास करें।",
-    netErr: "इंटरनेट कनेक्शन नहीं है। कृपया अपना नेटवर्क जांचें।",
+    aiErr: "मित्र अभी उत्तर नहीं दे सका। सर्वर सेटिंग जांचें या एक मिनट बाद प्रयास करें।",
+    netErr: "इंटरनेट या सर्वर से संपर्क नहीं हो सका। नेटवर्क जांचें।",
+    retryBtn: "↻ पुनः प्रयास",
     mitraTitle: "मित्र से पूछें",
     mitraHint: "इस फीचर को लेकर कोई शंका है? सीधे मित्र से पूछें—हर सवाल इस फीचर के नाम के साथ इतिहास में सहेजा जाएगा।",
     mitraPh: "इस फीचर के बारे में मित्र से सवाल पूछें…",
@@ -1404,8 +1374,9 @@ const I18N = {
     chip2: "ઘરનું બજેટ બનાવો", chip2Q: "માસિક ઘરેલુ બજેટ કેવી રીતે બનાવવું જોઈએ?",
     chip3: "મકાનમાલિકને સંદેશ લખો", chip3Q: "સમારકામ માટે મકાનમાલિકને ટૂંકો નમ્ર સંદેશ લખો",
     thinking: "મિત્ર વિચારી રહ્યું છે",
-    aiErr: "મિત્ર જવાબ આપી શક્યું નથી. કૃપા કરીને ફરી પ્રયાસ કરો.",
-    netErr: "ઇન્ટરનેટ કનેક્શન નથી. તમારું નેટવર્ક તપાસો.",
+    aiErr: "મિત્ર અત્યારે જવાબ આપી શક્યું નથી. સર્વર સેટિંગ તપાસો અથવા થોડી વાર પછી પ્રયાસ કરો.",
+    netErr: "ઇન્ટરનેટ અથવા સર્વર સાથે જોડાણ થઈ શક્યું નથી.",
+    retryBtn: "↻ ફરી પ્રયાસ કરો",
     mitraTitle: "મિત્રને પૂછો",
     mitraHint: "આ સુવિધા વિશે કોઈ મૂંઝવણ છે? સીધું મિત્રને પૂછો—દરેક પ્રશ્ન આ વિભાગના નામ સાથે ઇતિહાસમાં સચવાશે.",
     mitraPh: "આ સુવિધા વિશે મિત્રને પ્રશ્ન પૂછો…",
@@ -1533,8 +1504,9 @@ const I18N = {
     chip2: "வீட்டு பட்ஜெட் திட்டமிடு", chip2Q: "மாதாந்திர குடும்ப பட்ஜெட்டை எப்படி திட்டமிடுவது?",
     chip3: "வீட்டு உரிமையாளருக்கு செய்தி வரைக", chip3Q: "பழுதுபார்ப்பு குறித்து வீட்டு உரிமையாளருக்கு சிறு மரியாதையான செய்தி எழுது",
     thinking: "மித்ரா யோசிக்கிறது",
-    aiErr: "மித்ராவால் பதிலளிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
-    netErr: "இணைய இணைப்பு இல்லை. நெட்வொர்க்கைச் சரிபார்க்கவும்.",
+    aiErr: "மித்ராவால் இப்போது பதிலளிக்க முடியவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும்.",
+    netErr: "இணைய இணைப்பு அல்லது சேவையகத்தில் சிக்கல். மீண்டும் முயற்சிக்கவும்.",
+    retryBtn: "↻ மீண்டும் முயற்சி",
     mitraTitle: "மித்ராவிடம் கேளுங்கள்",
     mitraHint: "இந்த அம்சத்தில் சந்தேகமா? மித்ராவிடம் நேரடியாகக் கேளுங்கள்—வரலாற்றில் இந்தப் பிரிவின் பெயரில் சேமிக்கப்படும்.",
     mitraPh: "மித்ராவிடம் சந்தேகத்தைக் கேளுங்கள்…",
@@ -1662,8 +1634,9 @@ const I18N = {
     chip2: "കുടുംബ ബജറ്റ് തയ്യാറാക്കുക", chip2Q: "മാസത്തെ കുടുംബ ബജറ്റ് എങ്ങനെ ആസൂത്രണം ചെയ്യാം?",
     chip3: "വീട്ടുടമയ്ക്ക് സന്ദേശം തയ്യാറാക്കുക", chip3Q: "അറ്റകുറ്റപ്പണിയെക്കുറിച്ച് വീട്ടുടമയ്ക്ക് ചെറിയ മാന്യമായ സന്ദേശം എഴുതുക",
     thinking: "മിത്ര ചിന്തിക്കുന്നു",
-    aiErr: "മിത്രയ്ക്ക് മറുപടി നൽകാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
-    netErr: "ഇന്റർനെറ്റ് കണക്ഷൻ ഇല്ല. നെറ്റ്‌വർക്ക് പരിശോധിക്കുക.",
+    aiErr: "മിത്രയ്ക്ക് ഇപ്പോൾ മറുപടി നൽകാനായില്ല. അല്പസമയത്തിനകം വീണ്ടും ശ്രമിക്കുക.",
+    netErr: "ഇന്റർനെറ്റ് കണക്ഷൻ ഇല്ല അല്ലെങ്കിൽ സെർവർ ലഭ്യമല്ല.",
+    retryBtn: "↻ വീണ്ടും ശ്രമിക്കുക",
     mitraTitle: "മിത്രയോട് ചോദിക്കുക",
     mitraHint: "ഈ ഫീച്ചറിൽ സംശയമുണ്ടോ? മിത്രയോട് നേരിട്ട് ചോദിക്കുക—ചരിത്രത്തിൽ ഈ വിഭാഗത്തിന്റെ പേരിൽ സൂക്ഷിക്കും.",
     mitraPh: "മിത്രയോട് സംശയം ചോദിക്കുക…",
@@ -1791,8 +1764,9 @@ const I18N = {
     chip2: "కుటుంబ బడ్జెట్ ప్లాన్ చేయండి", chip2Q: "నెలవారీ కుటుంబ బడ్జెట్ ఎలా ప్లాన్ చేయాలి?",
     chip3: "యజమానికి సందేశం రాయండి", chip3Q: "మరమ్మతు గురించి ఇంటి యజమానికి చిన్న మర్యాదపూర్వక సందేశం రాయండి",
     thinking: "మిత్ర ఆలోచిస్తోంది",
-    aiErr: "మిత్ర సమాధానం ఇవ్వలేకపోయింది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
-    netErr: "ఇంటర్నెట్ కనెక్షన్ లేదు. మీ నెట్‌వర్క్‌ను తనిఖీ చేయండి.",
+    aiErr: "మిత్ర ఇప్పుడే సమాధానం ఇవ్వలేకపోయింది. దయచేసి కొద్దిసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.",
+    netErr: "ఇంటర్నెట్ లేదా సర్వర్ కనెక్షన్ లేదు. దయచేసి తనిఖీ చేయండి.",
+    retryBtn: "↻ మళ్ళీ ప్రయత్నించండి",
     mitraTitle: "మిత్రను అడగండి",
     mitraHint: "ఈ ఫీచర్‌లో సందేహమా? నేరుగా మిత్రను అడగండి—చరిత్రలో ఈ విభాగం పేరుతో సేవ్ అవుతుంది.",
     mitraPh: "మిత్రను సందేహం అడగండి…",
@@ -1920,8 +1894,9 @@ const I18N = {
     chip2: "ಮನೆಯ ಬಜೆಟ್ ರೂಪಿಸಿ", chip2Q: "ಮಾಸಿಕ ಕುಟುಂಬ ಬಜೆಟ್ ಹೇಗೆ ಯೋಜಿಸಬೇಕು?",
     chip3: "ಮನೆ ಮಾಲೀಕರಿಗೆ ಸಂದೇಶ ಬರೆಯಿರಿ", chip3Q: "ದುರಸ್ತಿ ಕುರಿತು ಮನೆ ಮಾಲೀಕರಿಗೆ ಸಣ್ಣ ಸಭ್ಯ ಸಂದೇಶ ಬರೆಯಿರಿ",
     thinking: "ಮಿತ್ರ ಯೋಚಿಸುತ್ತಿದೆ",
-    aiErr: "ಮಿತ್ರ ಉತ್ತರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-    netErr: "ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವಿಲ್ಲ. ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್ ಪರಿಶೀಲಿಸಿ.",
+    aiErr: "ಮಿತ್ರ ಈಗ ಉತ್ತರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    netErr: "ಇಂಟರ್ನೆಟ್ ಅಥವಾ ಸರ್ವರ್ ಸಂಪರ್ಕವಿಲ್ಲ. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ.",
+    retryBtn: "↻ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
     mitraTitle: "ಮಿತ್ರ ಅವರನ್ನು ಕೇಳಿ",
     mitraHint: "ಈ ಸೌಲಭ್ಯದಲ್ಲಿ ಸಂದೇಹವಿದೆಯೇ? ನೇರವಾಗಿ ಮಿತ್ರ ಕೇಳಿ—ಇತಿಹಾಸದಲ್ಲಿ ಈ ವಿಭಾಗದ ಹೆಸರಿನಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.",
     mitraPh: "ಮಿತ್ರ ಅವರನ್ನು ಸಂದೇಹ ಕೇಳಿ…",
@@ -1965,7 +1940,7 @@ const I18N = {
     issuePh: "ಸಮಸ್ಯೆ (ಉದಾ. 3ನೇ ಮಹಡಿಯಲ್ಲಿ ಲಿಫ್ಟ್ ನಿಂತಿದೆ)", logBtn: "ದಾಖಲಿಸಿ",
     reportedOn: (date) => `ದಾಖಲಿಸಿದ್ದು ${date}`, noComplaints: "ಇನ್ನೂ ಯಾವುದೇ ದೂರು ದಾಖಲಾಗಿಲ್ಲ.",
     complaintLoggedTitle: "ದೂರು ದಾಖಲಾಗಿದೆ", notifAptTitle: "ಘರ್ಕೇಂದ್ರ ಅಪಾರ್ಟ್‌ಮೆಂಟ್",
-    cats: { Lift: "ಲಿಫ್ಟ್", Water: "ನೀರು", Electricity: "ವಿದ್ಯುತ್", Parking: "ಪಾರ್ಕಿಂಗ್", Cleaning: "ಸ್ವಚ್ಛತೆ", Security: "ಸುರಕ್ಷತೆ", Other: "ಇತರೆ" },
+    cats: { Lift: "ಲಿಫ್ಟ್", Water: "ನೀರು", Electricity: "ವಿದ್ಯుత్", Parking: "ಪಾರ್ಕಿಂಗ್", Cleaning: "ಸ್ವಚ್ಛತೆ", Security: "ಸುರಕ್ಷತೆ", Other: "ಇತರೆ" },
     statuses: { Reported: "ದಾಖಲಿಸಲಾಗಿದೆ", "In progress": "ಪ್ರಗತಿಯಲ್ಲಿದೆ", Resolved: "ಪರಿಹರಿಸಲಾಗಿದೆ" },
     speechLang: "kn-IN",
   },
@@ -2192,7 +2167,7 @@ function autoGrowInput() {
   inp.style.height = Math.min(inp.scrollHeight, 150) + "px";
 }
 
-// ---------- AI call ----------
+// ---------- AI call with automatic retry & clear diagnostics ----------
 function profileSummary() {
   const p = S.profile || {};
   const parts = [];
@@ -2207,18 +2182,41 @@ function profileSummary() {
 
 async function ask(task, messages) {
   const t = tr();
-  try {
-    const r = await fetch("/api/ai", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ task, assistant: "Mitra", lang: S.lang, profile: profileSummary(), messages }),
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) return { ok: false, error: d.error || t.aiErr };
-    return { ok: true, text: d.reply };
-  } catch (e) {
-    return { ok: false, error: t.netErr };
+  const payload = JSON.stringify({
+    task,
+    assistant: "Mitra",
+    lang: S.lang,
+    profile: profileSummary(),
+    messages,
+  });
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && (d.reply || d.text)) {
+        return { ok: true, text: d.reply || d.text };
+      }
+      const isTransient = r.status === 429 || r.status >= 500;
+      if (isTransient && attempt === 0) {
+        await sleep(1200);
+        continue;
+      }
+      const detail = typeof d.error === "string" && d.error.trim() ? ` (${d.error.trim()})` : "";
+      return { ok: false, error: `${t.aiErr}${detail}` };
+    } catch (_) {
+      if (attempt === 0) {
+        await sleep(1200);
+        continue;
+      }
+      return { ok: false, error: t.netErr };
+    }
   }
+  return { ok: false, error: t.aiErr };
 }
 
 // ---------- Chat ----------
@@ -2250,7 +2248,25 @@ async function sendChat(text) {
   renderAll();
   const r = await ask("general", s.messages);
   busy = false;
-  s.messages.push({ role: "model", text: r.ok ? r.text : "⚠️ " + r.error });
+  s.messages.push({ role: "model", text: r.ok ? r.text : "⚠️ " + r.error, failed: !r.ok });
+  save();
+  renderAll();
+}
+
+async function retryMessage(idx) {
+  if (busy) return;
+  const s = curSess();
+  if (!s || !Array.isArray(s.messages)) return;
+  let userIdx = idx - 1;
+  while (userIdx >= 0 && s.messages[userIdx].role !== "user") userIdx--;
+  if (userIdx < 0) return;
+
+  const historyUpToPrompt = s.messages.slice(0, userIdx + 1);
+  busy = true;
+  renderAll();
+  const r = await ask("general", historyUpToPrompt);
+  busy = false;
+  s.messages[idx] = { role: "model", text: r.ok ? r.text : "⚠️ " + r.error, failed: !r.ok };
   save();
   renderAll();
 }
@@ -2274,14 +2290,21 @@ function renderMessages() {
     </div>`;
   html += list.map((m, idx) => {
     const isAi = m.role !== "user";
-    const speak = isAi ? `<button class="speak-btn" data-spk="${idx}" title="Listen">🔊</button>` : "";
-    return `<div class="msg ${m.role === "user" ? "user" : "ai"}"><div class="bubble">${fmt(m.text)}</div>${speak}</div>`;
+    const isFailed = isAi && (m.failed || String(m.text || "").startsWith("⚠️"));
+    const actions = isAi
+      ? `<div class="msg-actions">
+           <button class="speak-btn" data-spk="${idx}" title="Listen">🔊</button>
+           ${isFailed ? `<button class="speak-btn" data-retry="${idx}" title="${esc(t.retryBtn)}">${esc(t.retryBtn)}</button>` : ""}
+         </div>`
+      : "";
+    return `<div class="msg ${m.role === "user" ? "user" : "ai"}"><div class="bubble">${fmt(m.text)}</div>${actions}</div>`;
   }).join("");
   if (busy) html += `<div class="msg ai"><div class="bubble typing">${esc(t.thinking)}<span class="dots"></span></div></div>`;
   $("messages").innerHTML = html;
   $("messages").scrollTop = $("messages").scrollHeight;
   document.querySelectorAll(".chip").forEach((c) => (c.onclick = () => sendChat(c.dataset.q)));
   document.querySelectorAll("[data-spk]").forEach((b) => (b.onclick = () => speakText(list[+b.dataset.spk]?.text || "")));
+  document.querySelectorAll("[data-retry]").forEach((b) => (b.onclick = () => retryMessage(+b.dataset.retry)));
   $("title").textContent = s ? s.title : "GharKendra";
   $("send").disabled = busy;
 }
@@ -3278,27 +3301,14 @@ if ("serviceWorker" in navigator) {
 }
 
 renderAll();
-(function splashGate() {
+BGM.autoStartOnFirstGesture();
+setTimeout(() => {
   const sp = $("splash");
-  const btn = $("splashEnter");
-  const openApp = () => {
-    if (sp) sp.classList.add("hide");
-    const app = $("app");
-    if (app) app.classList.add("show");
-    maybeShowFirstTimeInfo();
-  };
-  if (!sp || !btn) { BGM.autoStartOnFirstGesture(); openApp(); return; }
-  let entered = false;
-  btn.addEventListener("click", () => {
-    if (entered) return;
-    entered = true;
-    try { BGM.intro(); } catch (_) {}
-    sp.classList.remove("waiting");
-    sp.classList.add("go");
-    setTimeout(openApp, 1150);
-  });
-  setTimeout(() => { try { btn.focus({ preventScroll: true }); } catch (_) {} }, 1700);
-})();
+  if (sp) sp.classList.add("hide");
+  const app = $("app");
+  if (app) app.classList.add("show");
+  maybeShowFirstTimeInfo();
+}, 2400);
 </script>
 </body>
 </html>
